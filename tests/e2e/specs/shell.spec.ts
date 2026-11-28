@@ -226,11 +226,20 @@ test.describe("desktop sidebar", () => {
           const extra =
             Number.parseFloat(style.outlineWidth) + Number.parseFloat(style.outlineOffset);
           const box = el.getBoundingClientRect();
-          return { top: box.top - extra, bottom: box.bottom + extra };
+          return {
+            top: box.top - extra,
+            bottom: box.bottom + extra,
+            left: box.left - extra,
+            right: box.right + extra,
+          };
         }),
         mainNav(page).evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect),
       ]);
+      // On every side: the rail is narrow and clips whatever sticks out of it.
       expect(ring.top).toBeGreaterThanOrEqual(nav.top);
+      expect(ring.bottom).toBeLessThanOrEqual(nav.bottom);
+      expect(ring.left).toBeGreaterThanOrEqual(nav.left);
+      expect(ring.right).toBeLessThanOrEqual(nav.right);
     });
   }
 

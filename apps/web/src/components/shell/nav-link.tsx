@@ -110,6 +110,8 @@ export function NavLink({
 export function railItemClass(active: boolean) {
   return cx(
     "group relative flex h-11 w-full items-center overflow-hidden rounded-pill text-body motion-safe:transition-colors duration-(--md-duration-fast)",
+    // The ring sits inside the item: the rail clips anything outside its narrow gutter.
+    "focus-visible:-outline-offset-2",
     active
       ? "bg-accent-subtle font-semibold text-accent-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
       : "font-medium text-fg-muted hover:bg-accent-subtle hover:text-fg",

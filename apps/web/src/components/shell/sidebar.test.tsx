@@ -64,6 +64,43 @@ describe("Sidebar", () => {
     expect(document.cookie).toContain("md-sidebar=expanded");
   });
 
+  it("keeps the labels in the page when collapsed, only faded, so nothing is re-laid out", () => {
+    renderWithIntl(<Sidebar initialState="collapsed" />);
+    const calendar = screen.getByRole("link", { name: "Calendar" });
+    // The label comes first; the tooltip repeats it (hidden from assistive technology).
+    const [label] = within(calendar).getAllByText("Calendar");
+    expect(label).toHaveClass("opacity-0");
+    // The Shortcuts heading keeps its row, too (its text fades and a rule takes its place).
+    expect(screen.getByRole("heading", { name: "Shortcuts" })).toHaveClass("opacity-0");
+  });
+
+  it("shows the labels when expanded", () => {
+    renderWithIntl(<Sidebar initialState="expanded" />);
+    const label = within(screen.getByRole("link", { name: "Calendar" })).getByText("Calendar");
+    expect(label).toHaveClass("opacity-100");
+  });
+
+  it("marks the current page with a bar at its start edge as well as its tint", () => {
+    navigation.pathname = "/calendar";
+    renderWithIntl(<Sidebar initialState="expanded" />);
+    const current = screen.getByRole("link", { name: "Calendar" });
+    expect(current).toHaveAttribute("aria-current", "page");
+    expect(current.querySelector('span[aria-hidden="true"].bg-accent')).not.toBeNull();
+    const other = screen.getByRole("link", { name: "Tasks" });
+    expect(other.querySelector('span[aria-hidden="true"].bg-accent')).toBeNull();
+  });
+
+  it("puts the collapse toggle last in the navigation, and gives it a tooltip when collapsed", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<Sidebar initialState="collapsed" />);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    const toggle = within(nav).getByRole("button", { name: "Expand sidebar" });
+    const focusable = [...nav.querySelectorAll("a, button")];
+    expect(focusable.at(-1)).toBe(toggle);
+    await user.hover(toggle);
+    expect(toggle.querySelector('[aria-hidden="true"] > span')).toHaveTextContent("Expand sidebar");
+  });
+
   it("keeps every item's name for assistive technology when collapsed", () => {
     renderWithIntl(<Sidebar initialState="collapsed" />);
     const nav = screen.getByRole("navigation", { name: "Main" });

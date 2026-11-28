@@ -110,6 +110,7 @@ describe("generated CSS", () => {
     const colours = [...accentPalette.map((entry) => entry.color), ...extremes];
     for (const colour of colours) {
       const accent = deriveAccent(colour, "dark").accent;
+      // The CSS blends in oklab; sRGB is the more pessimistic of the two for light accents.
       const glow = mix(canvas.dark.from, accent, canvasAccentWash / 100);
       expect(contrastRatio(neutral.dark.fg, glow)).toBeGreaterThanOrEqual(CONTRAST.text);
       expect(contrastRatio(neutral.dark.fgMuted, glow)).toBeGreaterThanOrEqual(CONTRAST.text);

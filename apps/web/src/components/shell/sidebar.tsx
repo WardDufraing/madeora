@@ -137,7 +137,7 @@ export function Sidebar({ initialState }: SidebarProps) {
         </div>
         <nav
           aria-label={t("mainNavigation")}
-          className="flex min-h-0 flex-1 flex-col justify-between gap-4 overflow-x-hidden overflow-y-auto px-0.5 pt-1 pb-3"
+          className="flex min-h-0 flex-1 flex-col justify-between gap-4 overflow-x-hidden overflow-y-auto px-0.5 pt-1 pb-3 [scrollbar-width:none]"
         >
           <div className="flex flex-col gap-4">
             {renderItems(coreNav)}
