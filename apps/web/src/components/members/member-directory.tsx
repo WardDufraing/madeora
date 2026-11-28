@@ -160,7 +160,7 @@ export async function MemberDirectory({
             {shown.map((member) => (
               <li
                 key={member.membershipId}
-                className="flex items-center gap-3 py-3"
+                className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3"
                 data-testid="directory-member"
               >
                 <MemberAvatar
@@ -169,7 +169,7 @@ export async function MemberDirectory({
                   locale={formats.locale}
                   avatarFileId={member.avatarFileId ?? null}
                 />
-                <div className="flex min-w-0 flex-1 flex-col">
+                <div className="flex min-w-40 flex-1 flex-col">
                   <span className="text-body font-semibold text-fg" data-testid="member-name">
                     {member.name === null ? t("noName") : <bdi>{member.name}</bdi>}
                     {member.isSelf ? (
@@ -193,16 +193,13 @@ export async function MemberDirectory({
                   </span>
                 </div>
                 {member.isSelf ? (
-                  <Link
-                    href={`/homes/${homeId}/profile`}
-                    className="shrink-0 text-body link-action"
-                  >
+                  <Link href={`/homes/${homeId}/profile`} className="text-body link-action">
                     {t("editYours")}
                   </Link>
                 ) : member.isChild === true ? (
                   <Link
                     href={`/homes/${homeId}/children/${member.membershipId}`}
-                    className="shrink-0 text-body link-action"
+                    className="text-body link-action"
                     data-testid="child-link"
                     aria-label={t("childLinkLabel", { name: member.name ?? t("noName") })}
                   >
@@ -211,7 +208,7 @@ export async function MemberDirectory({
                 ) : manageable.has(member.membershipId) ? (
                   <Link
                     href={`/homes/${homeId}/members/${member.membershipId}`}
-                    className="shrink-0 text-body link-action"
+                    className="text-body link-action"
                     data-testid="manage-member-link"
                     aria-label={tManage("manageLinkLabel", { name: member.name ?? t("noName") })}
                   >

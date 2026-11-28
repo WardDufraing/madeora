@@ -22,12 +22,20 @@ interface Finding {
   small: { selector: string; width: number; height: number; text: string }[];
 }
 
-for (const width of [320, 390]) {
-  for (const theme of width === 320 ? (["light", "dark"] as const) : (["light"] as const)) {
-    test.describe(`${String(width)} px, ${theme}`, () => {
+const runs = [
+  { width: 320, theme: "light", language: "en" },
+  { width: 320, theme: "dark", language: "en" },
+  { width: 390, theme: "light", language: "en" },
+  // Dutch labels run longer than English ones: the narrowest width is where they break first.
+  { width: 320, theme: "light", language: "nl" },
+] as const;
+
+for (const { width, theme, language } of runs) {
+  {
+    test.describe(`${String(width)} px, ${theme}, ${language}`, () => {
       test.use({ viewport: { width, height: 800 }, colorScheme: theme });
 
-      test(`no sideways scrolling and no tiny controls (${String(width)} px, ${theme})`, async ({
+      test(`no sideways scrolling and no tiny controls (${String(width)} px, ${theme}, ${language})`, async ({
         page,
         baseURL,
       }) => {
@@ -36,6 +44,14 @@ for (const width of [320, 390]) {
         setGlobalProfile(account.email, "Ann", "#2563eb");
         const homeId = createHomeFor(account.email, "Ann's flat");
         await signIn(page, account);
+        await page
+          .context()
+          .addCookies([
+            { name: "md-locale", value: language, url: baseURL ?? "http://127.0.0.1:3100" },
+          ]);
+        // The cookie must really switch the language, or the Dutch run would audit English.
+        await page.goto("/");
+        await expect(page.locator("html")).toHaveAttribute("lang", language);
 
         const dir = process.env.MOBILE_AUDIT_DIR;
         if (dir) mkdirSync(dir, { recursive: true });
@@ -80,10 +96,30 @@ for (const width of [320, 390]) {
             const overflow: Finding["overflow"] = [];
             if (document.documentElement.scrollWidth > vw) {
               for (const el of document.body.querySelectorAll("*")) {
-                if (!visible(el) || clipped(el)) continue;
+                // The fixed bottom bar only follows the page width; it is never the cause.
+                if (!visible(el) || el.closest("nav.fixed, .sr-only")) continue;
+                if (getComputedStyle(el).position === "fixed") continue;
+                if (clipped(el)) continue;
                 const right = el.getBoundingClientRect().right;
                 if (right > vw + 1)
-                  overflow.push({ selector: describe(el), right: Math.round(right) });
+                  overflow.push({
+                    selector: `${describe(el)} "${el.textContent.trim().slice(0, 30)}"`,
+                    right: Math.round(right),
+                  });
+              }
+            }
+            // Text wider than its own box (a long word that cannot break) spills out unreported above.
+            for (const el of document.body.querySelectorAll(
+              "h1, h2, h3, p, a, button, label, span",
+            )) {
+              if (!visible(el) || el.closest("nav.fixed, .sr-only") || clipped(el)) continue;
+              // A deliberate ellipsis (`truncate`) is meant to cut text.
+              if (getComputedStyle(el).textOverflow === "ellipsis") continue;
+              if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) {
+                overflow.push({
+                  selector: `${describe(el)} text "${el.textContent.trim().slice(0, 30)}"`,
+                  right: el.scrollWidth,
+                });
               }
             }
             const small: Finding["small"] = [];
@@ -118,10 +154,13 @@ for (const width of [320, 390]) {
                 });
               }
             }
-            return { overflow: overflow.slice(0, 5), small: small.slice(0, 8) };
+            return {
+              overflow: overflow.sort((a, b) => b.right - a.right).slice(0, 5),
+              small: small.slice(0, 8),
+            };
           });
           if (dir) {
-            const name = `${path.replace(homeId, "HOME").replace(/\//g, "_") || "_"}-${String(width)}-${theme}`;
+            const name = `${path.replace(homeId, "HOME").replace(/\//g, "_") || "_"}-${String(width)}-${theme}-${language}`;
             writeFileSync(`${dir}/${name}.json`, JSON.stringify(found, null, 1));
             await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
           }

@@ -16,6 +16,10 @@
   h2,
   h3 {
     letter-spacing: -0.01em;
+    /* Long compounds (Dutch, German) break at a hyphen, or anywhere as a last resort, instead of
+       running off a phone screen. */
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
 
   /* Negative tracking breaks the joined letters of cursive scripts. */
@@ -188,7 +192,7 @@
   }
   [data-print-view] bdi,
   [data-print-view] li {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 }
 
@@ -253,8 +257,13 @@
   align-items: center;
   justify-content: center;
   min-height: 2.5rem;
+  padding-block: 0.375rem;
   padding-inline: 1rem;
-  white-space: nowrap;
+  /* A label stays on one line while it fits; a long one (Dutch compounds) wraps instead of
+     pushing the page wider than a phone. */
+  max-width: 100%;
+  overflow-wrap: break-word;
+  text-align: center;
   border-radius: var(--radius-pill);
   background-color: var(--color-accent-subtle);
   color: var(--color-accent-fg);

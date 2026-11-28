@@ -34,9 +34,9 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  md: "min-h-11 px-5 text-body gap-2",
+  md: "min-h-11 px-5 py-2 text-body gap-2",
   // 36px visible; the pseudo-element extends the tap area to 44px without shifting the layout.
-  sm: "relative min-h-9 px-4 text-helper gap-1.5 after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
+  sm: "relative min-h-9 px-4 py-1.5 text-helper gap-1.5 after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
 };
 
 export function Button({
@@ -73,7 +73,7 @@ export function Button({
       aria-busy={loading || undefined}
       onClick={handleClick}
       className={cx(
-        "inline-flex items-center justify-center rounded-pill font-semibold whitespace-nowrap",
+        "inline-flex max-w-full items-center justify-center rounded-pill text-center font-semibold [overflow-wrap:break-word]",
         "press-feedback",
         sizes[size],
         variants[variant],
