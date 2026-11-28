@@ -300,6 +300,7 @@ These are user-reported issues/requirements, separate from the still-open dashbo
 - Prefer stable, subtle transitions over animated gradients or decorative shapes; avoid unnecessary rendering costs and visual noise in dense dashboards.
 - Provide a solid-color fallback for high-contrast or constrained rendering environments, and maintain sufficient text, control, border and focus-state contrast.
 - Validate appearance at common viewport sizes, in sparse/dense layouts, on mobile, and in wall-display mode.
+- **Amended 2026-11-28 (owner request):** in the **dark** theme the page glow takes the user's chosen accent, blended into the page colour (at most 14 percent, so muted text keeps 4.5:1 even on a white or yellow accent) and mirrored by a fainter wash low on the right. It is still the one user accent, still on the page background only, and light stays neutral.
 
 ## Approved decision 22 — Equal-quality light and dark themes (2026-11-19)
 **Decision: B — Equal-quality light and dark modes.**

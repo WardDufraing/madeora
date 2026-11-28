@@ -11,7 +11,7 @@ import type { SidebarState } from "@/preferences/preferences";
 
 import { Brand } from "./brand";
 import { useFavorites } from "./favorites";
-import { NavLink } from "./nav-link";
+import { NavLink, RailContent, railItemClass } from "./nav-link";
 import {
   contextHref,
   coreNav,
@@ -73,15 +73,23 @@ export function Sidebar({ initialState }: SidebarProps) {
   }
 
   const ToggleIcon = collapsed ? SidebarExpandIcon : SidebarCollapseIcon;
+  const toggleLabel = collapsed ? t("expandSidebar") : t("collapseSidebar");
   const toggleButton = (
     <button
       type="button"
       onClick={toggle}
-      aria-label={collapsed ? t("expandSidebar") : t("collapseSidebar")}
-      className="inline-flex size-10 shrink-0 items-center justify-center rounded-pill text-fg-muted hover:bg-accent-subtle hover:text-fg"
+      aria-label={toggleLabel}
+      onPointerEnter={showTooltips}
+      onFocus={showTooltips}
+      className={railItemClass(false)}
     >
-      {/* The arrow points towards the edge it moves to, so it mirrors in right-to-left layouts. */}
-      <ToggleIcon className="rtl:-scale-x-100" />
+      <RailContent
+        // The arrow points towards the edge it moves to, so it mirrors in right-to-left layouts.
+        icon={<ToggleIcon className="rtl:-scale-x-100" />}
+        label={toggleLabel}
+        collapsed={collapsed}
+        tooltipHidden={tooltipHidden}
+      />
     </button>
   );
 
@@ -102,6 +110,7 @@ export function Sidebar({ initialState }: SidebarProps) {
             active={isItemActive(item, homeId, pathname)}
             collapsed={collapsed}
             tooltipHidden={tooltipHidden}
+            rail
             onPointerEnter={showTooltips}
             onFocus={showTooltips}
           />
@@ -116,43 +125,48 @@ export function Sidebar({ initialState }: SidebarProps) {
       // A dark floating rail in both themes (UI makeover): the dark tokens apply inside it only.
       data-theme="dark"
       className={cx(
-        "sticky top-0 hidden h-dvh shrink-0 md:flex",
-        collapsed ? "p-2" : "p-4",
-        "transition-[width] duration-(--md-duration-slow) ease-standard",
+        // The padding never changes between states; only the width does, so nothing jumps.
+        "sticky top-0 hidden h-dvh shrink-0 p-3 md:flex",
+        "motion-safe:transition-[width] duration-(--md-duration-slow) ease-standard",
         collapsed ? "w-(--md-shell-sidebar-collapsed)" : "w-(--md-shell-sidebar-expanded)",
       )}
     >
       <div className="flex min-w-0 flex-1 flex-col rounded-card border border-line bg-sidebar text-fg shadow-overlay">
-        <div
-          className={cx(
-            "flex gap-2",
-            collapsed ? "flex-col items-center px-1 py-3" : "items-center justify-between p-3",
-          )}
-        >
-          <Brand label={t("brandLink")} showWordmark={!collapsed} />
-          {toggleButton}
+        <div className="shrink-0 px-0.5 pt-3 pb-2">
+          <Brand label={t("brandLink")} collapsed={collapsed} />
         </div>
         <nav
           aria-label={t("mainNavigation")}
-          className={cx(
-            "flex min-h-0 flex-1 flex-col justify-between gap-6 overflow-y-auto pt-1 pb-3",
-            collapsed ? "px-1" : "px-3",
-          )}
+          className="flex min-h-0 flex-1 flex-col justify-between gap-4 overflow-x-hidden overflow-y-auto px-0.5 pt-1 pb-3 [scrollbar-width:none]"
         >
           <div className="flex flex-col gap-4">
             {renderItems(coreNav)}
             {shortcuts.length > 0 ? (
               <section aria-labelledby={shortcutsId} className="flex flex-col gap-1">
-                <h2
-                  id={shortcutsId}
-                  className={cx(
-                    "px-3 text-helper font-semibold tracking-wide text-fg-muted uppercase",
-                    collapsed && "sr-only",
-                  )}
-                >
-                  {t("shortcuts")}
-                </h2>
-                {collapsed ? <hr aria-hidden="true" className="mx-3 border-line" /> : null}
+                {/* The heading row keeps its height when collapsed: its text fades and a short
+                    rule takes its place, so the items below do not move. */}
+                <div className="relative flex h-6 items-center">
+                  <h2
+                    id={shortcutsId}
+                    className={cx(
+                      "truncate px-4 text-helper font-semibold tracking-wide whitespace-nowrap text-fg-muted uppercase motion-safe:transition-opacity",
+                      collapsed
+                        ? "opacity-0 duration-(--md-duration-fast)"
+                        : "duration-(--md-duration-base)",
+                    )}
+                  >
+                    {t("shortcuts")}
+                  </h2>
+                  <hr
+                    aria-hidden="true"
+                    className={cx(
+                      "absolute inset-x-3 top-1/2 border-line motion-safe:transition-opacity",
+                      collapsed
+                        ? "opacity-100 duration-(--md-duration-base)"
+                        : "opacity-0 duration-(--md-duration-fast)",
+                    )}
+                  />
+                </div>
                 {renderItems(shortcuts)}
               </section>
             ) : null}
@@ -165,13 +179,17 @@ export function Sidebar({ initialState }: SidebarProps) {
                   active={isActive(modulesLink, pathname)}
                   collapsed={collapsed}
                   tooltipHidden={tooltipHidden}
+                  rail
                   onPointerEnter={showTooltips}
                   onFocus={showTooltips}
                 />
               </li>
             </ul>
           </div>
-          {renderItems(secondaryNav)}
+          <div className="flex flex-col gap-1 border-t border-line pt-3">
+            {renderItems(secondaryNav)}
+            {toggleButton}
+          </div>
         </nav>
       </div>
     </aside>

@@ -2,11 +2,12 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import { CONTRAST } from "./accent.ts";
-import { contrastRatio, isHex, type Hex } from "./color.ts";
+import { CONTRAST, deriveAccent } from "./accent.ts";
+import { contrastRatio, isHex, mix, type Hex } from "./color.ts";
 import { colourNames, renderTailwindCss, renderTokensCss, themeVariables } from "./css.ts";
 import { neutral, themes } from "./neutral.ts";
-import { canvas, elevation, radius, shell, space } from "./scale.ts";
+import { accentPalette } from "./palette.ts";
+import { canvas, canvasAccentWash, elevation, radius, shell, space } from "./scale.ts";
 import { semantic, tones } from "./semantic.ts";
 
 describe("neutral and semantic colours", () => {
@@ -91,13 +92,29 @@ describe("generated CSS", () => {
     expect(renderTailwindCss()).toContain("--color-*: initial;");
   });
 
-  it("builds the canvas gradient from neutral stops only, never the accent", () => {
-    const line = renderTokensCss()
-      .split("\n")
-      .find((l) => l.includes("--md-canvas:"));
+  it("builds the canvas gradient from tokens only, with the accent solely in the dark glow", () => {
+    const css = renderTokensCss().split("\n");
+    const line = css.find((l) => l.includes("--md-canvas:"));
     expect(line).toBeDefined();
     expect(line).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
     expect(line).not.toContain("accent");
+    const glows = css.filter((l) => l.includes("--md-canvas-glow:"));
+    // Dark takes the user's accent (blended into the page colour); light keeps its neutral glow.
+    expect(glows.some((l) => l.includes("color-mix(in oklab, var(--md-color-accent)"))).toBe(true);
+    expect(glows.some((l) => l.includes(canvas.light.glow))).toBe(true);
+    expect(glows.every((l) => l.includes("accent") || l.includes(canvas.light.glow))).toBe(true);
+  });
+
+  it("keeps text readable on the dark glow for every palette accent and extreme custom colours", () => {
+    const extremes = ["#ffff00", "#ffffff", "#00ff00", "#ff00ff", "#00ffff", "#000000"] as const;
+    const colours = [...accentPalette.map((entry) => entry.color), ...extremes];
+    for (const colour of colours) {
+      const accent = deriveAccent(colour, "dark").accent;
+      // The CSS blends in oklab; sRGB is the more pessimistic of the two for light accents.
+      const glow = mix(canvas.dark.from, accent, canvasAccentWash / 100);
+      expect(contrastRatio(neutral.dark.fg, glow)).toBeGreaterThanOrEqual(CONTRAST.text);
+      expect(contrastRatio(neutral.dark.fgMuted, glow)).toBeGreaterThanOrEqual(CONTRAST.text);
+    }
   });
 
   it("keeps primary and muted text readable on both canvas stops", () => {

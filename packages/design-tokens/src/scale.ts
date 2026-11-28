@@ -131,12 +131,17 @@ export const motionReduced: Readonly<Record<keyof typeof motion, string>> = {
   "press-scale": "1",
 };
 
+/** How much of the user's accent the dark glow takes, as a percentage of the blend. */
+export const canvasAccentWash = 14;
+
 /**
- * The dashboard canvas (redesign decision 21): a restrained, neutral tonal gradient behind the
- * raised surfaces, on the page background only. It is deliberately not built from the accent, so
- * the single user accent never becomes a second palette. Primary and muted text meet 4.5:1 on
- * both stops (tested). Solid `page` colour is the fallback for forced colours and reduced
- * transparency.
+ * The dashboard canvas (redesign decision 21): a restrained tonal gradient behind the raised
+ * surfaces, on the page background only. Light is neutral; in dark the glow is the user's own
+ * accent blended into the page colour (`canvasAccentWash` percent), so the page background
+ * follows the chosen accent without becoming a second palette (owner request, 2026-11-28). It is capped at 14 percent so that muted text keeps 4.5:1 even on a pure white or yellow accent.
+ * Primary and muted text meet 4.5:1 on the neutral stops (tested) and, with the strongest
+ * wash, on the dark glow for every palette accent (tested). Solid `page` colour is the fallback
+ * for forced colours and reduced transparency.
  */
 export const canvas: Readonly<
   Record<Theme, { readonly from: Hex; readonly to: Hex; readonly glow: Hex }>

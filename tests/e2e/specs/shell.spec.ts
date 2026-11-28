@@ -93,6 +93,33 @@ test.describe("desktop sidebar", () => {
     await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
   });
 
+  test("icons, logo and toggle stay in place while the sidebar changes width", async ({
+    page,
+    context,
+  }) => {
+    await setCookies(context, { "md-sidebar": "expanded" }, page);
+    await page.goto("/");
+    const marks = () =>
+      page.evaluate(() => {
+        const at = (selector: string) => {
+          const box = document.querySelector(selector)?.getBoundingClientRect();
+          return box ? [Math.round(box.x), Math.round(box.y)] : null;
+        };
+        return {
+          logo: at('aside a[aria-label^="Madeora"] span span'),
+          dashboard: at("aside nav ul li:first-child a svg"),
+          toggle: at('aside nav button[aria-label$="sidebar"] svg'),
+        };
+      });
+    const expanded = await marks();
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    await expect
+      .poll(async () => Math.round((await sidebar(page).boundingBox())?.width ?? 0))
+      .toBe(72);
+    await settle(page);
+    expect(await marks()).toEqual(expanded);
+  });
+
   test("the server renders the saved sidebar state, so nothing jumps on load", async ({
     page,
     context,
@@ -116,15 +143,16 @@ test.describe("desktop sidebar", () => {
       await expect(focused).toHaveAccessibleName("Skip to main content");
       await page.keyboard.press("Tab");
       await expect(focused).toHaveAccessibleName("Madeora, go to the dashboard");
-      await page.keyboard.press("Tab");
-      await expect(focused).toHaveAccessibleName(
-        state === "expanded" ? "Collapse sidebar" : "Expand sidebar",
-      );
       for (const name of sidebarNames.en) {
         await page.keyboard.press("Tab");
         await expect(focused).toHaveAccessibleName(name);
         await expect(focused).toHaveCSS("outline-style", "solid");
       }
+      // The toggle closes the navigation, at the foot of the rail (it never moves between states).
+      await page.keyboard.press("Tab");
+      await expect(focused).toHaveAccessibleName(
+        state === "expanded" ? "Collapse sidebar" : "Expand sidebar",
+      );
     });
   }
 
@@ -198,11 +226,20 @@ test.describe("desktop sidebar", () => {
           const extra =
             Number.parseFloat(style.outlineWidth) + Number.parseFloat(style.outlineOffset);
           const box = el.getBoundingClientRect();
-          return { top: box.top - extra, bottom: box.bottom + extra };
+          return {
+            top: box.top - extra,
+            bottom: box.bottom + extra,
+            left: box.left - extra,
+            right: box.right + extra,
+          };
         }),
         mainNav(page).evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect),
       ]);
+      // On every side: the rail is narrow and clips whatever sticks out of it.
       expect(ring.top).toBeGreaterThanOrEqual(nav.top);
+      expect(ring.bottom).toBeLessThanOrEqual(nav.bottom);
+      expect(ring.left).toBeGreaterThanOrEqual(nav.left);
+      expect(ring.right).toBeLessThanOrEqual(nav.right);
     });
   }
 
