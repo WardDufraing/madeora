@@ -250,3 +250,7 @@ Personal points and rewards (S28b, ADR 0036) are in `20261111090000_personal_poi
 Exceptions are reviewed by the owner and belong in the pull request that needs them. Never use pnpm's own `auditConfig` ignore settings (`ignoreCves`, `ignoreGhsas`): they would skip the reason and expiry rules, so `pnpm audit:deps` fails if it finds them. Remove an exception as soon as the check reports it as no longer needed.
 
 Prettier never checks or rewrites `docs/product/` (the read-only product specification), `CLAUDE.md`, `architecture.md` or `docs/design/`; see `.prettierignore`.
+
+## Demo content for browser tests and trials
+
+`tests/e2e/support/demo-data.ts` creates synthetic content through the app's own API, as a signed-in person would (so every rule and permission applies and nothing bypasses RLS): `seedDemoHabits(page, baseURL, homeId?)` adds a varied set of habits (once a day, weekdays, a weekly target, a quantity, very long names) with some completed days. `tests/e2e/specs/habits-mobile.spec.ts` uses it to check the habits screens, every habit dialog and the dashboard with the habit widgets at 320 px, in Dutch, with real content. Set `HABITS_SHOTS=<directory>` to also write a screenshot per step. More modules follow the same pattern.

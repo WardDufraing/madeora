@@ -73,7 +73,10 @@ export function HabitRow({ habit, homeId, names, showWeek, editor }: HabitRowPro
       <div className="flex items-start gap-3">
         {live && !numeric ? <HabitCheckControl habit={habit} /> : <HabitStateGlyph done={done} />}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 id={headingId} className="text-body font-semibold text-fg [overflow-wrap:anywhere]">
+          <h2
+            id={headingId}
+            className="text-body font-semibold text-fg [overflow-wrap:anywhere] [hyphens:manual]"
+          >
             <Link
               href={habitsPath(homeId, habit.id)}
               className="underline-offset-4 hover:underline"

@@ -45,13 +45,15 @@ export function DashboardGrid({
   if (order.length === 0) return <>{emptyState}</>;
 
   return (
-    <div className="@container" data-testid="dashboard-grid">
+    <div className="@container/dashboard" data-testid="dashboard-grid">
       <ol
         className={cx(
-          "grid auto-rows-[88px] gap-5",
-          "[grid-template-columns:repeat(1,minmax(0,1fr))]",
-          "@min-[640px]:[grid-template-columns:repeat(6,minmax(0,1fr))]",
-          "@min-[1024px]:[grid-template-columns:repeat(12,minmax(0,1fr))]",
+          // On a phone the widgets stack at the height of their content, so nothing is cut off or
+          // scrolls inside a card; from 640 px they sit on the fixed-height grid of edit mode.
+          "flex flex-col gap-5",
+          "@min-[640px]/dashboard:grid @min-[640px]/dashboard:auto-rows-[88px]",
+          "@min-[640px]/dashboard:[grid-template-columns:repeat(6,minmax(0,1fr))]",
+          "@min-[1024px]/dashboard:[grid-template-columns:repeat(12,minmax(0,1fr))]",
         )}
       >
         {order.map((id) => {
@@ -73,9 +75,11 @@ export function DashboardGrid({
                 // Hide when empty (decision 9): render-only, the position stays reserved so
                 // nothing around it jumps when content appears.
                 "[&:has([data-widget-empty=hide])]:hidden",
-                "[grid-column:var(--dash-sm-col)] [grid-row:var(--dash-sm-row)]",
-                "@min-[640px]:[grid-column:var(--dash-md-col)] @min-[640px]:[grid-row:var(--dash-md-row)]",
-                "@min-[1024px]:[grid-column:var(--dash-lg-col)] @min-[1024px]:[grid-row:var(--dash-lg-row)]",
+                // On a phone a widget is as tall as its content: nothing is cut off, and nothing
+                // scrolls inside a card (the frame's body is the last child of its article).
+                "@max-[639px]/dashboard:[&_article]:h-auto @max-[639px]/dashboard:[&_article>div:last-child]:overflow-visible",
+                "@min-[640px]/dashboard:[grid-column:var(--dash-md-col)] @min-[640px]/dashboard:[grid-row:var(--dash-md-row)]",
+                "@min-[1024px]/dashboard:[grid-column:var(--dash-lg-col)] @min-[1024px]/dashboard:[grid-row:var(--dash-lg-row)]",
               )}
               data-testid="dashboard-widget"
               data-widget-id={id}
