@@ -65,7 +65,7 @@ export function AccentPicker({
   return (
     <fieldset className="flex flex-col gap-4" disabled={disabled}>
       <legend className="mb-2 text-body font-medium text-fg">{legend}</legend>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-4 gap-y-1 min-[24rem]:grid-cols-2 sm:grid-cols-3">
         {accentPalette.map((entry) => (
           <label
             key={entry.id}
@@ -87,7 +87,7 @@ export function AccentPicker({
               className="size-6 shrink-0 rounded-full border border-line-control"
               style={{ backgroundColor: `var(--md-color-palette-${entry.id})` }}
             />
-            <span>{t(entry.id)}</span>
+            <span className="min-w-0">{t(entry.id)}</span>
           </label>
         ))}
       </div>
