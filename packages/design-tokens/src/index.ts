@@ -14,6 +14,7 @@ export { accentPalette, type PaletteId } from "./palette.ts";
 export { semantic, tones, type Tone, type ToneTokens } from "./semantic.ts";
 export {
   canvas,
+  canvasAccentWash,
   canvasMaxWidth,
   duration,
   easing,

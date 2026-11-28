@@ -3,6 +3,7 @@ import { neutral, overlay, type NeutralTokens, type Theme } from "./neutral.ts";
 import { accentPalette } from "./palette.ts";
 import {
   canvas,
+  canvasAccentWash,
   canvasMaxWidth,
   duration,
   easing,
@@ -89,12 +90,24 @@ export function themeVariables(theme: Theme): [string, string][] {
   for (const role of elevationRoles) vars.push([`--md-shadow-${role}`, elevation[theme][role]]);
   vars.push(["--md-canvas-from", canvas[theme].from]);
   vars.push(["--md-canvas-to", canvas[theme].to]);
-  vars.push(["--md-canvas-glow", canvas[theme].glow]);
+  // Dark: the atmospheric wash takes the user's accent (set on the same element), blended into the
+  // page colour so it stays a quiet tint. Light keeps its neutral white glow.
+  vars.push([
+    "--md-canvas-glow",
+    theme === "dark"
+      ? `color-mix(in oklab, var(--md-color-accent) ${String(canvasAccentWash)}%, ${canvas.dark.from})`
+      : canvas[theme].glow,
+  ]);
   // Declared in every theme block, because custom properties resolve where they are declared:
   // an element that forces a theme gets a background built from its own values.
   vars.push([
     "--md-canvas",
-    "radial-gradient(70rem 36rem at 12% -8%, var(--md-canvas-glow), transparent 70%), linear-gradient(180deg, var(--md-canvas-from), var(--md-canvas-to))",
+    // Dark carries a second, fainter wash low on the right, so the accent reads across the page.
+    `radial-gradient(70rem 36rem at 12% -8%, var(--md-canvas-glow), transparent 70%), ${
+      theme === "dark"
+        ? "radial-gradient(60rem 30rem at 100% 105%, var(--md-canvas-glow), transparent 70%), "
+        : ""
+    }linear-gradient(180deg, var(--md-canvas-from), var(--md-canvas-to))`,
   ]);
   return vars;
 }
