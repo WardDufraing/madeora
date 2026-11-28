@@ -49,6 +49,9 @@ for (const { width, theme, language } of runs) {
           .addCookies([
             { name: "md-locale", value: language, url: baseURL ?? "http://127.0.0.1:3100" },
           ]);
+        // The cookie must really switch the language, or the Dutch run would audit English.
+        await page.goto("/");
+        await expect(page.locator("html")).toHaveAttribute("lang", language);
 
         const dir = process.env.MOBILE_AUDIT_DIR;
         if (dir) mkdirSync(dir, { recursive: true });

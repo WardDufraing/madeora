@@ -73,7 +73,7 @@ export function Button({
       aria-busy={loading || undefined}
       onClick={handleClick}
       className={cx(
-        "inline-flex max-w-full items-center justify-center rounded-pill text-center font-semibold [overflow-wrap:anywhere]",
+        "inline-flex max-w-full items-center justify-center rounded-pill text-center font-semibold [overflow-wrap:break-word]",
         "press-feedback",
         sizes[size],
         variants[variant],
