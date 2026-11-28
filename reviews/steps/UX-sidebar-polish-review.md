@@ -73,3 +73,17 @@ One HIGH finding (focus ring clipped on the rail). Everything else is MEDIUM or 
 - The ring clipping is deduced from CSS geometry, not seen in a browser; the implementer should confirm and fix it, then prove it with a bounding-box assertion.
 - Older browsers lose the dark gradient (MEDIUM-3).
 - Owner sign-off on the purple/blue wording deviation is still needed.
+
+## Re-review of the final diff (head 468fa61)
+
+### Verdict: PASS
+
+- HIGH-1 (focus ring clipped): resolved. `railItemClass` now adds `focus-visible:-outline-offset-2`, so the ring is drawn inside the item and cannot be clipped by the nav gutter. The e2e test now checks all four sides of the ring against the nav box.
+- MEDIUM-1 (scrollbar): resolved for the invariant. The nav has `[scrollbar-width:none]`, so no scrollbar width eats into the items. The nav still scrolls by wheel, touch and keyboard focus. Residual LOW: a mouse-only user has no visible scroll indicator on very short viewports.
+- MEDIUM-4 (tests): addressed with new unit tests in `sidebar.test.tsx` (faded labels stay in the DOM, Shortcuts heading row, active bar, toggle last in nav with tooltip when collapsed). RTL is still not covered (LOW).
+- MEDIUM-5 (contrast model): addressed by a comment; the guarantee itself was verified earlier with a real oklab blend (at least 5.4:1).
+- MEDIUM-2 (spec wording "purple/blue"): intentionally unchanged. Needs the owner's explicit acknowledgement in the PR; not a code defect.
+- MEDIUM-3 (no `color-mix` fallback): intentionally unchanged. The page keeps its solid `background-color`, so it is readable; only the dark gradient is lost in old browsers. Accepted as a documented risk.
+- LOW items (2.625rem coupling, tooltip gap) unchanged and accepted.
+
+Remaining BLOCKER or HIGH findings: none. The reviewer did not re-run the browser suites; the implementer reports 59 browser tests green.
