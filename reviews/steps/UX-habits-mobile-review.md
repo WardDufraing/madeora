@@ -30,5 +30,6 @@ No BLOCKER or HIGH findings.
 - Docs: The development.md section is accurate and consistent with the code. It adds a mention of `HABITS_SHOTS`.
 
 ## Remaining risks
+
 - Subpixel band at 639px (LOW). Descendant `article` selector reach (LOW).
 - CI timing of the single long E2E test.
