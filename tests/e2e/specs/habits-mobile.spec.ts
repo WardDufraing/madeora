@@ -1,3 +1,5 @@
+import { mkdirSync } from "node:fs";
+
 import type { Page } from "@playwright/test";
 
 import { registerConfirmed, signIn } from "../support/accounts";
@@ -48,11 +50,13 @@ test("habits with content do not scroll sideways at 320 px", async ({ page, base
     const found = await sideways(page);
     if (found.length > 0) problems.push(`${label}: ${found.join(" | ")}`);
     const dir = process.env.HABITS_SHOTS;
-    if (dir)
+    if (dir) {
+      mkdirSync(dir, { recursive: true });
       await page.screenshot({
         path: `${dir}/${label.replace(/[^a-z0-9]+/gi, "-")}.png`,
         fullPage: true,
       });
+    }
   };
 
   // The dashboard with all three habit widgets, which the default layout does not include.
@@ -64,6 +68,8 @@ test("habits with content do not scroll sideways at 320 px", async ({ page, base
       .locator(`[data-testid="gallery-card"][data-widget-type="${type}"]`)
       .getByRole("button")
       .first()
+      // A programmatic click: the gallery is a long scrolling sheet whose buttons Playwright's
+      // stability check never settles on at this width; the widget it adds is what is under test.
       .dispatchEvent("click");
   }
   await page.getByTestId("dashboard-save").click();

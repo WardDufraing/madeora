@@ -77,7 +77,7 @@ export function DashboardGrid({
                 "[&:has([data-widget-empty=hide])]:hidden",
                 // On a phone a widget is as tall as its content: nothing is cut off, and nothing
                 // scrolls inside a card (the frame's body is the last child of its article).
-                "@max-[639px]/dashboard:[&_article]:h-auto @max-[639px]/dashboard:[&_article>div:last-child]:overflow-visible",
+                "@max-[39.99rem]/dashboard:[&>article]:h-auto @max-[39.99rem]/dashboard:[&>article>div:last-child]:overflow-visible",
                 "@min-[640px]/dashboard:[grid-column:var(--dash-md-col)] @min-[640px]/dashboard:[grid-row:var(--dash-md-row)]",
                 "@min-[1024px]/dashboard:[grid-column:var(--dash-lg-col)] @min-[1024px]/dashboard:[grid-row:var(--dash-lg-row)]",
               )}
