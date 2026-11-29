@@ -231,6 +231,188 @@ export async function seedDemoGoals(
   return ids;
 }
 
+interface DemoTask {
+  readonly title: string;
+  readonly list: string;
+  readonly description?: string;
+  readonly priority?: "low" | "normal" | "high" | "urgent";
+  /** Days from today; negative is overdue. */
+  readonly dueInDays?: number;
+  readonly labels?: readonly string[];
+  readonly subtasks?: readonly string[];
+  readonly weekly?: boolean;
+  readonly done?: boolean;
+}
+
+const demoTaskLists = ["Errands", "Home and garden", "Work and money"] as const;
+const demoTaskLabels: readonly { name: string; color: string | null }[] = [
+  { name: "Quick", color: null },
+  { name: "Needs a phone call", color: null },
+];
+
+/** Varied tasks: overdue, undated, long titles, subtasks, a weekly one and a finished one. */
+export const demoTasks: readonly DemoTask[] = [
+  {
+    title: "Buy groceries",
+    list: "Errands",
+    dueInDays: 0,
+    priority: "normal",
+    labels: ["Quick"],
+    subtasks: ["Milk", "Bread", "Tomatoes"],
+  },
+  { title: "Return the library books", list: "Errands", dueInDays: -2, priority: "high" },
+  {
+    title:
+      "Compare three quotes for the new kitchen window and decide with the neighbours before the deadline",
+    list: "Home and garden",
+    description: "Ask about the delivery time and whether the old frame is taken away.",
+    dueInDays: 5,
+    labels: ["Needs a phone call"],
+  },
+  { title: "Water the plants", list: "Home and garden", weekly: true, dueInDays: 1 },
+  { title: "Sort the garage", list: "Home and garden", priority: "low" },
+  { title: "Pay the electricity bill", list: "Work and money", dueInDays: -1, priority: "urgent" },
+  {
+    title: "Book the dentist",
+    list: "Work and money",
+    dueInDays: 14,
+    labels: ["Needs a phone call"],
+  },
+  { title: "Send the tax papers", list: "Work and money", done: true },
+];
+
+/** Creates lists, labels and tasks for the signed-in person, or in a Home. */
+export async function seedDemoTasks(
+  page: Page,
+  baseURL: string,
+  homeId: string | null = null,
+): Promise<string[]> {
+  const lists = new Map<string, string>();
+  for (const name of demoTaskLists) {
+    const id = randomUUID();
+    await post(page, baseURL, "/api/v1/task-lists", { id, homeId, name });
+    lists.set(name, id);
+  }
+  const labels = new Map<string, string>();
+  for (const label of demoTaskLabels) {
+    const id = randomUUID();
+    await post(page, baseURL, "/api/v1/task-labels", {
+      id,
+      homeId,
+      name: label.name,
+      color: label.color,
+    });
+    labels.set(label.name, id);
+  }
+  const ids: string[] = [];
+  for (const task of demoTasks) {
+    const id = randomUUID();
+    const dueDate = task.dueInDays === undefined ? null : demoDay(task.dueInDays);
+    await post(page, baseURL, "/api/v1/tasks", {
+      id,
+      homeId,
+      listId: lists.get(task.list),
+      title: task.title,
+      description: task.description ?? null,
+      startDate: null,
+      dueDate,
+      priority: task.priority ?? null,
+      labelIds: (task.labels ?? []).map((name) => labels.get(name)),
+      assigneeIds: [],
+      recurrence: task.weekly
+        ? {
+            frequency: "weekly",
+            interval: 1,
+            weekdays: [1, 4],
+            startsOn: dueDate,
+            endsOn: null,
+            count: null,
+          }
+        : null,
+    });
+    ids.push(id);
+    for (const title of task.subtasks ?? []) {
+      await post(page, baseURL, `/api/v1/tasks/${id}/subtasks`, { id: randomUUID(), title });
+    }
+    if (task.done) {
+      await post(page, baseURL, `/api/v1/tasks/${id}/completion`, { completed: true }, "put");
+    }
+  }
+  return ids;
+}
+
+interface DemoChore {
+  readonly title: string;
+  readonly instructions?: string;
+  readonly steps?: readonly string[];
+  readonly minutes?: number;
+  readonly dueInDays?: number;
+  readonly recurrence?: { frequency: "daily" | "weekly"; weekdays?: number[] };
+}
+
+/** Home chores: one-off and recurring, with steps, minutes and a name that is very long. */
+export const demoChores: readonly DemoChore[] = [
+  { title: "Take out the bins", recurrence: { frequency: "weekly", weekdays: [2, 5] }, minutes: 5 },
+  {
+    title: "Clean the bathroom",
+    instructions: "Sink, shower and floor. Use the green cloth for the sink.",
+    steps: ["Sink", "Shower", "Floor"],
+    recurrence: { frequency: "weekly", weekdays: [6] },
+    minutes: 30,
+  },
+  { title: "Feed the fish", recurrence: { frequency: "daily" } },
+  {
+    title:
+      "Clear out the shed, sort what can go to the recycling park and what is worth keeping for the summer",
+    dueInDays: 6,
+    minutes: 120,
+  },
+  { title: "Replace the vacuum filter", dueInDays: 0 },
+];
+
+/** Creates a chore category and the demo chores in a Home (chores always belong to one). */
+export async function seedDemoChores(
+  page: Page,
+  baseURL: string,
+  homeId: string,
+): Promise<string[]> {
+  const categoryId = randomUUID();
+  await post(page, baseURL, "/api/v1/chore-categories", {
+    id: categoryId,
+    homeId,
+    name: "Cleaning",
+    color: "sky",
+  });
+  const ids: string[] = [];
+  for (const chore of demoChores) {
+    const id = randomUUID();
+    await post(page, baseURL, "/api/v1/chores", {
+      id,
+      homeId,
+      title: chore.title,
+      instructions: chore.instructions ?? "",
+      categoryId: chore.title.startsWith("Clean") ? categoryId : null,
+      minutes: chore.minutes ?? null,
+      steps: (chore.steps ?? []).map((label) => ({ label, mandatory: false })),
+      assignment: { mode: "none", members: [] },
+      dueDate: chore.recurrence ? null : demoDay(chore.dueInDays ?? 0),
+      recurrence: chore.recurrence
+        ? {
+            frequency: chore.recurrence.frequency,
+            interval: 1,
+            weekdays: chore.recurrence.weekdays ?? null,
+            startsOn: demoDay(0),
+            endsOn: null,
+            count: null,
+          }
+        : null,
+      requiresApproval: false,
+    });
+    ids.push(id);
+  }
+  return ids;
+}
+
 interface DemoShoppingItem {
   readonly name: string;
   readonly quantity?: string;
