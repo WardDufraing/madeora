@@ -148,8 +148,13 @@ export function NewTask({
     setAdded(false);
     setListNameError(null);
     mutation.reset();
-    // The opener comes back; focus returns to it (S17 review M3).
-    requestAnimationFrame(() => opener.current?.focus());
+    // The opener comes back; focus returns to it (S17 review M3). Only when focus is still nowhere
+    // (on the page body): by the next frame the person may already have moved on, and pulling focus
+    // back then would land their next key press on the wrong control.
+    requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (active === null || active === document.body) opener.current?.focus();
+    });
   }
 
   function submit(values: TaskFormOutput) {
