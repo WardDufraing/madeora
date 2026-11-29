@@ -74,6 +74,11 @@ export async function axeViolations(
 ): Promise<string[]> {
   if (options?.pointer !== "leave") await page.mouse.move(0, 0);
   await settle(page);
+  // After a change the page refreshes and its title streams in a moment later; give it that
+  // moment. A page that really has no title still fails: axe reports it right after.
+  await expect(page)
+    .toHaveTitle(/.+/, { timeout: 5000 })
+    .catch(() => undefined);
   await page.addScriptTag({ path: axePath });
   const result = await page.evaluate(async () => {
     const axe = (window as unknown as { axe: { run: (context: Document) => Promise<AxeResult> } })
