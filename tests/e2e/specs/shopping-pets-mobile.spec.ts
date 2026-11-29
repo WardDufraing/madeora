@@ -74,7 +74,16 @@ for (const scheme of ["light", "dark"] as const) {
     await visit(`/homes/${homeId}/shopping`, "Weekly shop");
     await visit(`/homes/${homeId}/shopping/${homeList}`, "Tomatoes");
     await visit(`/homes/${homeId}/pets`, "Bobbie");
+    // The long name wraps inside its card instead of widening it (or being clipped).
+    for (const width of await page
+      .getByTestId("pet-card")
+      .evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().width))) {
+      expect(width).toBeLessThanOrEqual(320);
+    }
     for (const id of pets) await visit(`/homes/${homeId}/pets/${id}`);
+    await expect(
+      page.getByText("Sir Reginald Fluffington the Third of Westminster").first(),
+    ).toBeVisible();
     expect(problems, problems.join("\n")).toEqual([]);
   });
 }
