@@ -517,3 +517,80 @@ export async function seedDemoPets(page: Page, baseURL: string, homeId: string):
   }
   return ids;
 }
+
+interface DemoEvent {
+  readonly title: string;
+  /** Days from today. */
+  readonly day: number;
+  readonly start?: string;
+  readonly end?: string;
+  readonly location?: string;
+  readonly allDay?: boolean;
+  readonly lastsDays?: number;
+  readonly weekly?: boolean;
+}
+
+/** Events across a fortnight: timed, all day, multi-day, overlapping, weekly and a long title. */
+export const demoEvents: readonly DemoEvent[] = [
+  { title: "Dentist", day: 0, start: "09:00", end: "09:45", location: "Kerkstraat 12" },
+  { title: "Team lunch", day: 0, start: "12:30", end: "13:30" },
+  { title: "Parents evening at school", day: 0, start: "19:00", end: "20:30" },
+  { title: "Birthday of Oma", day: 2, allDay: true },
+  { title: "Swimming lesson", day: 1, start: "17:00", end: "18:00", weekly: true },
+  { title: "Football", day: 3, start: "17:00", end: "18:30" },
+  { title: "Weekend away in the Ardennes", day: 5, allDay: true, lastsDays: 3 },
+  {
+    title: "Annual meeting of the neighbourhood association, including the budget vote",
+    day: 7,
+    start: "20:00",
+    end: "22:00",
+    location: "Community centre, Hoogstraat 140, second floor",
+  },
+  { title: "Plumber", day: 4, start: "08:00", end: "12:00" },
+  { title: "Dinner with the Peeters family", day: 4, start: "18:30", end: "21:30" },
+];
+
+/** Creates the demo events for the signed-in person, or in a Home. */
+export async function seedDemoCalendar(
+  page: Page,
+  baseURL: string,
+  homeId: string | null = null,
+): Promise<string[]> {
+  const ids: string[] = [];
+  for (const event of demoEvents) {
+    const id = randomUUID();
+    const startsOn = demoDay(event.day);
+    await post(page, baseURL, "/api/v1/calendar/events", {
+      id,
+      homeId,
+      event: {
+        title: event.title,
+        location: event.location ?? null,
+        description: null,
+        allDay: event.allDay ?? false,
+        startsOn,
+        endsOn: demoDay(event.day + (event.lastsDays ?? 1) - 1),
+        startTime: event.allDay ? null : (event.start ?? null),
+        endTime: event.allDay ? null : (event.end ?? null),
+        timezone: "Europe/Brussels",
+        repeat: event.weekly
+          ? {
+              frequency: "weekly",
+              interval: 1,
+              weekdays: [isoWeekdayOf(startsOn)],
+              endsOn: null,
+              count: 8,
+            }
+          : null,
+        reminder: null,
+      },
+    });
+    ids.push(id);
+  }
+  return ids;
+}
+
+function isoWeekdayOf(date: string): number {
+  const day = new Date(`${date}T12:00:00Z`).getUTCDay();
+  return day === 0 ? 7 : day;
+}
