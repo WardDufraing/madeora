@@ -63,7 +63,7 @@ export function PetsView({ homeId, list, today }: PetsViewProps) {
           {list.pets.map((pet) => {
             const age = texts.age(pet, today);
             return (
-              <li key={pet.id}>
+              <li key={pet.id} className="min-w-0">
                 <Link
                   href={petPath(homeId, pet.id)}
                   className="card-lift flex items-center gap-3 rounded-card border border-line bg-surface p-3 text-fg hover:border-line-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
@@ -71,7 +71,7 @@ export function PetsView({ homeId, list, today }: PetsViewProps) {
                 >
                   <PetPhoto fileId={pet.photoFileId} name={pet.name} size="card" />
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-body font-semibold">
+                    <span className="line-clamp-2 break-words text-body font-semibold">
                       <bdi>{pet.name}</bdi>
                     </span>
                     {pet.species ? (
