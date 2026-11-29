@@ -52,17 +52,18 @@ export const personalStarterLayout: DashboardLayout = {
       { id: P_TASKS, x: 6, y: 0, w: 6, h: 4 },
       { id: P_EVENTS, x: 6, y: 4, w: 6, h: 4 },
     ],
+    // On a phone and a tablet the tasks and the upcoming events are small cards side by side.
     md: [
       { id: P_ACTIONS, x: 0, y: 0, w: 6, h: 2 },
-      { id: P_NOTIFICATIONS, x: 0, y: 2, w: 6, h: 4 },
-      { id: P_TASKS, x: 0, y: 6, w: 6, h: 4 },
-      { id: P_EVENTS, x: 0, y: 10, w: 6, h: 4 },
+      { id: P_TASKS, x: 0, y: 2, w: 3, h: 4 },
+      { id: P_EVENTS, x: 3, y: 2, w: 3, h: 4 },
+      { id: P_NOTIFICATIONS, x: 0, y: 6, w: 6, h: 4 },
     ],
     sm: stacked([
       { id: P_ACTIONS, h: 3 },
-      { id: P_NOTIFICATIONS, h: 4 },
       { id: P_TASKS, h: 5 },
       { id: P_EVENTS, h: 4 },
+      { id: P_NOTIFICATIONS, h: 4 },
     ]),
   },
 };

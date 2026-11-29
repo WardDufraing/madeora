@@ -15,6 +15,8 @@ import type { WidgetEntry } from "@/dashboard/view-types";
  * up. Widgets follow the reading order of the phone layout (top to bottom) for keyboard and screen
  * reader users, whatever the screen size.
  */
+const PHONE_WIDE: ReadonlySet<string> = new Set(["habits", "habit-insights", "habit-progress"]);
+
 export function DashboardGrid({
   layout,
   widgets,
@@ -38,6 +40,14 @@ export function DashboardGrid({
       new Map(visiblePlacements(layout, breakpoint).map((p) => [p.id, p])),
     ]),
   );
+  // On a phone a widget that is at most half as wide as the tablet layout (3 of 6 columns) is a small
+  // card and shares its row with the next one; a wider widget takes the full width.
+  // Widgets of dense, week-wide content (the habit strips) always take the full width.
+  const isSmall = (id: string): boolean => {
+    const type = byId.get(id)?.type;
+    if (type !== undefined && PHONE_WIDE.has(type)) return false;
+    return (positions.md?.get(id)?.w ?? 6) <= 3;
+  };
   const order = visiblePlacements(layout, "sm")
     .slice()
     .sort((a, b) => a.y - b.y || a.x - b.x)
@@ -48,10 +58,11 @@ export function DashboardGrid({
     <div className="@container/dashboard" data-testid="dashboard-grid">
       <ol
         className={cx(
-          // On a phone the widgets stack at the height of their content, so nothing is cut off or
-          // scrolls inside a card; from 640 px they sit on the fixed-height grid of edit mode.
-          "flex flex-col gap-5",
-          "@min-[640px]/dashboard:grid @min-[640px]/dashboard:auto-rows-[88px]",
+          // On a phone the widgets sit in two columns at the height of their content (small cards
+          // side by side, wide ones across both), so nothing is cut off or scrolls inside a card;
+          // from 640 px they sit on the fixed-height grid of edit mode.
+          "grid grid-cols-2 gap-3 @min-[640px]/dashboard:gap-5",
+          "@min-[640px]/dashboard:auto-rows-[88px]",
           "@min-[640px]/dashboard:[grid-template-columns:repeat(6,minmax(0,1fr))]",
           "@min-[1024px]/dashboard:[grid-template-columns:repeat(12,minmax(0,1fr))]",
         )}
@@ -71,13 +82,14 @@ export function DashboardGrid({
               key={id}
               style={style}
               className={cx(
-                "min-h-0",
+                "min-h-0 min-w-0",
+                isSmall(id) ? "col-span-1" : "col-span-2",
                 // Hide when empty (decision 9): render-only, the position stays reserved so
                 // nothing around it jumps when content appears.
                 "[&:has([data-widget-empty=hide])]:hidden",
                 // On a phone a widget is as tall as its content: nothing is cut off, and nothing
                 // scrolls inside a card (the frame's body is the last child of its article).
-                "@max-[39.99rem]/dashboard:[&>article]:h-auto @max-[39.99rem]/dashboard:[&>article>div:last-child]:overflow-visible",
+                "@max-[39.99rem]/dashboard:flex @max-[39.99rem]/dashboard:[&>article]:h-auto @max-[39.99rem]/dashboard:[&>article]:flex-1 @max-[39.99rem]/dashboard:[&>article>div:last-child]:overflow-visible",
                 "@min-[640px]/dashboard:[grid-column:var(--dash-md-col)] @min-[640px]/dashboard:[grid-row:var(--dash-md-row)]",
                 "@min-[1024px]/dashboard:[grid-column:var(--dash-lg-col)] @min-[1024px]/dashboard:[grid-row:var(--dash-lg-row)]",
               )}
@@ -121,12 +133,16 @@ export function WidgetFrame({
         className,
       )}
     >
-      <div className="mx-6 flex items-center gap-2 border-b border-line pt-5 pb-2">
+      <div className="mx-4 flex items-center gap-2 border-b border-line pt-4 pb-2 @min-[16rem]/widget:mx-6 @min-[16rem]/widget:pt-5">
         {/* Wraps instead of truncating, so a Home widget's source Home stays readable on a phone. */}
-        <h2 className="min-w-0 flex-1 text-section-title font-bold break-words">{widget.title}</h2>
+        <h2 className="min-w-0 flex-1 text-body font-bold break-words @min-[16rem]/widget:text-section-title">
+          {widget.title}
+        </h2>
         {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
       </div>
-      <div className="min-h-0 flex-1 overflow-auto px-6 pt-3 pb-6">{children}</div>
+      <div className="min-h-0 flex-1 overflow-auto px-4 pt-3 pb-4 @min-[16rem]/widget:px-6 @min-[16rem]/widget:pb-6">
+        {children}
+      </div>
     </article>
   );
 }
