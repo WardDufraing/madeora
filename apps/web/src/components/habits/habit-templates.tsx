@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useRef, useState, type KeyboardEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,7 +20,9 @@ export interface HabitTemplatesProps {
 /**
  * Ready-made habits for the new-habit editor, in three groups. A template only fills the form
  * (name, how often, how it is tracked); the person can change anything before creating the habit.
- * Plain toggle buttons, so keyboards and screen readers work without extra code.
+ * Toggle buttons with one tab stop for the whole set: Tab enters and leaves it in one step, and the
+ * arrow keys, Home and End move between the templates, so a keyboard user does not tab through
+ * sixteen buttons to reach the next field.
  */
 export function HabitTemplates({ selected, onPick }: HabitTemplatesProps) {
   const t = useTranslations("Habits");
@@ -46,6 +49,31 @@ export function HabitTemplates({ selected, onPick }: HabitTemplatesProps) {
     mind: t("templateGroupMind"),
     home: t("templateGroupHome"),
   };
+  const order = habitTemplateGroups.flatMap((group) =>
+    habitTemplates.filter((template) => template.group === group),
+  );
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const [stop, setStop] = useState(0);
+  // The tab stop is the chosen template, else the one last moved to.
+  const chosen = selected === null ? -1 : order.findIndex((template) => template.id === selected);
+  const tabStop = chosen >= 0 ? chosen : stop;
+  const move = (event: KeyboardEvent, index: number) => {
+    const last = order.length - 1;
+    const target =
+      event.key === "ArrowRight" || event.key === "ArrowDown"
+        ? (index + 1) % order.length
+        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+          ? (index + last) % order.length
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? last
+              : null;
+    if (target === null) return;
+    event.preventDefault();
+    setStop(target);
+    buttons.current[target]?.focus();
+  };
   return (
     <section
       aria-labelledby="habit-templates-heading"
@@ -64,22 +92,35 @@ export function HabitTemplates({ selected, onPick }: HabitTemplatesProps) {
             {groups[group]}
           </p>
           <div className="flex flex-wrap gap-2">
-            {habitTemplates
+            {order
               .filter((template) => template.group === group)
-              .map((template) => (
-                <Button
-                  key={template.id}
-                  size="sm"
-                  variant={selected === template.id ? "primary" : "secondary"}
-                  aria-pressed={selected === template.id}
-                  onClick={() => {
-                    onPick(template, names[template.id]);
-                  }}
-                  data-testid={`habit-template-${template.id}`}
-                >
-                  {names[template.id]}
-                </Button>
-              ))}
+              .map((template) => {
+                const index = order.indexOf(template);
+                return (
+                  <Button
+                    key={template.id}
+                    ref={(element) => {
+                      buttons.current[index] = element;
+                    }}
+                    tabIndex={index === tabStop ? 0 : -1}
+                    onKeyDown={(event) => {
+                      move(event, index);
+                    }}
+                    onFocus={() => {
+                      setStop(index);
+                    }}
+                    size="sm"
+                    variant={selected === template.id ? "primary" : "secondary"}
+                    aria-pressed={selected === template.id}
+                    onClick={() => {
+                      onPick(template, names[template.id]);
+                    }}
+                    data-testid={`habit-template-${template.id}`}
+                  >
+                    {names[template.id]}
+                  </Button>
+                );
+              })}
           </div>
         </div>
       ))}
