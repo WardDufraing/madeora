@@ -2795,7 +2795,7 @@
     "announceTemplateAdded": "The template is added.",
     "announceTemplateRetired": "The template is retired.",
     "announceTemplateReinstated": "The template can be used again.",
-    "fromTemplate": "Or start from a template",
+    "fromTemplate": "Start from a template",
     "fromTemplateHelp": "Copies its title, instructions, category, estimate and checklist into the form; you can change all of it. Assignment, schedule and approval are chosen below.",
     "noTemplate": "No template",
     "useTemplate": "Copy into the form",

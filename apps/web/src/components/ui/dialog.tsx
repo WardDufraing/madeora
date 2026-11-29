@@ -80,6 +80,8 @@ export function Dialog({
   const descriptionId = useId();
   const [confirming, setConfirming] = useState(false);
   const keepRef = useRef<HTMLButtonElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   // A fresh opening never starts on the unsaved-changes question.
   const [wasOpen, setWasOpen] = useState(open);
@@ -108,7 +110,12 @@ export function Dialog({
       if (!opener.current && active instanceof HTMLElement && !dialog.contains(active)) {
         opener.current = active;
       }
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        dialog.showModal();
+        // A body taller than the dialog makes the scroll container itself focusable, and the
+        // browser may then start there. Start on the Close button instead, as for a short dialog.
+        if (document.activeElement === scrollRef.current) closeRef.current?.focus();
+      }
     } else if (dialog.open) {
       dialog.close();
     }
@@ -155,7 +162,10 @@ export function Dialog({
         className,
       )}
     >
-      <div className="flex max-h-[inherit] flex-col gap-4 overflow-y-auto p-panel-padding">
+      <div
+        ref={scrollRef}
+        className="flex max-h-[inherit] flex-col gap-4 overflow-y-auto p-panel-padding"
+      >
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h2 id={titleId} className="text-section-title font-semibold">
@@ -168,6 +178,7 @@ export function Dialog({
             ) : null}
           </div>
           <button
+            ref={closeRef}
             type="button"
             onClick={requestClose}
             aria-label={closeLabel}
