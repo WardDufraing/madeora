@@ -47,7 +47,7 @@ for (const scheme of ["light", "dark"] as const) {
     await signIn(page, account);
     const personal = await seedDemoTasks(page, baseURL ?? "");
     const shared = await seedDemoTasks(page, baseURL ?? "", homeId);
-    const chores = await seedDemoChores(page, baseURL ?? "", homeId);
+    await seedDemoChores(page, baseURL ?? "", homeId);
 
     const problems: string[] = [];
     const check = async (label: string) => {
@@ -66,7 +66,13 @@ for (const scheme of ["light", "dark"] as const) {
 
     for (const base of ["", `/homes/${homeId}`]) {
       for (const path of ["/tasks", "/tasks?status=all", "/tasks/manage", "/tasks/calendar"]) {
-        await page.goto(`${base}${path}`);
+        const response = await page.goto(`${base}${path}`);
+        expect(response?.status(), `${base}${path} status`).toBeLessThan(400);
+        // Not an empty state: the seeded tasks are really on the page (undated ones, so the day
+        // and the weekday do not matter).
+        if (path === "/tasks?status=all") {
+          await expect(page.getByText("Sort the garage").first()).toBeVisible();
+        }
         await check(`${base}${path}`);
       }
       await page.goto(`${base}/tasks`);
@@ -85,10 +91,12 @@ for (const scheme of ["light", "dark"] as const) {
       await check(`/homes/${homeId}/tasks/${id}`);
     }
     for (const path of ["", "/manage", "/calendar", "/history", "/approvals"]) {
-      await page.goto(`/homes/${homeId}/chores${path}`);
+      const response = await page.goto(`/homes/${homeId}/chores${path}`);
+      expect(response?.status(), `chores${path} status`).toBeLessThan(400);
+      if (path === "/manage")
+        await expect(page.getByText("Clean the bathroom").first()).toBeVisible();
       await check(`chores${path}`);
     }
-    expect(chores.length).toBeGreaterThan(0);
     expect(problems, problems.join("\n")).toEqual([]);
   });
 }
