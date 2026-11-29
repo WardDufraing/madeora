@@ -213,22 +213,46 @@
 /* View switcher (Month/Week/Day/Agenda, task views): one rounded track, the current view a filled
    pill. The current item is marked by aria-current, so it is never colour alone (weight changes too). */
 @utility segmented {
-  display: inline-flex;
+  /* On a phone the track spans the width and its items share it equally; items that cannot fit on
+     one row (a long label, many views) wrap onto the next row and still share the width. */
+  display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
   padding: 0.25rem;
   border-radius: var(--radius-pill);
   background-color: var(--color-page);
   border: 1px solid var(--color-line);
+  & > li {
+    display: flex;
+    flex: 1 1 0;
+    min-width: min-content;
+  }
+  @media (min-width: 40rem) {
+    display: inline-flex;
+    & > li {
+      flex: 0 1 auto;
+    }
+  }
 }
 
 @utility segment {
   display: inline-flex;
+  flex: 1 1 auto;
+  min-width: 0;
   align-items: center;
   justify-content: center;
   min-height: 2.5rem;
-  padding-inline: 1rem;
-  white-space: nowrap;
+  padding-block: 0.25rem;
+  padding-inline: 0.625rem;
+  text-align: center;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  @media (min-width: 40rem) {
+    flex: 0 1 auto;
+    padding-block: 0;
+    padding-inline: 1rem;
+    white-space: nowrap;
+  }
   border-radius: var(--radius-pill);
   color: var(--color-fg-muted);
   font-weight: 500;

@@ -113,3 +113,112 @@ export async function seedDemoHabits(
   }
   return ids;
 }
+
+interface DemoGoal {
+  readonly title: string;
+  readonly description?: string;
+  readonly kind: "completion" | "measurable";
+  readonly measure?: { target: number; unit: string; unitKind: "preset" | "custom" };
+  readonly initial?: number;
+  readonly deadlineInDays?: number;
+  /** Amounts added as progress entries, oldest first (measurable goals only). */
+  readonly entries?: readonly number[];
+}
+
+/** Goals of both kinds, one with a very long title, with and without a deadline. */
+export const demoGoals: readonly DemoGoal[] = [
+  {
+    title: "Save for the summer holiday",
+    description: "Put a little aside every month.",
+    kind: "measurable",
+    measure: { target: 1000, unit: "euro", unitKind: "custom" },
+    initial: 250,
+    deadlineInDays: 120,
+    entries: [150, 100],
+  },
+  {
+    title: "Run 100 km this autumn",
+    kind: "measurable",
+    measure: { target: 100, unit: "km", unitKind: "preset" },
+    entries: [12.5, 7, 9.25],
+    deadlineInDays: 45,
+  },
+  {
+    title: "Read twelve books",
+    kind: "measurable",
+    measure: { target: 12, unit: "books", unitKind: "custom" },
+    initial: 3,
+  },
+  { title: "Renew my passport", kind: "completion", deadlineInDays: 21 },
+  { title: "Finish the family photo album", kind: "completion" },
+  {
+    title: "Organise the big spring clean of the attic, garage and shed together",
+    kind: "completion",
+    deadlineInDays: 90,
+  },
+];
+
+interface DemoSeries {
+  readonly title: string;
+  readonly kind: "completion" | "measurable";
+  readonly frequency: "weekly" | "monthly" | "yearly";
+  readonly measure?: { target: number; unit: string; unitKind: "preset" | "custom" };
+}
+
+/** Recurring goals: a quantity per week, a monthly and a yearly completion goal. */
+export const demoSeries: readonly DemoSeries[] = [
+  {
+    title: "Run 25 km a week",
+    kind: "measurable",
+    frequency: "weekly",
+    measure: { target: 25, unit: "km", unitKind: "preset" },
+  },
+  { title: "No sweets", kind: "completion", frequency: "monthly" },
+  { title: "Book the yearly check-up", kind: "completion", frequency: "yearly" },
+];
+
+/** Creates the demo goals and recurring goals for the signed-in person, or in a Home. */
+export async function seedDemoGoals(
+  page: Page,
+  baseURL: string,
+  homeId: string | null = null,
+): Promise<string[]> {
+  const ids: string[] = [];
+  for (const goal of demoGoals) {
+    const id = randomUUID();
+    await post(page, baseURL, "/api/v1/goals", {
+      id,
+      homeId,
+      kind: goal.kind,
+      title: goal.title,
+      description: goal.description ?? "",
+      measure: goal.measure ?? null,
+      initial: goal.initial ?? null,
+      deadline: goal.deadlineInDays === undefined ? null : demoDay(goal.deadlineInDays),
+    });
+    ids.push(id);
+    for (const quantity of goal.entries ?? []) {
+      await post(page, baseURL, `/api/v1/goals/${id}/entries`, {
+        id: randomUUID(),
+        mode: "add",
+        quantity,
+        note: "",
+        source: "app",
+      });
+    }
+  }
+  for (const series of demoSeries) {
+    await post(page, baseURL, "/api/v1/goal-series", {
+      id: randomUUID(),
+      homeId,
+      kind: series.kind,
+      frequency: series.frequency,
+      title: series.title,
+      description: "",
+      measure: series.measure ?? null,
+      weekStart: "monday",
+      firstPeriod: demoDay(0),
+    });
+  }
+  return ids;
+}
