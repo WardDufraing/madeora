@@ -333,6 +333,8 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
             weekdaysLong={weekdayNames(regional.effective.weekStart, formats.locale, "long")}
             label={t("miniLabel", { range: title })}
             countText={(count) => t("miniCount", { count })}
+            dateText={dateText}
+            todayText={t("todayMarker")}
             dayLabel={(date) => String(Number(date.slice(8)))}
           />
         ) : null}

@@ -77,9 +77,10 @@ for (const scheme of ["light", "dark"] as const) {
     const target = await today.getAttribute("href");
     expect(target).toMatch(/^#calendar-day-\d{4}-\d{2}-\d{2}$/u);
     await expect(page.locator(String(target))).toContainText("Dentist");
-    // Each day is a comfortable touch target.
+    // Each day is a comfortable touch target: 44 px tall, and as wide as seven columns allow.
     const box = await today.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    expect(box?.width ?? 0).toBeGreaterThanOrEqual(38);
     expect(problems, problems.join("\n")).toEqual([]);
   });
 }

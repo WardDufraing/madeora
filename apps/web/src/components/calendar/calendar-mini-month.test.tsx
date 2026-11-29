@@ -35,6 +35,8 @@ function renderMonth(counts: Record<string, number>) {
       weekdaysLong={["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]}
       label="Month overview, November 2026"
       countText={(count) => `${String(count)} items`}
+      dateText={(date) => `date ${date}`}
+      todayText="today"
       dayLabel={(date) => String(Number(date.slice(8)))}
     />,
   );
@@ -43,9 +45,9 @@ function renderMonth(counts: Record<string, number>) {
 describe("CalendarMiniMonth", () => {
   it("links a day that holds something to its place in the list, and says how much", () => {
     renderMonth({ "2026-11-29": 3 });
-    const day = screen.getByRole("link", { name: /29/u });
+    const day = screen.getByRole("link");
     expect(day).toHaveAttribute("href", `#${calendarDayAnchor("2026-11-29")}`);
-    expect(day).toHaveTextContent("3 items");
+    expect(day).toHaveAccessibleName("date 2026-11-29, today, 3 items");
     expect(day).toHaveAttribute("aria-current", "date");
   });
 
@@ -57,6 +59,20 @@ describe("CalendarMiniMonth", () => {
       .find((item) => item.getAttribute("data-date") === "2026-11-24");
     expect(cell?.tagName).toBe("SPAN");
     expect(cell && within(cell).queryByText(/items/u)).toBeNull();
+  });
+
+  it("gives days outside the counted set no dots and no link", () => {
+    renderMonth({});
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+    const cell = screen
+      .getAllByTestId("calendar-mini-day")
+      .find((item) => item.getAttribute("data-date") === "2026-12-02");
+    expect(cell?.querySelectorAll(".bg-accent")).toHaveLength(0);
+  });
+
+  it("shows at most three dots, however many items a day holds", () => {
+    renderMonth({ "2026-11-29": 9 });
+    expect(screen.getByRole("link").querySelectorAll(".bg-accent")).toHaveLength(3);
   });
 
   it("names the weekdays in full for assistive technology", () => {

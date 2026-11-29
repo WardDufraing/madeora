@@ -8,13 +8,17 @@ export interface MiniMonthProps {
   /** Whether a date belongs to the month being shown (others are dimmed). */
   readonly inRange: (date: string) => boolean;
   readonly today: string;
-  /** How many events, tasks, chores and vacations a date holds. */
+  /** How many items a date holds; only dates the list below also shows (they get a link). */
   readonly counts: ReadonlyMap<string, number>;
   readonly weekdays: readonly string[];
   readonly weekdaysLong: readonly string[];
   readonly label: string;
-  /** Spoken part of a day's button: "3 items". Translated by the caller. */
+  /** Spoken part of a day's link: "3 items". Translated by the caller. */
   readonly countText: (count: number) => string;
+  /** A day in full for assistive technology ("29/11/2026"). */
+  readonly dateText: (date: string) => string;
+  /** Spoken on today's cell ("today"). */
+  readonly todayText: string;
   /** The day's number as spoken and shown ("29"). */
   readonly dayLabel: (date: string) => string;
 }
@@ -38,6 +42,8 @@ export function CalendarMiniMonth({
   weekdaysLong,
   label,
   countText,
+  dateText,
+  todayText,
   dayLabel,
 }: MiniMonthProps) {
   return (
@@ -66,24 +72,32 @@ export function CalendarMiniMonth({
               const isToday = date === today;
               const body = (
                 <>
-                  <span className="text-body leading-none">{dayLabel(date)}</span>
+                  <span aria-hidden="true" className="text-body leading-none">
+                    {dayLabel(date)}
+                  </span>
                   <span aria-hidden="true" className="flex h-1.5 items-center gap-0.5">
                     {Array.from({ length: Math.min(count, 3) }, (_, index) => (
                       <span key={index} className="size-1.5 rounded-full bg-accent" />
                     ))}
                   </span>
-                  {count > 0 ? <span className="sr-only">{countText(count)}</span> : null}
+                  {count > 0 || isToday ? (
+                    <span className="sr-only">
+                      {dateText(date)}
+                      {isToday ? `, ${todayText}` : ""}
+                      {count > 0 ? `, ${countText(count)}` : ""}
+                    </span>
+                  ) : null}
                 </>
               );
               const box = cx(
-                "mx-auto flex h-11 w-full max-w-11 flex-col items-center justify-center gap-1 rounded-control",
-                inRange(date) ? "text-fg" : "text-fg-muted opacity-60",
+                "mx-auto flex h-11 w-full flex-col items-center justify-center gap-1 rounded-control",
+                inRange(date) ? "text-fg" : "text-fg-muted",
                 isToday
                   ? "border-2 border-accent-edge font-semibold"
                   : "border-2 border-transparent",
               );
               return (
-                <td key={date} className="p-0.5 text-center">
+                <td key={date} className="p-px text-center">
                   {count > 0 ? (
                     <Link
                       href={`#${calendarDayAnchor(date)}`}
