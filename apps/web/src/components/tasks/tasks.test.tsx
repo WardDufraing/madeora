@@ -296,6 +296,58 @@ describe("TaskList", () => {
 });
 
 describe("NewTask", () => {
+  async function closeWithLateFrame(moveOn: (opener: HTMLElement) => void): Promise<HTMLElement> {
+    const user = userEvent.setup();
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi
+      .spyOn(window, "requestAnimationFrame")
+      .mockImplementation((callback: FrameRequestCallback) => {
+        frames.push(callback);
+        return frames.length;
+      });
+    try {
+      renderWithQuery(
+        <>
+          <NewTask
+            homeId={HOME}
+            lists={[{ id: LIST, name: "Renovation" }]}
+            defaultListId={null}
+            labels={[]}
+            members={members}
+            dateFormat="dmy-slash"
+          />
+          <button type="button">Elsewhere</button>
+        </>,
+      );
+      const opener = screen.getByTestId("new-task-open");
+      await user.click(opener);
+      // The frame after opening (focus to the title) has run before the person closes.
+      for (const frame of frames.splice(0)) frame(0);
+      await user.click(screen.getByRole("button", { name: "Close" }));
+      expect(frames.length).toBeGreaterThan(0);
+      // The frame after closing comes late (a busy device).
+      moveOn(opener);
+      for (const frame of frames.splice(0)) frame(0);
+      return opener;
+    } finally {
+      raf.mockRestore();
+    }
+  }
+
+  it("does not pull focus back to + New task once the person has moved on", async () => {
+    await closeWithLateFrame(() => {
+      screen.getByRole("button", { name: "Elsewhere" }).focus();
+    });
+    expect(screen.getByRole("button", { name: "Elsewhere" })).toHaveFocus();
+  });
+
+  it("returns focus to + New task after closing when focus was lost", async () => {
+    const opener = await closeWithLateFrame(() => {
+      (document.activeElement as HTMLElement | null)?.blur();
+    });
+    expect(opener).toHaveFocus();
+  });
+
   it("validates, then sends the task with a client id and empty fields left out", async () => {
     const user = userEvent.setup();
     const { container } = renderWithQuery(

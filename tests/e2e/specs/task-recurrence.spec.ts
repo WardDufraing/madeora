@@ -111,6 +111,10 @@ test("weekly task: complete, change following, history, delete the series and re
     .getByRole("link")
     .click();
   await page.getByRole("link", { name: "Open full page" }).click();
+  // Wait for the full page: Edit on the side panel still showing would open a form that the
+  // arriving page then replaces, taking its Save button away.
+  await expect(page).toHaveURL(/\/tasks\/[0-9a-f-]+(\?|$)/);
+  await expect(page.getByRole("heading", { level: 1, name: "Water the plants" })).toBeVisible();
   await page.getByTestId("task-edit").click();
   await page.getByLabel("Title").fill("Water all the plants");
   await page.getByRole("button", { name: "Save", exact: true }).click();
