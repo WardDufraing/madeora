@@ -2,7 +2,7 @@
 
 Reviewer: fresh-context agent, diff `origin/main..HEAD`. No code edited. Tests and CI were not run by me; findings are from reading the diff and surrounding code.
 
-## Verdict (final, after second pass): CHANGES_REQUIRED (one MEDIUM not actually fixed)
+## Verdict (final, after third pass): PASS
 
 ## Findings
 
@@ -60,3 +60,8 @@ Reviewer: fresh-context agent, diff `origin/main..HEAD`. No code edited. Tests a
 - LOW resolved: label "Overview"/"Overzicht" (nl present); accessible name is date, "today", count (sr-only text, number and dots `aria-hidden`), which also names today's plain span; `toHaveAccessibleName` test added; opacity removed (muted colour alone, so the contrast concern is much reduced; other-month days are now distinguished by colour only, which is acceptable as they also carry the full date); dot-cap test added.
 - LOW accepted: timezone near midnight, scroll margin. Still open and unmeasured: axe/contrast, and the personal-versus-Home event assumption behind "3 items" (CI will show).
 - New issues from the fixes: none beyond the above.
+
+## Third pass (reviewer, commit bf01b3a)
+
+- MEDIUM 1 resolved: `miniCounts` now iterates `listDays` (calendar-view.tsx L198-207) and counts all `byDate` entries including work periods (`byDate` is already built from `shownOccurrences`, so `hideWork` is respected). Grid links and list sections now come from the same set, so no dead links and no work-period-only day without a link. The e2e loops over every `a[data-testid="calendar-mini-day"]` href and asserts exactly one target on the page, which would catch a regression.
+- No new findings. No BLOCKER, HIGH or MEDIUM remain. Still open as accepted or unmeasured: near-midnight timezone flake, axe/contrast not run, personal-vs-Home event assumption behind "3 items" (CI will confirm). I did not run tests or CI.
