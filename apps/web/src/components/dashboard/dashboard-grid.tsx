@@ -84,7 +84,7 @@ export function DashboardGrid({
               className={cx(
                 "min-h-0 min-w-0",
                 isSmall(id) ? "col-span-1" : "col-span-2",
-                // Hide when empty (decision 9): render-only, the position stays reserved so
+                // Hide when empty (decision 9): render-only; on the tablet and desktop grid the position stays reserved so
                 // nothing around it jumps when content appears.
                 "[&:has([data-widget-empty=hide])]:hidden",
                 // On a phone a widget is as tall as its content: nothing is cut off, and nothing
