@@ -24,6 +24,7 @@ import { completionRate, formatWeekday, habitKeys } from "@/habits/format";
 
 import { stateMark, stateTone } from "./habit-day-marks";
 import { NumericSummaries } from "./habit-numeric-summaries";
+import { DetailSection } from "./detail-section";
 import { useHabitTexts } from "./use-habit-texts";
 
 export interface HabitInsightsProps {
@@ -72,10 +73,7 @@ export function HabitInsightsPanel({
   });
   const value = insights.data?.insights;
   return (
-    <section aria-labelledby="habit-insights-heading" className="flex flex-col gap-4">
-      <h2 id="habit-insights-heading" className="text-section-title font-semibold">
-        {t("insightsTitle")}
-      </h2>
+    <DetailSection headingId="habit-insights-heading" title={t("insightsTitle")}>
       <div role="group" aria-label={t("insightsPeriod")} className="flex flex-wrap gap-2">
         {habitInsightDays.map((option) => (
           <Button
@@ -149,7 +147,7 @@ export function HabitInsightsPanel({
         weekStart={weekStart}
         onMonth={setMonth}
       />
-    </section>
+    </DetailSection>
   );
 }
 

@@ -168,7 +168,9 @@ for (const scheme of ["light", "dark"] as const) {
     expect(await axeViolations(page)).toEqual([]);
     await page.getByTestId("habit-new").focus();
     await page.keyboard.press("Enter");
-    // The dialog opens on its Close button; the name is next.
+    // The dialog opens on its Close button (wait for that, so Tab is not pressed before it opens);
+    // the name is next.
+    await expect(page.getByRole("button", { name: "Close" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByTestId("habit-name")).toBeFocused();
     await page.keyboard.type("Read");

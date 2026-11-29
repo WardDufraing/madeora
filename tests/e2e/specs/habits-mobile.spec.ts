@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import type { Page } from "@playwright/test";
 
 import { registerConfirmed, signIn } from "../support/accounts";
-import { expect, settle, test } from "../support/browser";
+import { axeViolations, expect, settle, test } from "../support/browser";
 import { seedDemoHabits } from "../support/demo-data";
 import { createHomeFor, setGlobalProfile } from "../support/database";
 
@@ -18,7 +18,7 @@ test.use({
   viewport: { width: 320, height: 800 },
 });
 
-async function sideways(page: Page): Promise<string[]> {
+async function sidewaysOverflow(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const vw = document.documentElement.clientWidth;
     if (document.documentElement.scrollWidth <= vw) return [];
@@ -47,7 +47,7 @@ test("habits with content do not scroll sideways at 320 px", async ({ page, base
   const problems: string[] = [];
   const check = async (label: string) => {
     await settle(page);
-    const found = await sideways(page);
+    const found = await sidewaysOverflow(page);
     if (found.length > 0) problems.push(`${label}: ${found.join(" | ")}`);
     const dir = process.env.HABITS_SHOTS;
     if (dir) {
@@ -108,6 +108,14 @@ test("habits with content do not scroll sideways at 320 px", async ({ page, base
     await page.goto(`/habits/${id}`);
     await expect(page.getByTestId("habit-detail")).toBeVisible();
     await check(`/habits/${id}`);
+    // On a phone the secondary sections start closed, so the page stays short.
+    for (const heading of [
+      "habit-insights-heading",
+      "habit-schedule-heading",
+      "habit-history-heading",
+    ]) {
+      await expect(page.locator(`details:has(#${heading})`)).not.toHaveAttribute("open", "");
+    }
     for (const dialog of [
       "habit-edit",
       "habit-change-schedule",
@@ -128,4 +136,27 @@ test("habits with content do not scroll sideways at 320 px", async ({ page, base
     }
   }
   expect(problems, problems.join("\n")).toEqual([]);
+});
+
+test("a habit template fills the new-habit form on a phone and opens its sections on tap", async ({
+  page,
+  baseURL,
+}) => {
+  const account = await registerConfirmed(baseURL ?? "");
+  setGlobalProfile(account.email, "Ann", "#2563eb");
+  await signIn(page, account);
+  await page.goto("/habits");
+  await page.getByTestId("habit-new").first().click();
+  const form = page.getByTestId("habit-form");
+  await form.getByTestId("habit-template-water").click();
+  await expect(form.getByTestId("habit-name")).toHaveValue("Drink water");
+  expect(await axeViolations(page)).toEqual([]);
+  await form.getByTestId("habit-save").click();
+  await expect(page.getByTestId("habit-detail")).toBeVisible();
+  const insights = page.locator("details:has(#habit-insights-heading)");
+  await expect(insights).not.toHaveAttribute("open", "");
+  await insights.locator(":scope > summary").click();
+  await expect(insights).toHaveAttribute("open", "");
+  await expect(page.getByTestId("habit-insights-30")).toBeVisible();
+  expect(await sidewaysOverflow(page)).toEqual([]);
 });
