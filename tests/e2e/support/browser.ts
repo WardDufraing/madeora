@@ -76,9 +76,18 @@ export async function axeViolations(
   await settle(page);
   // After a change the page refreshes and its title streams in a moment later; give it that
   // moment. A page that really has no title still fails: axe reports it right after.
-  await expect(page)
+  const titleArrived = await expect(page)
     .toHaveTitle(/.+/, { timeout: 5000 })
-    .catch(() => undefined);
+    .then(() => true)
+    .catch(() => false);
+  // Still no title: record what the page's head holds, so a CI failure shows the state it was in.
+  const headNote = titleArrived
+    ? ""
+    : await page.evaluate(
+        () =>
+          ` [no title after 5 s at ${location.pathname}; head: ${document.head.innerHTML.slice(0, 600)}; ` +
+          `<title> elements in the document: ${String(document.querySelectorAll("title").length)}]`,
+      );
   await page.addScriptTag({ path: axePath });
   const result = await page.evaluate(async () => {
     const axe = (window as unknown as { axe: { run: (context: Document) => Promise<AxeResult> } })
@@ -86,7 +95,8 @@ export async function axeViolations(
     return axe.run(document);
   });
   return result.violations.map(
-    (v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`,
+    (v) =>
+      `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})${v.id === "document-title" ? headNote : ""}`,
   );
 }
 
