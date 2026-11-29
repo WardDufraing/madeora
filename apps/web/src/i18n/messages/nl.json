@@ -6330,6 +6330,8 @@
     "addEvent": "Afspraak toevoegen",
     "empty": "Geen afspraken in deze periode.",
     "listLabel": "Afspraken, {range}",
+    "miniCount": "{count, plural, one {# item} other {# items}}",
+    "miniLabel": "Maandoverzicht, {range}",
     "truncated": "Deze periode heeft meer afspraken dan er tegelijk getoond kunnen worden. Kies een kortere weergave om ze allemaal te zien.",
     "more": "+{count} meer",
     "allDay": "Hele dag",

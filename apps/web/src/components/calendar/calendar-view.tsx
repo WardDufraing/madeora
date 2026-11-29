@@ -33,6 +33,7 @@ import { defaultTaskQuery, taskQueryString } from "@/tasks/filters";
 import { formatTaskDate, tasksPath } from "@/tasks/format";
 
 import { AddOnDayButton, CalendarClient, NewEventButton } from "./calendar-client";
+import { CalendarMiniMonth, calendarDayAnchor } from "./calendar-mini-month";
 import { CalendarToggles } from "./calendar-toggles";
 import { calendarCreateData } from "./event-pages";
 import { EventPreview } from "./event-preview";
@@ -194,6 +195,16 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
     )),
   ];
   const bannerLabel = (banner: VacationBanner) => banner.name ?? tVacations("genericName");
+  const miniCounts = new Map(
+    window.weeks
+      .flat()
+      .map((date) => [
+        date,
+        (byDate.get(date)?.filter((occurrence) => !occurrence.workPeriod).length ?? 0) +
+          (overlays.get(date)?.length ?? 0) +
+          bannersOn(banners, date).length,
+      ]),
+  );
 
   return (
     <CalendarClient
@@ -312,6 +323,20 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
           </p>
         ) : null}
 
+        {window.view === "month" || window.view === "week" ? (
+          <CalendarMiniMonth
+            weeks={window.weeks}
+            inRange={(date) => window.view !== "month" || inMonth(date, window.anchor)}
+            today={value.today}
+            counts={miniCounts}
+            weekdays={weekdayNames(regional.effective.weekStart, formats.locale, "short")}
+            weekdaysLong={weekdayNames(regional.effective.weekStart, formats.locale, "long")}
+            label={t("miniLabel", { range: title })}
+            countText={(count) => t("miniCount", { count })}
+            dayLabel={(date) => String(Number(date.slice(8)))}
+          />
+        ) : null}
+
         {/* The list: the agenda and day views everywhere, and small screens for month and week. */}
         <div
           className={cx(window.view === "month" || window.view === "week" ? "sm:hidden" : null)}
@@ -324,7 +349,8 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
               {listDays.map((date) => (
                 <li
                   key={date}
-                  className="flex flex-col gap-1 border-b border-line pb-2"
+                  id={calendarDayAnchor(date)}
+                  className="flex scroll-mt-4 flex-col gap-1 border-b border-line pb-2"
                   data-testid="calendar-list-day"
                   data-date={date}
                 >

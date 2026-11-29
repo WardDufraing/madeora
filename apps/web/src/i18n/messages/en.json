@@ -6330,6 +6330,8 @@
     "addEvent": "Add event",
     "empty": "No events in this period.",
     "listLabel": "Events, {range}",
+    "miniCount": "{count, plural, one {# item} other {# items}}",
+    "miniLabel": "Month overview, {range}",
     "truncated": "This period has more events than can be shown at once. Choose a shorter view to see them all.",
     "more": "+{count} more",
     "allDay": "All day",
