@@ -330,6 +330,61 @@ describe("the progressive editor", () => {
     });
   });
 
+  it("fills in a water template as a daily amount and creates it, without saving earlier", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockImplementation((_, init) =>
+      init?.method === "POST" ? reply({ habit: habitSummary() }) : reply({ list: list() }),
+    );
+    renderList(list());
+    await user.click(screen.getByTestId("habit-new"));
+    const form = await screen.findByTestId("habit-form");
+    await user.click(within(form).getByTestId("habit-template-water"));
+    expect(within(form).getByTestId("habit-name")).toHaveValue("Drink water");
+    expect(within(form).getByTestId("habit-template-water")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(form).getByTestId("habit-template-applied")).toHaveTextContent("Drink water");
+    // Choosing a template saves nothing.
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+    await user.click(within(form).getByTestId("habit-save"));
+    await waitFor(() => {
+      expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(true);
+    });
+    const [, init] = fetchMock.mock.calls.find(([, i]) => i?.method === "POST") ?? [];
+    expect(JSON.parse(typeof init?.body === "string" ? init.body : "{}")).toMatchObject({
+      name: "Drink water",
+      schedule: { kind: "daily" },
+      tracking: { target: 2000, unit: "ml", unitKind: "preset" },
+    });
+  });
+
+  it("a weekly template sets the target and drops an earlier quantity", async () => {
+    const user = userEvent.setup();
+    renderList(list());
+    await user.click(screen.getByTestId("habit-new"));
+    const form = await screen.findByTestId("habit-form");
+    await user.click(within(form).getByTestId("habit-template-water"));
+    await user.click(within(form).getByTestId("habit-template-exercise"));
+    expect(within(form).getByTestId("habit-name")).toHaveValue("Exercise 3 times a week");
+    expect(within(form).getByTestId("habit-template-exercise")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(form).getByTestId("habit-template-water")).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(within(form).getByTestId("habit-target")).toHaveValue("3");
+  });
+
+  it("offers the templates in the new-habit editor", async () => {
+    const user = userEvent.setup();
+    renderList(list());
+    await user.click(screen.getByTestId("habit-new"));
+    expect(await screen.findByTestId("habit-templates")).toBeInTheDocument();
+  });
+
   it("opens More options on demand and with it a field that is wrong", async () => {
     const user = userEvent.setup();
     renderList(list());

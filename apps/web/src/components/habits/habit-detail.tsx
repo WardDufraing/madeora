@@ -35,6 +35,7 @@ import {
   ScheduleChangeDialog,
 } from "./habit-dialogs";
 import { NumericDayRow, OlderDailyTotals, TrackingHistory } from "./habit-daily-totals";
+import { DetailSection } from "./detail-section";
 import { HabitFormDialog } from "./habit-form-dialog";
 import { QuickAddsDialog, TrackingChangeDialog } from "./habit-numeric-dialogs";
 import { HabitProgressCard, isNumeric } from "./habit-progress";
@@ -181,74 +182,6 @@ export function HabitDetailView({
 
       <RecentDays habit={habit} names={names} />
 
-      <HabitInsightsPanel
-        habitId={habit.id}
-        weekStart={habit.weekStart}
-        initialInsights={initialInsights}
-        initialCalendar={initialCalendar}
-        days={days}
-        month={month}
-      />
-
-      <section aria-labelledby="habit-schedule-heading" className="flex flex-col gap-2">
-        <h2 id="habit-schedule-heading" className="text-section-title font-semibold">
-          {t("scheduleSection")}
-        </h2>
-        <ul className="flex flex-col gap-1 text-body text-fg" data-testid="habit-schedules">
-          {habit.schedules.map((version) => (
-            <li key={version.effectiveOn}>
-              {t("scheduleFrom", {
-                date: texts.date(version.effectiveOn, "short"),
-                schedule: texts.schedule(version),
-              })}
-            </li>
-          ))}
-        </ul>
-        <TrackingHistory habit={habit} />
-        <h3 className="text-body font-semibold text-fg">{t("periodsTitle")}</h3>
-        <ul className="flex flex-col gap-1 text-body text-fg" data-testid="habit-periods">
-          {habit.periods.map((period) => (
-            <li key={period.id}>
-              {t("periodRange", {
-                from: texts.date(period.startsOn, "short"),
-                to: period.endsOn ? texts.date(period.endsOn, "short") : t("periodOpen"),
-              })}
-            </li>
-          ))}
-        </ul>
-        {habit.pauses.length > 0 ? (
-          <>
-            <h3 className="text-body font-semibold text-fg">{t("pausesTitle")}</h3>
-            <ul className="flex flex-col gap-1 text-body text-fg">
-              {habit.pauses.map((pause) => (
-                <li key={pause.id}>
-                  {pause.resumesOn
-                    ? t("pauseUntil", {
-                        from: texts.date(pause.startsOn, "short"),
-                        to: texts.date(pause.resumesOn, "short"),
-                      })
-                    : t("pauseOpenFrom", { from: texts.date(pause.startsOn, "short") })}
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : null}
-        <p className="text-helper text-fg-muted">
-          {habit.reminder?.enabled
-            ? t("remindersSummary", {
-                times: habit.reminder.times.join(", "),
-                days: texts.weekdays(habit.reminder.weekdays),
-              })
-            : t("remindersOff")}
-        </p>
-      </section>
-
-      <HabitLinkedGoals habitId={habit.id} homeId={habit.homeId} />
-
-      {habit.homeId && habit.access !== "view" && habit.reminder?.enabled ? (
-        <MyReminders habit={habit} />
-      ) : null}
-
       {manage ? (
         <section aria-labelledby="habit-manage-heading" className="flex flex-col gap-3">
           <h2 id="habit-manage-heading" className="text-section-title font-semibold">
@@ -266,6 +199,72 @@ export function HabitDetailView({
                 {t("edit")}
               </Button>
             ) : null}
+
+            <HabitInsightsPanel
+              habitId={habit.id}
+              weekStart={habit.weekStart}
+              initialInsights={initialInsights}
+              initialCalendar={initialCalendar}
+              days={days}
+              month={month}
+            />
+
+            <DetailSection headingId="habit-schedule-heading" title={t("scheduleSection")}>
+              <ul className="flex flex-col gap-1 text-body text-fg" data-testid="habit-schedules">
+                {habit.schedules.map((version) => (
+                  <li key={version.effectiveOn}>
+                    {t("scheduleFrom", {
+                      date: texts.date(version.effectiveOn, "short"),
+                      schedule: texts.schedule(version),
+                    })}
+                  </li>
+                ))}
+              </ul>
+              <TrackingHistory habit={habit} />
+              <h3 className="text-body font-semibold text-fg">{t("periodsTitle")}</h3>
+              <ul className="flex flex-col gap-1 text-body text-fg" data-testid="habit-periods">
+                {habit.periods.map((period) => (
+                  <li key={period.id}>
+                    {t("periodRange", {
+                      from: texts.date(period.startsOn, "short"),
+                      to: period.endsOn ? texts.date(period.endsOn, "short") : t("periodOpen"),
+                    })}
+                  </li>
+                ))}
+              </ul>
+              {habit.pauses.length > 0 ? (
+                <>
+                  <h3 className="text-body font-semibold text-fg">{t("pausesTitle")}</h3>
+                  <ul className="flex flex-col gap-1 text-body text-fg">
+                    {habit.pauses.map((pause) => (
+                      <li key={pause.id}>
+                        {pause.resumesOn
+                          ? t("pauseUntil", {
+                              from: texts.date(pause.startsOn, "short"),
+                              to: texts.date(pause.resumesOn, "short"),
+                            })
+                          : t("pauseOpenFrom", { from: texts.date(pause.startsOn, "short") })}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              <p className="text-helper text-fg-muted">
+                {habit.reminder?.enabled
+                  ? t("remindersSummary", {
+                      times: habit.reminder.times.join(", "),
+                      days: texts.weekdays(habit.reminder.weekdays),
+                    })
+                  : t("remindersOff")}
+              </p>
+            </DetailSection>
+
+            <HabitLinkedGoals habitId={habit.id} homeId={habit.homeId} />
+
+            {habit.homeId && habit.access !== "view" && habit.reminder?.enabled ? (
+              <MyReminders habit={habit} />
+            ) : null}
+
             {!archived && !ended ? (
               <>
                 <Button

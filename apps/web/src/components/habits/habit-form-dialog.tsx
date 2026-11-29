@@ -16,9 +16,12 @@ import { TextField } from "@/components/ui/text-field";
 import { HABITS_ENDPOINT, habitEndpoint, sendHabitRequest, type HabitSummary } from "@/habits/api";
 import { habitsPath, newId } from "@/habits/format";
 import { createHabitSchema, updateHabitSchema } from "@/habits/schema";
+import type { HabitTemplate, HabitTemplateId } from "@/habits/templates";
 import {
   defaultTrackingDraft,
+  localizedDecimal,
   trackingFromDraft,
+  withUnit,
   type TrackingDraft,
   type TrackingErrors,
 } from "@/habits/tracking-draft";
@@ -29,6 +32,7 @@ import {
   scheduleBody,
   type ScheduleDraft,
 } from "./habit-schedule-fields";
+import { HabitTemplates } from "./habit-templates";
 import { TrackingFields } from "./numeric-fields";
 import { useHabitMutation } from "./use-habit-mutation";
 import { useHabitTexts } from "./use-habit-texts";
@@ -111,6 +115,7 @@ export function HabitFormDialog({
   const [trackingErrors, setTrackingErrors] = useState<TrackingErrors | undefined>(undefined);
   const [schedule, setSchedule] = useState<ScheduleDraft>(defaultSchedule);
   const [initialSchedule] = useState(() => JSON.stringify(schedule));
+  const [template, setTemplate] = useState<HabitTemplateId | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreId = useId();
   const pendingFocus = useRef<Field | null>(null);
@@ -148,6 +153,30 @@ export function HabitFormDialog({
       form.setFocus(field);
     }
   }, [moreOpen, form]);
+
+  // A template only fills the form; nothing is saved until the person creates the habit.
+  const applyTemplate = (chosen: HabitTemplate, name: string) => {
+    setTemplate(chosen.id);
+    form.setValue("name", name, { shouldDirty: true });
+    form.clearErrors("name");
+    setScheduleError(undefined);
+    setTrackingErrors(undefined);
+    setSchedule({
+      kind: chosen.schedule.kind,
+      weekdays: chosen.schedule.weekdays ?? [],
+      target: chosen.schedule.target ?? defaultSchedule.target,
+    });
+    const blank = defaultTrackingDraft(locale);
+    setTracking(
+      chosen.tracking
+        ? {
+            ...withUnit(blank, chosen.tracking.unit, "", locale),
+            numeric: true,
+            target: localizedDecimal(chosen.tracking.target * 1000, locale),
+          }
+        : blank,
+    );
+  };
 
   const submit = (values: FormValues) => {
     setTrackingErrors(undefined);
@@ -248,6 +277,7 @@ export function HabitFormDialog({
             data-testid="habit-name"
             {...form.register("name")}
           />
+          {habit ? null : <HabitTemplates selected={template} onPick={applyTemplate} />}
           {habit ? (
             <p className="text-helper text-fg-muted">{t("editorScheduleElsewhere")}</p>
           ) : (

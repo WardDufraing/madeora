@@ -15,6 +15,7 @@ import {
 import { habitKeys } from "@/habits/format";
 import type { MemberNames } from "@/tasks/format";
 
+import { DetailSection } from "./detail-section";
 import { CorrectDialog } from "./habit-dialogs";
 import { useHabitTexts } from "./use-habit-texts";
 
@@ -89,10 +90,7 @@ export function HabitHistory({
   const checkinRows = checkins.data?.pages.flat() ?? [];
   const eventRows = events.data?.pages.flat() ?? [];
   return (
-    <section aria-labelledby="habit-history-heading" className="flex flex-col gap-4">
-      <h2 id="habit-history-heading" className="text-section-title font-semibold">
-        {t("historyTitle")}
-      </h2>
+    <DetailSection headingId="habit-history-heading" title={t("historyTitle")}>
       <div className="flex flex-col gap-2">
         <h3 className="text-body font-semibold text-fg">{t("checkinsTitle")}</h3>
         {checkins.isError ? <p className="text-body text-danger">{t("historyFailed")}</p> : null}
@@ -194,6 +192,6 @@ export function HabitHistory({
           }}
         />
       ) : null}
-    </section>
+    </DetailSection>
   );
 }
