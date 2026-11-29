@@ -16,13 +16,21 @@ export function demoDay(offset = 0, timeZone = "Europe/Brussels"): string {
   return value.toISOString().slice(0, 10);
 }
 
-async function post(page: Page, baseURL: string, path: string, data: object): Promise<unknown> {
-  const response = await page.request.post(`${baseURL}${path}`, {
+async function post(
+  page: Page,
+  baseURL: string,
+  path: string,
+  data: object,
+  method: "post" | "put" | "patch" = "post",
+): Promise<unknown> {
+  const response = await page.request[method](`${baseURL}${path}`, {
     data,
     headers: { origin: baseURL, "content-type": "application/json" },
   });
   if (!response.ok()) {
-    throw new Error(`POST ${path} answered ${String(response.status())}: ${await response.text()}`);
+    throw new Error(
+      `${method.toUpperCase()} ${path} answered ${String(response.status())}: ${await response.text()}`,
+    );
   }
   return response.json();
 }
@@ -219,6 +227,111 @@ export async function seedDemoGoals(
       weekStart: "monday",
       firstPeriod: demoDay(0),
     });
+  }
+  return ids;
+}
+
+interface DemoShoppingItem {
+  readonly name: string;
+  readonly quantity?: string;
+  readonly unit?: string;
+  readonly notes?: string;
+  readonly category?: string;
+}
+
+/** Items of the weekly list: quantities, a note, a category and a name that is very long. */
+export const demoShoppingItems: readonly DemoShoppingItem[] = [
+  { name: "Milk", quantity: "2", unit: "l", category: "Dairy" },
+  { name: "Bread", quantity: "1", category: "Bakery" },
+  { name: "Tomatoes", quantity: "500", unit: "g", notes: "The ripe ones", category: "Vegetables" },
+  { name: "Cheese", category: "Dairy" },
+  { name: "Washing-up liquid" },
+  {
+    name: "Gluten-free sourdough crackers with rosemary and sea salt, the large family pack",
+    notes: "Only if they are on offer; otherwise the plain ones from the bottom shelf.",
+  },
+];
+
+/** Creates a shopping list with categories and items for the signed-in person, or in a Home. */
+export async function seedDemoShopping(
+  page: Page,
+  baseURL: string,
+  homeId: string | null = null,
+): Promise<string> {
+  const listId = randomUUID();
+  await post(page, baseURL, "/api/v1/shopping/lists", { id: listId, name: "Weekly shop", homeId });
+  const categories = new Map<string, string>();
+  for (const name of ["Dairy", "Bakery", "Vegetables"]) {
+    const id = randomUUID();
+    await post(page, baseURL, `/api/v1/shopping/lists/${listId}/categories`, { id, name });
+    categories.set(name, id);
+  }
+  await post(page, baseURL, `/api/v1/shopping/lists/${listId}/items`, {
+    items: demoShoppingItems.map((item) => ({
+      id: randomUUID(),
+      name: item.name,
+      quantity: item.quantity ?? null,
+      unit: item.unit ?? null,
+      packaging: null,
+      notes: item.notes ?? null,
+      categoryId: item.category ? (categories.get(item.category) ?? null) : null,
+      allowDuplicate: false,
+    })),
+  });
+  return listId;
+}
+
+/** Creates pets in a Home; the first has a fuller profile, one has a very long name. */
+export async function seedDemoPets(page: Page, baseURL: string, homeId: string): Promise<string[]> {
+  const pets = [
+    { name: "Bobbie", species: "dog", breed: "Border collie", sex: "male" },
+    { name: "Miep", species: "cat", breed: null, sex: "female" },
+    {
+      name: "Sir Reginald Fluffington the Third of Westminster",
+      species: null,
+      breed: null,
+      sex: null,
+    },
+  ] as const;
+  const ids: string[] = [];
+  for (const pet of pets) {
+    const id = randomUUID();
+    await post(page, baseURL, "/api/v1/pets", { id, homeId, name: pet.name });
+    ids.push(id);
+    if (pet.species === null) continue;
+    await post(
+      page,
+      baseURL,
+      `/api/v1/pets/${id}`,
+      {
+        revision: 1,
+        profile: {
+          name: pet.name,
+          species: pet.species,
+          speciesLabel: "",
+          breed: pet.breed ?? "",
+          birthDate: null,
+          ageYears: 3,
+          ageMonths: null,
+          ageRecordedOn: demoDay(0),
+          sex: pet.sex,
+          neutered: true,
+          weight: 12.5,
+          weightUnit: "kg",
+          weightRecordedOn: demoDay(0),
+          vetName: "Dr. Peeters",
+          vetClinic: "Dierenkliniek Noord",
+          vetPhone: "+32 3 555 01 01",
+          vetEmail: "",
+          vetAddress: "",
+          diet: "Dry food twice a day, no treats from the table.",
+          careInstructions: "",
+          notes: "",
+          unknown: [],
+        },
+      },
+      "patch",
+    );
   }
   return ids;
 }
