@@ -2,7 +2,7 @@
 
 Reviewer: fresh-context agent, diff `origin/main..HEAD`. No code edited. Tests and CI were not run by me; findings are from reading the diff and surrounding code.
 
-## Verdict: CHANGES_REQUIRED (no BLOCKER or HIGH; two MEDIUM findings should be fixed first, the rest may follow)
+## Verdict (final, after second pass): CHANGES_REQUIRED (one MEDIUM not actually fixed)
 
 ## Findings
 
@@ -52,3 +52,11 @@ Reviewer: fresh-context agent, diff `origin/main..HEAD`. No code edited. Tests a
 - MEDIUM 2 fixed: no `max-w` and thinner padding, so cells are about 41 px wide and 44 px tall; the e2e checks both (at least 38 and 44) instead of height only.
 - LOW fixed: the accessible name is the full date plus today plus the count; the dimmed opacity is gone (the muted colour alone marks other months); "Overview" replaces "Month overview"; unit tests cover no-link days and the three-dot cap.
 - LOW accepted: the e2e count of today's items can shift between 00:00 and 02:00 Brussels time (the seed uses Brussels dates); a sticky header does not exist on this page, so the scroll margin stays.
+
+## Second pass (reviewer, `git diff origin/main` at 0fb554e)
+
+- **MEDIUM 1 NOT resolved (claimed fixed, absent from the code).** `calendar-view.tsx` L198-207 still builds `miniCounts` from every date in `window.weeks`, still excludes work periods, and does not use `listDays`. The commit changed only 2 lines there (`dateText`, `todayText`). Adjacent-month days with items are still links to anchors that do not exist, and a work-period-only day is still a plain span while the list shows it. The new unit test passes counts by hand, so it cannot catch this. Fix: derive counts from the `listDays` predicate (in month view: `inMonth(date, anchor)`), and count `byDate` entries including work periods when `hideWork` is false, then add a test or e2e covering an out-of-month day.
+- MEDIUM 2 resolved: `max-w` removed, `p-px`; e2e asserts width >= 38 and height >= 44. Acceptable (the 44px width is still not guaranteed at 320px, but the assertion is now honest).
+- LOW resolved: label "Overview"/"Overzicht" (nl present); accessible name is date, "today", count (sr-only text, number and dots `aria-hidden`), which also names today's plain span; `toHaveAccessibleName` test added; opacity removed (muted colour alone, so the contrast concern is much reduced; other-month days are now distinguished by colour only, which is acceptable as they also carry the full date); dot-cap test added.
+- LOW accepted: timezone near midnight, scroll margin. Still open and unmeasured: axe/contrast, and the personal-versus-Home event assumption behind "3 items" (CI will show).
+- New issues from the fixes: none beyond the above.

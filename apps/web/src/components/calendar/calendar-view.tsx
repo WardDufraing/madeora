@@ -195,15 +195,15 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
     )),
   ];
   const bannerLabel = (banner: VacationBanner) => banner.name ?? tVacations("genericName");
+  // Only days the list below shows: a day outside the month has no place to jump to, and a day
+  // with only a work period is in the list too.
   const miniCounts = new Map(
-    window.weeks
-      .flat()
-      .map((date) => [
-        date,
-        (byDate.get(date)?.filter((occurrence) => !occurrence.workPeriod).length ?? 0) +
-          (overlays.get(date)?.length ?? 0) +
-          bannersOn(banners, date).length,
-      ]),
+    listDays.map((date) => [
+      date,
+      (byDate.get(date)?.length ?? 0) +
+        (overlays.get(date)?.length ?? 0) +
+        bannersOn(banners, date).length,
+    ]),
   );
 
   return (

@@ -77,6 +77,12 @@ for (const scheme of ["light", "dark"] as const) {
     const target = await today.getAttribute("href");
     expect(target).toMatch(/^#calendar-day-\d{4}-\d{2}-\d{2}$/u);
     await expect(page.locator(String(target))).toContainText("Dentist");
+    // No link leads nowhere: every day link in the grid has its day in the list.
+    for (const href of await page
+      .locator('a[data-testid="calendar-mini-day"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""))) {
+      await expect(page.locator(href), href).toHaveCount(1);
+    }
     // Each day is a comfortable touch target: 44 px tall, and as wide as seven columns allow.
     const box = await today.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
