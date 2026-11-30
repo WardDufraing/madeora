@@ -145,7 +145,17 @@ export async function MiniRingWidget({
         fraction={reading.fraction}
         tone={reading.reached ? "success" : "accent"}
       >
-        <span className="text-body">{reading.text}</span>
+        <span
+          className="text-body"
+          {...(reading.text === CHECK || reading.text === DASH
+            ? {
+                role: "img",
+                "aria-label": reading.text === CHECK ? t("miniRingDone") : t("miniRingNotDone"),
+              }
+            : {})}
+        >
+          {reading.text}
+        </span>
       </ProgressRing>
       <Link
         href={reading.href}
