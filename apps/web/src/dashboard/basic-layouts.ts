@@ -103,3 +103,35 @@ export const homeChoresLayout = build("5", [
   { type: "points-leaderboard", x: 4, y: 6, w: 4, h: 3 },
   { type: "tasks", x: 8, y: 6, w: 4, h: 3 },
 ]);
+
+/** Planning: what is coming up, the tasks, and the meals and shopping behind them. */
+export const personalPlannerLayout = build("6", [
+  { type: "upcoming-events", x: 0, y: 0, w: 6, h: 5 },
+  { type: "tasks", x: 6, y: 0, w: 6, h: 5 },
+  { type: "meal-planner", x: 0, y: 5, w: 6, h: 4 },
+  { type: "shopping", x: 6, y: 5, w: 6, h: 4 },
+]);
+
+/** Habits and goals: progress rings first, the lists they come from underneath. */
+export const personalGrowthLayout = build("7", [
+  { type: "habit-progress", x: 0, y: 0, w: 6, h: 4 },
+  { type: "goal-progress", x: 6, y: 0, w: 6, h: 4 },
+  { type: "habits", x: 0, y: 4, w: 6, h: 4 },
+  { type: "goals", x: 6, y: 4, w: 6, h: 4 },
+]);
+
+export const homePlannerLayout = build("8", [
+  { type: "welcome", x: 0, y: 0, w: 12, h: 2 },
+  { type: "upcoming-events", x: 0, y: 2, w: 6, h: 5 },
+  { type: "tasks", x: 6, y: 2, w: 6, h: 5 },
+  { type: "meal-planner", x: 0, y: 7, w: 6, h: 4 },
+  { type: "shopping", x: 6, y: 7, w: 6, h: 4 },
+]);
+
+export const homeGrowthLayout = build("9", [
+  { type: "welcome", x: 0, y: 0, w: 12, h: 2 },
+  { type: "habit-progress", x: 0, y: 2, w: 6, h: 4 },
+  { type: "goal-progress", x: 6, y: 2, w: 6, h: 4 },
+  { type: "habits", x: 0, y: 6, w: 6, h: 4 },
+  { type: "goals", x: 6, y: 6, w: 6, h: 4 },
+]);

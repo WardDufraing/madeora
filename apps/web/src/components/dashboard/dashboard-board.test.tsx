@@ -533,6 +533,8 @@ describe("DashboardBoard edit mode", () => {
         "Home progress",
         "Compact",
         "Focus on chores",
+        "Planner",
+        "Habits and goals",
         "Own board",
         "\u2068Shared here\u2069 (shared)",
       ]);

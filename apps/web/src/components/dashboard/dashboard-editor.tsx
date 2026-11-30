@@ -617,6 +617,10 @@ export function DashboardEditor({
         "personal-compact": t("layoutCompact"),
         "home-compact": t("layoutCompact"),
         "home-chores": t("layoutChores"),
+        "personal-planner": t("layoutPlanner"),
+        "home-planner": t("layoutPlanner"),
+        "personal-growth": t("layoutGrowth"),
+        "home-growth": t("layoutGrowth"),
       } as const;
       return names[option.builtIn];
     }

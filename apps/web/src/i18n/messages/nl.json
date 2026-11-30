@@ -404,7 +404,9 @@
     "progressStreak": "{unit, select, weeks {{count, plural, one {# week} other {# weken}}} other {{count, plural, one {# op rij} other {# op rij}}}}",
     "progressStreakBar": "{habit}: de huidige serie is {percent}% van de beste",
     "layoutCompact": "Compact",
-    "layoutChores": "Focus op klusjes"
+    "layoutChores": "Focus op klusjes",
+    "layoutPlanner": "Planner",
+    "layoutGrowth": "Gewoonten en doelen"
   },
   "Placeholder": {
     "title": "Nog niet gebouwd",
