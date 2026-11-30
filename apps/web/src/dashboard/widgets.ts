@@ -328,6 +328,19 @@ const progressOverviewConfig = z.strictObject({
   count: z.union([z.literal(3), z.literal(5)]).default(3),
 });
 
+/**
+ * The Mini ring widget: one goal or one habit as a small card with just a progress ring and its
+ * number, so several sit side by side (two to a row on a phone). Read-only. `targetId` is the
+ * chosen goal or habit (null: not chosen yet); `label` is an optional short title for the card.
+ */
+export const miniRingSources = ["goal", "habit"] as const;
+export const MINI_RING_LABEL_MAX = 24;
+const miniRingConfig = z.strictObject({
+  source: z.enum(miniRingSources).default("goal"),
+  targetId: z.uuid().nullable().default(null),
+  label: z.string().trim().max(MINI_RING_LABEL_MAX).default(""),
+});
+
 const habitSizes = sizes(
   { w: 4, h: 4, minW: 3, maxW: 12, minH: 3, maxH: 10 },
   { w: 3, h: 4, minW: 3, maxW: 6, minH: 3, maxH: 10 },
@@ -527,6 +540,15 @@ export const widgetRegistry = {
     ),
     config: progressOverviewConfig,
   },
+  "mini-ring": {
+    surfaces: ["personal", "home", "home-source"],
+    sizes: sizes(
+      { w: 2, h: 2, minW: 2, maxW: 4, minH: 2, maxH: 3 },
+      { w: 2, h: 2, minW: 2, maxW: 3, minH: 2, maxH: 3 },
+      { h: 3, minH: 2, maxH: 4 },
+    ),
+    config: miniRingConfig,
+  },
   "pet-care": {
     surfaces: ["home", "home-source"],
     sizes: choreSizes,
@@ -591,6 +613,7 @@ export interface WidgetConfigs {
   readonly goals: WidgetConfig<"goals">;
   readonly "goal-progress": WidgetConfig<"goal-progress">;
   readonly "progress-overview": WidgetConfig<"progress-overview">;
+  readonly "mini-ring": WidgetConfig<"mini-ring">;
   readonly "pet-care": WidgetConfig<"pet-care">;
   readonly "upcoming-events": WidgetConfig<"upcoming-events">;
   readonly photos: WidgetConfig<"photos">;
@@ -703,6 +726,7 @@ export const widgetCategory: { readonly [T in WidgetType]: WidgetCategory } = {
   goals: "personal",
   "goal-progress": "personal",
   "progress-overview": "personal",
+  "mini-ring": "personal",
   recipes: "lifestyle",
   shopping: "lifestyle",
   "pet-care": "lifestyle",

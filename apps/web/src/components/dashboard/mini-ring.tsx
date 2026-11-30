@@ -1,0 +1,168 @@
+import { goalProgress } from "@madeora/domain/goals";
+import { toThousandths } from "@madeora/domain/habits";
+import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+
+import type { WidgetConfigs } from "@/dashboard/widgets";
+import { readGoal } from "@/goals/data";
+import { goalsPath } from "@/goals/format";
+import { readHabit } from "@/habits/data";
+import { habitsPath } from "@/habits/format";
+
+import { ProgressRing } from "./progress-ring";
+
+type WidgetHome = { readonly id: string; readonly name: string } | null;
+
+type Reading =
+  | {
+      readonly status: "ok";
+      readonly name: string;
+      readonly href: string;
+      readonly fraction: number;
+      /** What the ring prints: a percentage, "3/5", a check mark or a dash. */
+      readonly text: string;
+      readonly reached: boolean;
+    }
+  | { readonly status: "unavailable" }
+  | { readonly status: "failed" };
+
+const CHECK = "✓";
+const DASH = "–";
+
+async function readGoalRing(
+  goalId: string,
+  home: WidgetHome,
+  percentOf: (percent: number) => string,
+): Promise<Reading> {
+  const goal = await readGoal(goalId);
+  if (goal.status === "not-found") return { status: "unavailable" };
+  if (goal.status !== "ok") return { status: "failed" };
+  const value = goal.value;
+  // Only a goal of the widget's own context, and not an archived one (as the Goal progress widget).
+  if (value.homeId !== (home?.id ?? null) || value.status === "archived") {
+    return { status: "unavailable" };
+  }
+  const base = { status: "ok", name: value.title, href: goalsPath(home?.id ?? null, value.id) };
+  if (value.kind === "measurable" && value.target !== null) {
+    const progress = goalProgress(toThousandths(value.total), toThousandths(value.target));
+    return {
+      ...base,
+      status: "ok",
+      fraction: progress.fraction,
+      text: percentOf(progress.percent),
+      reached: value.reached,
+    };
+  }
+  // A completion goal has no number: it is full once achieved.
+  const achieved = value.status === "achieved";
+  return {
+    ...base,
+    status: "ok",
+    fraction: achieved ? 1 : 0,
+    text: achieved ? CHECK : DASH,
+    reached: achieved,
+  };
+}
+
+async function readHabitRing(
+  habitId: string,
+  home: WidgetHome,
+  percentOf: (percent: number) => string,
+): Promise<Reading> {
+  const habit = await readHabit(habitId);
+  if (habit.status === "not-found") return { status: "unavailable" };
+  if (habit.status !== "ok") return { status: "failed" };
+  const value = habit.value;
+  if (value.homeId !== (home?.id ?? null) || value.status === "archived") {
+    return { status: "unavailable" };
+  }
+  const base = { status: "ok", name: value.name, href: habitsPath(home?.id ?? null, value.id) };
+  // A numeric habit: today's total against its daily target.
+  if (value.progress !== null && value.progress.target > 0) {
+    const fraction = Math.max(0, Math.min(1, value.progress.total / value.progress.target));
+    return {
+      ...base,
+      status: "ok",
+      fraction,
+      text: percentOf(Math.floor(fraction * 100)),
+      reached: value.progress.met,
+    };
+  }
+  // A weekly-target habit: this week's check-ins against the target.
+  if (value.week !== null && value.week.target > 0) {
+    const { completions, target } = value.week;
+    return {
+      ...base,
+      status: "ok",
+      fraction: Math.max(0, Math.min(1, completions / target)),
+      text: `${String(completions)}/${String(target)}`,
+      reached: completions >= target,
+    };
+  }
+  // A daily habit: done today or not yet.
+  const done = value.todayState === "completed";
+  return {
+    ...base,
+    status: "ok",
+    fraction: done ? 1 : 0,
+    text: done ? CHECK : DASH,
+    reached: done,
+  };
+}
+
+/**
+ * The Mini ring widget: one chosen goal or habit as a ring with its number and its name, small
+ * enough to sit next to others (two to a row on a phone). It shows only what the Goal progress and
+ * Habit widgets already show, read with the viewer's own session; a goal or habit that is not
+ * chosen, gone, archived, from another context or no longer visible says so explicitly.
+ */
+export async function MiniRingWidget({
+  home,
+  config,
+}: {
+  readonly home: WidgetHome;
+  readonly config: WidgetConfigs["mini-ring"];
+}) {
+  const t = await getTranslations("Dashboard");
+  if (!config.targetId) {
+    return <p className="text-helper text-fg-muted">{t("miniRingChoose")}</p>;
+  }
+  const percentOf = (percent: number) => t("progressPercent", { percent });
+  const reading =
+    config.source === "goal"
+      ? await readGoalRing(config.targetId, home, percentOf)
+      : await readHabitRing(config.targetId, home, percentOf);
+  if (reading.status === "unavailable") {
+    return <p className="text-helper text-fg-muted">{t("miniRingUnavailable")}</p>;
+  }
+  if (reading.status === "failed") {
+    return <p className="text-helper text-fg-muted">{t("progressSectionFailed")}</p>;
+  }
+  return (
+    <div className="flex flex-col items-center gap-2 text-center" data-testid="mini-ring">
+      <ProgressRing
+        size={72}
+        fraction={reading.fraction}
+        tone={reading.reached ? "success" : "accent"}
+      >
+        <span
+          className="text-body"
+          {...(reading.text === CHECK || reading.text === DASH
+            ? {
+                role: "img",
+                "aria-label": reading.text === CHECK ? t("miniRingDone") : t("miniRingNotDone"),
+              }
+            : {})}
+        >
+          {reading.text}
+        </span>
+      </ProgressRing>
+      <Link
+        href={reading.href}
+        className="line-clamp-2 text-helper text-fg underline-offset-4 hover:underline"
+      >
+        <bdi>{reading.name}</bdi>
+      </Link>
+    </div>
+  );
+}

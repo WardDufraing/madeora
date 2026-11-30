@@ -16,9 +16,23 @@ interface Item {
   readonly y: number;
   readonly w: number;
   readonly h: number;
+  /** Settings other than the defaults. */
+  readonly config?: Record<string, unknown>;
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+/** A row of four small ring cards (two goals, two habits): they pair up on a tablet and phone. */
+function miniRings(y: number): readonly Item[] {
+  return (["goal", "goal", "habit", "habit"] as const).map((source, i) => ({
+    type: "mini-ring",
+    x: i * 3,
+    y,
+    w: 3,
+    h: 2,
+    config: { source },
+  }));
+}
 
 function build(group: string, items: readonly Item[]): DashboardLayout {
   const ids = items.map(
@@ -28,7 +42,7 @@ function build(group: string, items: readonly Item[]): DashboardLayout {
     id: ids[i] ?? "",
     type: item.type,
     hidden: false,
-    config: defaultConfig(item.type),
+    config: { ...defaultConfig(item.type), ...item.config },
   }));
   const order = items
     .map((item, i) => ({ item, id: ids[i] ?? "" }))
@@ -114,10 +128,11 @@ export const personalPlannerLayout = build("6", [
 
 /** Habits and goals: progress rings first, the lists they come from underneath. */
 export const personalGrowthLayout = build("7", [
-  { type: "habit-progress", x: 0, y: 0, w: 6, h: 4 },
-  { type: "goal-progress", x: 6, y: 0, w: 6, h: 4 },
-  { type: "habits", x: 0, y: 4, w: 6, h: 4 },
-  { type: "goals", x: 6, y: 4, w: 6, h: 4 },
+  ...miniRings(0),
+  { type: "habit-progress", x: 0, y: 2, w: 6, h: 4 },
+  { type: "goal-progress", x: 6, y: 2, w: 6, h: 4 },
+  { type: "habits", x: 0, y: 6, w: 6, h: 4 },
+  { type: "goals", x: 6, y: 6, w: 6, h: 4 },
 ]);
 
 export const homePlannerLayout = build("8", [
@@ -130,8 +145,9 @@ export const homePlannerLayout = build("8", [
 
 export const homeGrowthLayout = build("9", [
   { type: "welcome", x: 0, y: 0, w: 12, h: 2 },
-  { type: "habit-progress", x: 0, y: 2, w: 6, h: 4 },
-  { type: "goal-progress", x: 6, y: 2, w: 6, h: 4 },
-  { type: "habits", x: 0, y: 6, w: 6, h: 4 },
-  { type: "goals", x: 6, y: 6, w: 6, h: 4 },
+  ...miniRings(2),
+  { type: "habit-progress", x: 0, y: 4, w: 6, h: 4 },
+  { type: "goal-progress", x: 6, y: 4, w: 6, h: 4 },
+  { type: "habits", x: 0, y: 8, w: 6, h: 4 },
+  { type: "goals", x: 6, y: 8, w: 6, h: 4 },
 ]);

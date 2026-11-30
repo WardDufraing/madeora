@@ -36,6 +36,7 @@ import { HabitInsightsWidgetSettings } from "@/components/habits/habit-insights-
 import { ShoppingWidgetSettings } from "@/components/shopping/shopping-widget-settings";
 
 import { ChoreWidgetSettings } from "./chore-widget-settings";
+import { MiniRingWidgetSettings } from "./mini-ring-settings";
 import { TaskWidgetSettings } from "./task-widget-settings";
 
 /**
@@ -432,6 +433,16 @@ function TypeSettings({
       return (
         <PetCareWidgetSettings
           config={parsed.success ? parsed.data : widgetRegistry["pet-care"].config.parse({})}
+          homeId={contextHomeId}
+          onChange={onChange}
+        />
+      );
+    }
+    case "mini-ring": {
+      const parsed = widgetRegistry["mini-ring"].config.safeParse(widget.config);
+      return (
+        <MiniRingWidgetSettings
+          config={parsed.success ? parsed.data : widgetRegistry["mini-ring"].config.parse({})}
           homeId={contextHomeId}
           onChange={onChange}
         />

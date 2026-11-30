@@ -1,7 +1,8 @@
 import type { WidgetType } from "@/dashboard/widgets";
 
 /** The rough layout a widget shows, for the picker's small preview (review item S17-L9). */
-type PreviewShape = "text" | "buttons" | "list" | "people" | "progress" | "calendar" | "tiles";
+type PreviewShape =
+  "text" | "buttons" | "list" | "people" | "progress" | "ring" | "calendar" | "tiles";
 
 export const widgetPreviewShape = {
   welcome: "text",
@@ -27,6 +28,7 @@ export const widgetPreviewShape = {
   goals: "list",
   "goal-progress": "progress",
   "progress-overview": "progress",
+  "mini-ring": "ring",
   "pet-care": "list",
   "upcoming-events": "calendar",
   photos: "tiles",
@@ -83,6 +85,14 @@ function Shape({ shape }: { readonly shape: PreviewShape }) {
               <span className={`block h-full rounded-full bg-accent ${width}`} />
             </span>
           ))}
+        </div>
+      );
+    case "ring":
+      return (
+        <div className="flex justify-center">
+          <span className="relative size-9 rounded-full border-4 border-line">
+            <span className="absolute -inset-1 rounded-full border-4 border-accent border-e-transparent border-b-transparent" />
+          </span>
         </div>
       );
     case "calendar":
