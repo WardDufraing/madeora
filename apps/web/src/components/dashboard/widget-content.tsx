@@ -20,6 +20,7 @@ import {
   HabitsWidget,
 } from "@/components/habits/habit-widgets";
 import { GoalProgressWidget, GoalsWidget } from "@/components/goals/goal-widgets";
+import { ProgressOverviewWidget } from "./progress-overview";
 import { PetCareWidget } from "@/components/pets/pet-care-widget";
 import { OraWidget } from "@/components/ora/ora-widget";
 import { UpcomingEventsWidget } from "@/components/calendar/upcoming-events-widget";
@@ -843,6 +844,12 @@ function goalWidgetConfig<T extends "goals" | "goal-progress">(
   return (parsed.success ? parsed.data : config.parse({})) as WidgetConfigs[T];
 }
 
+function progressOverviewConfig(widget: DashboardWidget): WidgetConfigs["progress-overview"] {
+  const { config } = widgetRegistry["progress-overview"];
+  const parsed = config.safeParse(widget.config);
+  return parsed.success ? parsed.data : config.parse({});
+}
+
 function choreConfig<T extends "my-chores" | "home-chores" | "chore-approvals" | "chore-schedule">(
   type: T,
   widget: DashboardWidget,
@@ -879,6 +886,7 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
     "habit-progress": t("widgetHabitProgress"),
     goals: t("widgetGoals"),
     "goal-progress": t("widgetGoalProgress"),
+    "progress-overview": t("widgetProgressOverview"),
     "pet-care": t("widgetPetCare"),
     "upcoming-events": t("widgetUpcomingEvents"),
     photos: t("widgetPhotos"),
@@ -1114,6 +1122,40 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
       return {
         id: widget.id,
         title: t("widgetFromHome", { widget: titles[type], home: isolate(home.name) }),
+        sourceName: home.name,
+        body: render(home),
+        unavailable: false,
+      };
+    }
+    case "progress-overview": {
+      const config = progressOverviewConfig(widget);
+      const render = (home: { readonly id: string; readonly name: string } | null) => (
+        <ProgressOverviewWidget home={home} config={config} />
+      );
+      if (scope.kind === "home") {
+        return {
+          id: widget.id,
+          title: titles[widget.type],
+          sourceName: null,
+          body: render(scope.home),
+          unavailable: false,
+        };
+      }
+      if (!widget.source) {
+        return {
+          id: widget.id,
+          title: t("widgetPersonalProgressOverview"),
+          sourceName: null,
+          body: render(null),
+          unavailable: false,
+        };
+      }
+      // On the personal dashboard bound to a Home: only one the viewer belongs to now.
+      const home = scope.homes.find((candidate) => candidate.id === widget.source?.homeId);
+      if (!home) return unavailable;
+      return {
+        id: widget.id,
+        title: t("widgetFromHome", { widget: titles[widget.type], home: isolate(home.name) }),
         sourceName: home.name,
         body: render(home),
         unavailable: false,

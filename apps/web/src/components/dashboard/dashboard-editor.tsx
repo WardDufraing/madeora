@@ -607,7 +607,16 @@ export function DashboardEditor({
           : "";
 
   function templateName(option: TemplateOption): string {
-    if (option.source === "built-in") return t("templateStarter");
+    if (option.source === "built-in") {
+      const names = {
+        "starter-personal": t("templateStarter"),
+        "starter-home": t("templateStarter"),
+        "personal-progress": t("templateProgressFocus"),
+        "personal-focus": t("templateDailyFocus"),
+        "home-progress": t("templateHomeProgress"),
+      } as const;
+      return names[option.builtIn];
+    }
     return option.source === "shared"
       ? t("templateShared", { name: isolate(option.name) })
       : option.name;
