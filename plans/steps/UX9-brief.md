@@ -34,3 +34,8 @@ Branch `feat/dashboard-metrics-visuals`. Requested by Ward (2026-11-30): "basic 
 
 Prettier, ESLint on changed files, `tsc --noEmit`, vitest for `src/dashboard`, `src/components/dashboard`, `src/i18n`, token and RTL guards.
 Full suite runs on CI.
+
+## Review result (reviews/steps/UX9-review.md): PASS, no BLOCKER/HIGH
+
+Fixed after review: RTL ring mirroring, recurring tasks advanced before counting, honest wording ("N done · M still open", no ratio claim in text).
+Left as follow-ups: one aggregate RPC for task counts (also gives a time window and per-day chart), per-request caching of goals/habits reads, locale number formatting, minor test gaps.

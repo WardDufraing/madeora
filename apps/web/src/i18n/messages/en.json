@@ -394,7 +394,7 @@
     "progressSectionFailed": "This part could not be loaded. Try again in a moment.",
     "progressNothingChosen": "Choose what to show in this widget's settings.",
     "progressTasksNone": "No tasks yet.",
-    "progressTasksDone": "{done} of {total} tasks done",
+    "progressTasksDone": "{done} done · {open} still open",
     "progressTasksOverdue": "{count, plural, one {# overdue} other {# overdue}}",
     "progressNoOverdue": "Nothing overdue",
     "progressGoalsNone": "No goals yet.",

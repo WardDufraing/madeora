@@ -11,7 +11,7 @@ import { habitsPath } from "@/habits/format";
 import { readHabits } from "@/habits/data";
 import type { HabitList } from "@/habits/shapes";
 import { defaultTaskQuery } from "@/tasks/filters";
-import { listTasks } from "@/tasks/data";
+import { advanceSeries, listTasks } from "@/tasks/data";
 import { tasksPath } from "@/tasks/format";
 import type { WidgetConfigs } from "@/dashboard/widgets";
 import { isolate } from "@/invitations/format";
@@ -75,6 +75,8 @@ function Block({
 }
 
 async function TasksBlock({ homeId }: { readonly homeId: string | null }) {
+  // Create the recurring tasks that are due first, as every other task view does.
+  await advanceSeries(homeId);
   const [t, counts] = await Promise.all([getTranslations("Dashboard"), readTaskCounts(homeId)]);
   const title = t("progressTasks");
   const link = t("progressOpen");
@@ -99,7 +101,7 @@ async function TasksBlock({ homeId }: { readonly homeId: string | null }) {
           </ProgressRing>
           <div className="flex min-w-0 flex-col gap-0.5">
             <p className="text-body text-fg" data-testid="progress-tasks-summary">
-              {t("progressTasksDone", { done, total })}
+              {t("progressTasksDone", { done, open })}
             </p>
             <p
               className={`text-helper ${overdue > 0 ? "text-danger" : "text-fg-muted"}`}

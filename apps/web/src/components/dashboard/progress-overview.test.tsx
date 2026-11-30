@@ -31,6 +31,7 @@ vi.mock("next-intl/server", async () => {
   };
 });
 vi.mock("@/tasks/data", () => ({
+  advanceSeries: () => Promise.resolve(),
   listTasks: (homeId: string | null, query: { status: string; when: string }) => {
     state.taskCalls.push({ homeId, status: query.status, when: query.when });
     if (state.taskTotals === "fail") return Promise.resolve({ status: "unavailable" });
@@ -104,7 +105,7 @@ beforeEach(() => {
 describe("ProgressOverviewWidget", () => {
   it("shows tasks done as a ring with its numbers, goals as rings and habit streaks", async () => {
     await renderWidget();
-    expect(screen.getByTestId("progress-tasks-summary")).toHaveTextContent("3 of 4 tasks done");
+    expect(screen.getByTestId("progress-tasks-summary")).toHaveTextContent("3 done · 1 still open");
     expect(screen.getByTestId("progress-tasks-overdue")).toHaveTextContent("1 overdue");
     const goalItem = screen.getByTestId("progress-goal");
     expect(within(goalItem).getByText("25%")).toBeInTheDocument();

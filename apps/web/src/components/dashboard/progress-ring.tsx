@@ -25,7 +25,7 @@ export function ProgressRing({
   const safe = Number.isFinite(fraction) ? Math.min(1, Math.max(0, fraction)) : 0;
   return (
     <span
-      className="relative inline-flex shrink-0 items-center justify-center"
+      className="relative inline-flex shrink-0 items-center justify-center rtl:scale-x-[-1]"
       style={{ width: size, height: size }}
       data-testid="progress-ring"
       data-fraction={safe.toFixed(3)}
@@ -36,7 +36,7 @@ export function ProgressRing({
         height={size}
         aria-hidden="true"
         focusable="false"
-        className="-rotate-90 rtl:scale-x-[-1]"
+        className="-rotate-90"
       >
         <circle cx="50" cy="50" r={RADIUS} fill="none" strokeWidth="9" className="stroke-line" />
         {safe > 0 ? (
@@ -52,7 +52,7 @@ export function ProgressRing({
           />
         ) : null}
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-body font-semibold text-fg">
+      <span className="absolute inset-0 flex items-center justify-center text-body font-semibold text-fg rtl:scale-x-[-1]">
         {children}
       </span>
     </span>
