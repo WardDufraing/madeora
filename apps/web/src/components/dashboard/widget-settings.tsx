@@ -15,6 +15,7 @@ import {
   leaderboardWidgetPeriods,
   mealWidgetModes,
   notificationCounts,
+  progressOverviewCounts,
   recipeWidgetCounts,
   recipeWidgetModes,
   parseConfig,
@@ -378,6 +379,43 @@ function TypeSettings({
             set("count", Number(event.currentTarget.value));
           }}
         />
+      );
+    case "progress-overview":
+      return (
+        <div className="flex flex-col gap-3">
+          <Checkbox
+            label={t("settingProgressTasks")}
+            checked={config.showTasks === true}
+            onChange={(event) => {
+              set("showTasks", event.currentTarget.checked);
+            }}
+          />
+          <Checkbox
+            label={t("settingProgressGoals")}
+            checked={config.showGoals === true}
+            onChange={(event) => {
+              set("showGoals", event.currentTarget.checked);
+            }}
+          />
+          <Checkbox
+            label={t("settingProgressHabits")}
+            checked={config.showHabits === true}
+            onChange={(event) => {
+              set("showHabits", event.currentTarget.checked);
+            }}
+          />
+          <SelectField
+            label={t("settingProgressCount")}
+            value={String(config.count)}
+            options={progressOverviewCounts.map((count) => ({
+              value: String(count),
+              label: t("settingCountOption", { count }),
+            }))}
+            onChange={(event) => {
+              set("count", Number(event.currentTarget.value));
+            }}
+          />
+        </div>
       );
     case "photos": {
       const parsed = widgetRegistry.photos.config.safeParse(widget.config);

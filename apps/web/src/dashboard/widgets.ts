@@ -314,6 +314,20 @@ const upcomingEventsConfig = z.strictObject({
   emptyState: emptyStateField,
 });
 
+/**
+ * The Progress widget (UX9): tasks done against open, measurable goals as rings and the running
+ * habit streaks of its context, each part switchable. Read-only; every figure is something the
+ * viewer already sees in the Tasks, Goals and Habits modules.
+ */
+export const progressOverviewCounts = [3, 5] as const;
+const progressOverviewConfig = z.strictObject({
+  showTasks: z.boolean().default(true),
+  showGoals: z.boolean().default(true),
+  showHabits: z.boolean().default(true),
+  /** How many goal rings and habit streaks to show. */
+  count: z.union([z.literal(3), z.literal(5)]).default(3),
+});
+
 const habitSizes = sizes(
   { w: 4, h: 4, minW: 3, maxW: 12, minH: 3, maxH: 10 },
   { w: 3, h: 4, minW: 3, maxW: 6, minH: 3, maxH: 10 },
@@ -504,6 +518,15 @@ export const widgetRegistry = {
     sizes: habitSizes,
     config: goalProgressConfig,
   },
+  "progress-overview": {
+    surfaces: ["personal", "home", "home-source"],
+    sizes: sizes(
+      { w: 6, h: 4, minW: 4, maxW: 12, minH: 3, maxH: 10 },
+      { w: 6, h: 5, minW: 3, maxW: 6, minH: 3, maxH: 10 },
+      { h: 7, minH: 4, maxH: 14 },
+    ),
+    config: progressOverviewConfig,
+  },
   "pet-care": {
     surfaces: ["home", "home-source"],
     sizes: choreSizes,
@@ -567,6 +590,7 @@ export interface WidgetConfigs {
   readonly "habit-progress": WidgetConfig<"habit-progress">;
   readonly goals: WidgetConfig<"goals">;
   readonly "goal-progress": WidgetConfig<"goal-progress">;
+  readonly "progress-overview": WidgetConfig<"progress-overview">;
   readonly "pet-care": WidgetConfig<"pet-care">;
   readonly "upcoming-events": WidgetConfig<"upcoming-events">;
   readonly photos: WidgetConfig<"photos">;
@@ -678,6 +702,7 @@ export const widgetCategory: { readonly [T in WidgetType]: WidgetCategory } = {
   "habit-progress": "personal",
   goals: "personal",
   "goal-progress": "personal",
+  "progress-overview": "personal",
   recipes: "lifestyle",
   shopping: "lifestyle",
   "pet-care": "lifestyle",
