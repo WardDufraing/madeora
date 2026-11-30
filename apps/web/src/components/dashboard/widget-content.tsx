@@ -20,6 +20,7 @@ import {
   HabitsWidget,
 } from "@/components/habits/habit-widgets";
 import { GoalProgressWidget, GoalsWidget } from "@/components/goals/goal-widgets";
+import { MiniRingWidget } from "./mini-ring";
 import { ProgressOverviewWidget } from "./progress-overview";
 import { PetCareWidget } from "@/components/pets/pet-care-widget";
 import { OraWidget } from "@/components/ora/ora-widget";
@@ -844,6 +845,12 @@ function goalWidgetConfig<T extends "goals" | "goal-progress">(
   return (parsed.success ? parsed.data : config.parse({})) as WidgetConfigs[T];
 }
 
+function miniRingConfig(widget: DashboardWidget): WidgetConfigs["mini-ring"] {
+  const { config } = widgetRegistry["mini-ring"];
+  const parsed = config.safeParse(widget.config);
+  return parsed.success ? parsed.data : config.parse({});
+}
+
 function progressOverviewConfig(widget: DashboardWidget): WidgetConfigs["progress-overview"] {
   const { config } = widgetRegistry["progress-overview"];
   const parsed = config.safeParse(widget.config);
@@ -887,6 +894,7 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
     goals: t("widgetGoals"),
     "goal-progress": t("widgetGoalProgress"),
     "progress-overview": t("widgetProgressOverview"),
+    "mini-ring": t("widgetMiniRing"),
     "pet-care": t("widgetPetCare"),
     "upcoming-events": t("widgetUpcomingEvents"),
     photos: t("widgetPhotos"),
@@ -1122,6 +1130,43 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
       return {
         id: widget.id,
         title: t("widgetFromHome", { widget: titles[type], home: isolate(home.name) }),
+        sourceName: home.name,
+        body: render(home),
+        unavailable: false,
+      };
+    }
+    case "mini-ring": {
+      const config = miniRingConfig(widget);
+      // The card is titled by its own short label when it has one.
+      const own = config.label === "" ? null : config.label;
+      const render = (home: { readonly id: string; readonly name: string } | null) => (
+        <MiniRingWidget home={home} config={config} />
+      );
+      if (scope.kind === "home") {
+        return {
+          id: widget.id,
+          title: own ?? titles[widget.type],
+          sourceName: null,
+          body: render(scope.home),
+          unavailable: false,
+        };
+      }
+      if (!widget.source) {
+        return {
+          id: widget.id,
+          title: own ?? titles[widget.type],
+          sourceName: null,
+          body: render(null),
+          unavailable: false,
+        };
+      }
+      // On the personal dashboard bound to a Home: only one the viewer belongs to now.
+      const home = scope.homes.find((candidate) => candidate.id === widget.source?.homeId);
+      if (!home) return unavailable;
+      return {
+        id: widget.id,
+        title:
+          own ?? t("widgetFromHome", { widget: titles[widget.type], home: isolate(home.name) }),
         sourceName: home.name,
         body: render(home),
         unavailable: false,
