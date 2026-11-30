@@ -60,7 +60,7 @@ export async function RecipeFilters({ action, query, tags, filtered }: RecipeFil
         className="group"
         data-testid="recipe-more-filters"
       >
-        <summary className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-control text-body font-medium text-fg">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-control text-body font-medium text-fg [&::-webkit-details-marker]:hidden">
           <span
             aria-hidden="true"
             className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none"

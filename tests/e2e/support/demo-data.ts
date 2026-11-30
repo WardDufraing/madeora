@@ -720,7 +720,8 @@ export async function seedDemoRecipes(
 }
 
 /**
- * Plans this week's meals for the signed-in person, or in a Home: recipes and custom titles in the
+ * Plans meals in the week the planner shows today (from its first day, so every meal is on screen
+ * whatever the weekday) for the signed-in person, or in a Home: recipes and custom titles in the
  * standard slots, a note and a long title. Seeds the recipes first when none are given.
  */
 export async function seedDemoMeals(
@@ -734,7 +735,12 @@ export async function seedDemoMeals(
   const response = await page.request.get(`${baseURL}/api/v1/meals/plan${query}`);
   if (!response.ok()) throw new Error(`GET meals plan answered ${String(response.status())}`);
   const { plan } = (await response.json()) as {
-    plan: { slots: { id: string; standardKey: string | null; enabled: boolean }[] };
+    plan: { from: string; slots: { id: string; standardKey: string | null; enabled: boolean }[] };
+  };
+  const weekDay = (offset: number): string => {
+    const value = new Date(`${plan.from}T12:00:00Z`);
+    value.setUTCDate(value.getUTCDate() + offset);
+    return value.toISOString().slice(0, 10);
   };
   const slot = (key: string): string => {
     const found = plan.slots.find((s) => s.standardKey === key && s.enabled) ?? plan.slots[0];
@@ -765,7 +771,7 @@ export async function seedDemoMeals(
     await post(page, baseURL, "/api/v1/meals/entries", {
       id: randomUUID(),
       homeId,
-      date: demoDay(meal.day),
+      date: weekDay(meal.day),
       slotId: slot(meal.key),
       recipeId,
       title: recipeId ? null : (meal.title ?? "Meal"),

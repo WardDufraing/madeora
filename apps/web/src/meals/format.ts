@@ -67,6 +67,11 @@ export function formatMealDate(
   return new Intl.DateTimeFormat(locale, options).format(new Date(`${date}T00:00:00Z`));
 }
 
+/** A planner day heading: the year only when the day is not in the same year as today. */
+export function mealDayHeading(date: string, today: string, locale: string): string {
+  return formatMealDate(date, locale, date.slice(0, 4) === today.slice(0, 4) ? "heading" : "long");
+}
+
 /** A new client id for a meal, series, slot, copy or transfer, so a retry never makes two. */
 export function newId(): string {
   return crypto.randomUUID();

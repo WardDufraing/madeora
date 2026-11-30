@@ -18,7 +18,15 @@ import { secondaryLinkClass } from "@/components/recipes/link-styles";
 import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import { MEAL_PLAN_ENDPOINT, sendMealRequest, type MealPlan, type PlannedMeal } from "@/meals/api";
-import { formatMealDate, mealKey, mealKeys, mealsPath, shownSlots, weekOf } from "@/meals/format";
+import {
+  formatMealDate,
+  mealDayHeading,
+  mealKey,
+  mealKeys,
+  mealsPath,
+  shownSlots,
+  weekOf,
+} from "@/meals/format";
 import { recipesPath } from "@/recipes/format";
 
 import { MealDialog, type MealDialogTarget } from "./meal-dialog";
@@ -208,11 +216,7 @@ export function MealPlanner({
                 className="flex flex-wrap items-center gap-2 text-section-title font-semibold"
               >
                 {/* The year only when it is not this year (the week's dates say it otherwise). */}
-                {formatMealDate(
-                  day,
-                  locale,
-                  day.slice(0, 4) === plan.today.slice(0, 4) ? "heading" : "long",
-                )}
+                {mealDayHeading(day, plan.today, locale)}
                 {day === plan.today ? (
                   <span className="rounded-full bg-accent-subtle px-2 text-helper font-medium text-accent-fg">
                     {t("todayBadge")}
