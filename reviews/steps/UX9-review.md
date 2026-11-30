@@ -45,19 +45,19 @@ the owner. M1 matters most, because the brief says the ring is mirrored for RTL 
 
 ## Checklist
 
-| Check | Result |
-| --- | --- |
+| Check                  | Result                                                                                                                                                                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Requirements and scope | Meets the brief. The widget appears on personal, Home and source-Home dashboards. The three templates go through the existing preview, confirm and undo flow. Owner-requested; it fits the spec's "Users build a dashboard from widgets" and the dashboard template rules. No spec files touched. |
-| Cross-Home isolation | OK. The Home id comes from the server-side scope, never from the client. Source-Home widgets are checked against current memberships. RLS and RPC context checks enforce the rest. |
-| Permissions | OK. The widget is read-only. Applying a template still requires `canEdit` and a matching kind. |
-| Secrets | None. |
-| Input validation | The config is a Zod `strictObject` with defaults (it adds fields, so stored layouts keep working). `safeParse` falls back to the defaults. The `count` literal union matches the select options. |
-| Migration safety | No migration. Stored layouts are unaffected. |
-| Test coverage | Good for the ring, the widget body (each part fails on its own, empty states, parts switched off, count cap, axe), templates and the registry. Gaps are listed in L5. |
-| Accessibility | Mostly good: the SVG is `aria-hidden`, every value is also printed as text, the streak bar is `role="img"` with a label, and axe passes. Minor issues in L2 and L3. |
-| i18n | nl and en complete, ICU plurals and select, `bdi` and `isolate` on user names. Minor plural and number-format gaps in L1 and L4. RTL ring bug in M1. |
-| Performance | Six RPCs per Progress widget render, and the new templates cause duplicate reads (M3). |
-| Maintainability | Clear and small. Follows the existing goals and habits widget patterns. |
+| Cross-Home isolation   | OK. The Home id comes from the server-side scope, never from the client. Source-Home widgets are checked against current memberships. RLS and RPC context checks enforce the rest.                                                                                                                |
+| Permissions            | OK. The widget is read-only. Applying a template still requires `canEdit` and a matching kind.                                                                                                                                                                                                    |
+| Secrets                | None.                                                                                                                                                                                                                                                                                             |
+| Input validation       | The config is a Zod `strictObject` with defaults (it adds fields, so stored layouts keep working). `safeParse` falls back to the defaults. The `count` literal union matches the select options.                                                                                                  |
+| Migration safety       | No migration. Stored layouts are unaffected.                                                                                                                                                                                                                                                      |
+| Test coverage          | Good for the ring, the widget body (each part fails on its own, empty states, parts switched off, count cap, axe), templates and the registry. Gaps are listed in L5.                                                                                                                             |
+| Accessibility          | Mostly good: the SVG is `aria-hidden`, every value is also printed as text, the streak bar is `role="img"` with a label, and axe passes. Minor issues in L2 and L3.                                                                                                                               |
+| i18n                   | nl and en complete, ICU plurals and select, `bdi` and `isolate` on user names. Minor plural and number-format gaps in L1 and L4. RTL ring bug in M1.                                                                                                                                              |
+| Performance            | Six RPCs per Progress widget render, and the new templates cause duplicate reads (M3).                                                                                                                                                                                                            |
+| Maintainability        | Clear and small. Follows the existing goals and habits widget patterns.                                                                                                                                                                                                                           |
 
 ## Findings
 
