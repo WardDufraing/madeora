@@ -594,3 +594,265 @@ function isoWeekdayOf(date: string): number {
   const day = new Date(`${date}T12:00:00Z`).getUTCDay();
   return day === 0 ? 7 : day;
 }
+
+type DemoQuantity = { num: number; den: number; style: "decimal" | "fraction" };
+const qty = (num: number, den = 1, style: "decimal" | "fraction" = "decimal"): DemoQuantity => ({
+  num,
+  den,
+  style,
+});
+
+interface DemoIngredient {
+  readonly name: string;
+  readonly quantity?: DemoQuantity;
+  readonly unit?: string;
+  readonly note?: string;
+}
+
+interface DemoRecipe {
+  readonly name: string;
+  readonly servings?: number;
+  readonly prepMinutes?: number;
+  readonly cookMinutes?: number;
+  readonly tags?: readonly string[];
+  readonly notes?: string;
+  readonly ingredients: readonly DemoIngredient[];
+  readonly steps: readonly string[];
+}
+
+/** Recipes with and without times, fractions, notes, many steps and a very long name. */
+export const demoRecipes: readonly DemoRecipe[] = [
+  {
+    name: "Pasta with tomato sauce",
+    servings: 4,
+    prepMinutes: 10,
+    cookMinutes: 20,
+    tags: ["Quick", "Vegetarian"],
+    ingredients: [
+      { name: "Spaghetti", quantity: qty(400), unit: "g" },
+      { name: "Tomatoes", quantity: qty(800), unit: "g", note: "tinned, chopped" },
+      { name: "Olive oil", quantity: qty(2), unit: "tbsp" },
+      { name: "Garlic", quantity: qty(2), unit: "clove" },
+      { name: "Salt" },
+    ],
+    steps: [
+      "Boil the pasta in plenty of salted water.",
+      "Fry the garlic gently in the oil, add the tomatoes and simmer for fifteen minutes.",
+      "Drain the pasta and toss it with the sauce.",
+    ],
+  },
+  {
+    name: "Overnight oats",
+    servings: 1,
+    prepMinutes: 5,
+    tags: ["Breakfast"],
+    notes: "Keeps for two days in the fridge.",
+    ingredients: [
+      { name: "Oats", quantity: qty(1, 2, "fraction"), unit: "cup" },
+      { name: "Milk", quantity: qty(150), unit: "ml" },
+      { name: "Honey", quantity: qty(1), unit: "tsp" },
+    ],
+    steps: ["Mix everything in a jar.", "Leave it in the fridge overnight."],
+  },
+  {
+    name: "Grandma's slow-cooked Flemish beef and beer stew with mustard bread and fries",
+    servings: 6,
+    prepMinutes: 30,
+    cookMinutes: 180,
+    tags: ["Weekend", "Belgian", "Comfort food"],
+    ingredients: [
+      { name: "Beef chuck", quantity: qty(1500), unit: "g", note: "in large cubes" },
+      { name: "Brown beer", quantity: qty(660), unit: "ml" },
+      { name: "Onions", quantity: qty(3), unit: "piece" },
+      { name: "Bread", quantity: qty(2), unit: "slice" },
+      { name: "Mustard", quantity: qty(2), unit: "tbsp" },
+      { name: "Brown sugar", quantity: qty(1), unit: "tbsp" },
+    ],
+    steps: [
+      "Brown the beef in batches.",
+      "Soften the onions in the same pan.",
+      "Add the beer, sugar and the bread spread with mustard.",
+      "Simmer gently with the lid on for three hours, stirring now and then.",
+      "Serve with fries.",
+    ],
+  },
+  {
+    name: "Green salad",
+    ingredients: [{ name: "Lettuce" }, { name: "Cucumber" }, { name: "Vinaigrette" }],
+    steps: ["Wash, chop and dress."],
+  },
+];
+
+/** Creates published demo recipes for the signed-in person, or in a Home; returns their ids. */
+export async function seedDemoRecipes(
+  page: Page,
+  baseURL: string,
+  homeId: string | null = null,
+): Promise<string[]> {
+  const ids: string[] = [];
+  for (const recipe of demoRecipes) {
+    const id = randomUUID();
+    await post(page, baseURL, "/api/v1/recipes", {
+      id,
+      homeId,
+      publish: true,
+      content: {
+        name: recipe.name,
+        servings: recipe.servings ?? null,
+        servingsLabel: null,
+        prepMinutes: recipe.prepMinutes ?? null,
+        cookMinutes: recipe.cookMinutes ?? null,
+        notes: recipe.notes ?? null,
+        tags: recipe.tags ?? [],
+        ingredients: recipe.ingredients.map((ingredient) => ({
+          name: ingredient.name,
+          quantity: ingredient.quantity ?? null,
+          unit: ingredient.unit ?? null,
+          note: ingredient.note ?? null,
+        })),
+        steps: recipe.steps,
+        coverFileId: null,
+      },
+    });
+    ids.push(id);
+  }
+  return ids;
+}
+
+/**
+ * Plans meals in the week the planner shows today (from its first day, so every meal is on screen
+ * whatever the weekday) for the signed-in person, or in a Home: recipes and custom titles in the
+ * standard slots, a note and a long title. Seeds the recipes first when none are given.
+ */
+export async function seedDemoMeals(
+  page: Page,
+  baseURL: string,
+  homeId: string | null = null,
+  recipeIds?: readonly string[],
+): Promise<void> {
+  const recipes = recipeIds ?? (await seedDemoRecipes(page, baseURL, homeId));
+  const query = homeId ? `?homeId=${homeId}` : "";
+  const response = await page.request.get(`${baseURL}/api/v1/meals/plan${query}`);
+  if (!response.ok()) throw new Error(`GET meals plan answered ${String(response.status())}`);
+  const { plan } = (await response.json()) as {
+    plan: { from: string; slots: { id: string; standardKey: string | null; enabled: boolean }[] };
+  };
+  const weekDay = (offset: number): string => {
+    const value = new Date(`${plan.from}T12:00:00Z`);
+    value.setUTCDate(value.getUTCDate() + offset);
+    return value.toISOString().slice(0, 10);
+  };
+  const slot = (key: string): string => {
+    const found = plan.slots.find((s) => s.standardKey === key && s.enabled) ?? plan.slots[0];
+    if (!found) throw new Error("The meal plan has no slots");
+    return found.id;
+  };
+  const keys = plan.slots.map((s) => s.standardKey);
+  const breakfast = keys.includes("breakfast") ? "breakfast" : (keys[0] ?? "");
+  const dinner = keys.includes("dinner") ? "dinner" : (keys[keys.length - 1] ?? "");
+  const meals: {
+    day: number;
+    key: string;
+    recipe?: number;
+    title?: string;
+    notes?: string;
+    servings?: number;
+  }[] = [
+    { day: 0, key: breakfast, recipe: 1 },
+    { day: 0, key: dinner, recipe: 0, servings: 4, notes: "Double the garlic." },
+    { day: 1, key: dinner, title: "Leftovers" },
+    { day: 2, key: dinner, recipe: 2 },
+    { day: 3, key: dinner, title: "Pizza night with the neighbours and their three kids" },
+    { day: 4, key: breakfast, recipe: 1 },
+    { day: 5, key: dinner, recipe: 3 },
+  ];
+  for (const meal of meals) {
+    const recipeId = meal.recipe === undefined ? null : (recipes[meal.recipe] ?? null);
+    await post(page, baseURL, "/api/v1/meals/entries", {
+      id: randomUUID(),
+      homeId,
+      date: weekDay(meal.day),
+      slotId: slot(meal.key),
+      recipeId,
+      title: recipeId ? null : (meal.title ?? "Meal"),
+      notes: meal.notes ?? null,
+      servings: recipeId ? (meal.servings ?? null) : null,
+    });
+  }
+}
+
+/** Personal points: a few credits and a correction, two rewards, and one redeemed. */
+export async function seedDemoPersonalPoints(page: Page, baseURL: string): Promise<void> {
+  const credits: [number, string][] = [
+    [40, "Finished the online course"],
+    [15, "Ran 5 km"],
+    [25, "A whole week without sweets, every single day, even at the birthday party on Friday"],
+    [-5, "Correction: counted the run twice"],
+  ];
+  for (const [amount, reason] of credits) {
+    await post(page, baseURL, "/api/v1/personal-point-adjustments", {
+      id: randomUUID(),
+      kind: amount > 0 ? "credit" : "correction",
+      amount,
+      reason,
+      dryRun: false,
+    });
+  }
+  const rewards: [string, number, string | null][] = [
+    ["New book", 25, "Any book from the shop round the corner."],
+    ["Cinema evening", 60, null],
+    ["A long weekend away somewhere by the sea, without the laptop or any work email", 500, null],
+  ];
+  const ids: string[] = [];
+  for (const [name, cost, description] of rewards) {
+    const id = randomUUID();
+    await post(page, baseURL, "/api/v1/personal-rewards", {
+      id,
+      name,
+      description,
+      cost,
+      enabled: true,
+      availableFrom: null,
+      availableUntil: null,
+      totalLimit: null,
+      periodLimit: null,
+      limitPeriod: null,
+    });
+    ids.push(id);
+  }
+  await post(page, baseURL, "/api/v1/personal-reward-redemptions", {
+    id: randomUUID(),
+    rewardId: ids[0],
+    expectedCost: 25,
+    dryRun: false,
+  });
+}
+
+/** Rewards in a Home (an admin creates them): with and without approval, one very long name. */
+export async function seedDemoHomeRewards(
+  page: Page,
+  baseURL: string,
+  homeId: string,
+): Promise<void> {
+  const rewards: [string, number, boolean][] = [
+    ["Choose the film on Friday", 20, false],
+    ["Stay up half an hour later", 30, true],
+    ["A trip to the theme park with the whole family during the summer holidays", 400, true],
+  ];
+  for (const [name, cost, requiresApproval] of rewards) {
+    await post(page, baseURL, "/api/v1/rewards", {
+      id: randomUUID(),
+      homeId,
+      name,
+      description: null,
+      cost,
+      requiresApproval,
+      enabled: true,
+      availableFrom: null,
+      availableUntil: null,
+      totalLimit: null,
+      memberLimit: null,
+      memberPeriod: null,
+    });
+  }
+}

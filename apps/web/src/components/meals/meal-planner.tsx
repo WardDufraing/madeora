@@ -18,7 +18,15 @@ import { secondaryLinkClass } from "@/components/recipes/link-styles";
 import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import { MEAL_PLAN_ENDPOINT, sendMealRequest, type MealPlan, type PlannedMeal } from "@/meals/api";
-import { formatMealDate, mealKey, mealKeys, mealsPath, shownSlots, weekOf } from "@/meals/format";
+import {
+  formatMealDate,
+  mealDayHeading,
+  mealKey,
+  mealKeys,
+  mealsPath,
+  shownSlots,
+  weekOf,
+} from "@/meals/format";
 import { recipesPath } from "@/recipes/format";
 
 import { MealDialog, type MealDialogTarget } from "./meal-dialog";
@@ -100,53 +108,73 @@ export function MealPlanner({
           </>
         ) : null}
       </p>
-      <nav aria-label={t("dateNavigation")} className="flex flex-wrap items-center gap-2">
+      {/* On a phone: back, today and forward share one row, the week/day switch another. */}
+      <nav
+        aria-label={t("dateNavigation")}
+        className="grid grid-cols-6 gap-2 sm:flex sm:flex-wrap sm:items-center"
+      >
         <Link
           href={at(addDays(date, -step))}
-          className={secondaryLinkClass}
+          className={cx(secondaryLinkClass, "col-span-2 gap-1 max-sm:px-2")}
           data-testid="meal-previous"
+          aria-label={view === "day" ? t("previousDay") : t("previousWeek")}
         >
-          {view === "day" ? t("previousDay") : t("previousWeek")}
+          <span aria-hidden="true">{"\u{2039}"}</span>
+          <span className="sm:hidden">{t("previousShort")}</span>
+          <span className="max-sm:hidden">
+            {view === "day" ? t("previousDay") : t("previousWeek")}
+          </span>
         </Link>
-        <Link href={at(plan.today)} className={secondaryLinkClass}>
+        <Link
+          href={at(plan.today)}
+          className={cx(secondaryLinkClass, "col-span-2 gap-1 max-sm:px-2")}
+        >
           {view === "day" ? t("today") : t("thisWeek")}
         </Link>
-        <Link href={at(addDays(date, step))} className={secondaryLinkClass} data-testid="meal-next">
-          {view === "day" ? t("nextDay") : t("nextWeek")}
+        <Link
+          href={at(addDays(date, step))}
+          className={cx(secondaryLinkClass, "col-span-2 gap-1 max-sm:px-2")}
+          data-testid="meal-next"
+          aria-label={view === "day" ? t("nextDay") : t("nextWeek")}
+        >
+          <span className="sm:hidden">{t("nextShort")}</span>
+          <span className="max-sm:hidden">{view === "day" ? t("nextDay") : t("nextWeek")}</span>
+          <span aria-hidden="true">{"\u{203A}"}</span>
         </Link>
-        <span className="mx-1 h-6 w-px bg-line" aria-hidden="true" />
+        <span className="mx-1 h-6 w-px bg-line max-sm:hidden" aria-hidden="true" />
         <Link
           href={at(date, "week")}
           aria-current={view === "week" ? "page" : undefined}
-          className={cx(secondaryLinkClass, view === "week" && "bg-accent-subtle")}
+          className={cx(secondaryLinkClass, "col-span-3", view === "week" && "bg-accent-subtle")}
         >
           {t("weekView")}
         </Link>
         <Link
           href={at(date, "day")}
           aria-current={view === "day" ? "page" : undefined}
-          className={cx(secondaryLinkClass, view === "day" && "bg-accent-subtle")}
+          className={cx(secondaryLinkClass, "col-span-3", view === "day" && "bg-accent-subtle")}
           data-testid="meal-day-view"
         >
           {t("dayView")}
         </Link>
       </nav>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {editable ? (
           <>
+            {/* The longest label takes a whole row on a phone, so none of them breaks over lines. */}
+            <Link
+              href={`${mealsPath(homeId, "shopping")}?date=${date}`}
+              className={cx(secondaryLinkClass, "col-span-2")}
+              data-testid="meal-transfer-link"
+            >
+              {t("addToShopping")}
+            </Link>
             <Link
               href={`${mealsPath(homeId, "copy")}?date=${date}`}
               className={secondaryLinkClass}
               data-testid="meal-copy-link"
             >
               {t("copyWeek")}
-            </Link>
-            <Link
-              href={`${mealsPath(homeId, "shopping")}?date=${date}`}
-              className={secondaryLinkClass}
-              data-testid="meal-transfer-link"
-            >
-              {t("addToShopping")}
             </Link>
           </>
         ) : null}
@@ -159,7 +187,7 @@ export function MealPlanner({
         </Link>
         <Link
           href={mealsPath(homeId, "settings")}
-          className={secondaryLinkClass}
+          className={cx(secondaryLinkClass, editable && "col-span-2")}
           data-testid="meal-settings-link"
         >
           {plan.access === "manage" ? t("slotsAndSettings") : t("slots")}
@@ -187,7 +215,8 @@ export function MealPlanner({
                 id={headingId}
                 className="flex flex-wrap items-center gap-2 text-section-title font-semibold"
               >
-                {formatMealDate(day, locale)}
+                {/* The year only when it is not this year (the week's dates say it otherwise). */}
+                {mealDayHeading(day, plan.today, locale)}
                 {day === plan.today ? (
                   <span className="rounded-full bg-accent-subtle px-2 text-helper font-medium text-accent-fg">
                     {t("todayBadge")}

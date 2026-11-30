@@ -23,7 +23,15 @@ export function RecipeCover({ fileId, size, className }: RecipeCoverProps) {
   );
   if (!fileId) {
     return (
-      <div className={cx(frame, "flex items-center justify-center text-fg-muted")}>
+      // Without a photo, a phone shows a low band instead of a large empty frame.
+      <div
+        className={cx(
+          frame,
+          "flex items-center justify-center text-fg-muted",
+          size === "card" ? "max-sm:aspect-auto max-sm:h-16" : "max-sm:aspect-auto max-sm:h-24",
+        )}
+        data-testid="recipe-cover-placeholder"
+      >
         <MealsIcon aria-hidden="true" className={size === "card" ? "size-8" : "size-12"} />
       </div>
     );
