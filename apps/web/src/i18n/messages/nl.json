@@ -375,7 +375,11 @@
     "versionHistory": "Versiegeschiedenis",
     "templateNameTaken": "Je hebt al een sjabloon met deze naam. Kies een andere naam.",
     "restoredNotice": "De eerdere versie is teruggezet. De indeling die ze verving, staat nog in de versiegeschiedenis.",
-    "restoreStale": "De versiegeschiedenis is veranderd sinds je ze opende: iemand heeft bewaard, of die versie hoort niet meer bij de laatste 10. Open de versiegeschiedenis opnieuw om een versie te kiezen."
+    "restoreStale": "De versiegeschiedenis is veranderd sinds je ze opende: iemand heeft bewaard, of die versie hoort niet meer bij de laatste 10. Open de versiegeschiedenis opnieuw om een versie te kiezen.",
+    "layoutCompact": "Compact",
+    "layoutTasks": "Focus op taken",
+    "layoutChores": "Focus op klusjes",
+    "layoutProgress": "Voortgangsoverzicht"
   },
   "Placeholder": {
     "title": "Nog niet gebouwd",

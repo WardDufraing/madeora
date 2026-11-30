@@ -528,7 +528,14 @@ describe("DashboardBoard edit mode", () => {
         within(select)
           .getAllByRole("option")
           .map((o) => o.textContent),
-      ).toEqual(["Starter layout", "Own board", "\u2068Shared here\u2069 (shared)"]);
+      ).toEqual([
+        "Starter layout",
+        "Compact",
+        "Focus on chores",
+        "Progress overview",
+        "Own board",
+        "\u2068Shared here\u2069 (shared)",
+      ]);
     });
   });
 

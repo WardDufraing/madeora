@@ -607,7 +607,23 @@ export function DashboardEditor({
           : "";
 
   function templateName(option: TemplateOption): string {
-    if (option.source === "built-in") return t("templateStarter");
+    if (option.source === "built-in") {
+      switch (option.builtIn) {
+        case "layout-personal-compact":
+        case "layout-home-compact":
+          return t("layoutCompact");
+        case "layout-personal-tasks":
+          return t("layoutTasks");
+        case "layout-home-chores":
+          return t("layoutChores");
+        case "layout-personal-progress":
+        case "layout-home-progress":
+          return t("layoutProgress");
+        case "starter-personal":
+        case "starter-home":
+          return t("templateStarter");
+      }
+    }
     return option.source === "shared"
       ? t("templateShared", { name: isolate(option.name) })
       : option.name;

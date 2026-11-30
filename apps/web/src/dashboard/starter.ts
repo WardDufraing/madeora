@@ -1,5 +1,13 @@
 import { LAYOUT_VERSION, type DashboardLayout, type DashboardWidget } from "./layout";
 import type { Placement } from "./geometry";
+import {
+  homeChoresLayout,
+  homeCompactLayout,
+  homeProgressLayout,
+  personalCompactLayout,
+  personalProgressLayout,
+  personalTasksLayout,
+} from "./basic-layouts";
 import { defaultConfig, type WidgetType } from "./widgets";
 
 /**
@@ -102,9 +110,18 @@ export function starterLayout(dashboard: "personal" | "home"): DashboardLayout {
   return dashboard === "personal" ? personalStarterLayout : homeStarterLayout;
 }
 
-/** The built-in templates everyone may apply: the two starters. */
+/**
+ * The built-in templates everyone may apply: the two starters (the balanced layouts) and the basic
+ * layouts next to them. The first of each kind is the starter, which Reset also uses.
+ */
 export const builtInTemplates = [
   { id: "starter-personal", kind: "personal", layout: personalStarterLayout },
+  { id: "layout-personal-compact", kind: "personal", layout: personalCompactLayout },
+  { id: "layout-personal-tasks", kind: "personal", layout: personalTasksLayout },
+  { id: "layout-personal-progress", kind: "personal", layout: personalProgressLayout },
   { id: "starter-home", kind: "home", layout: homeStarterLayout },
+  { id: "layout-home-compact", kind: "home", layout: homeCompactLayout },
+  { id: "layout-home-chores", kind: "home", layout: homeChoresLayout },
+  { id: "layout-home-progress", kind: "home", layout: homeProgressLayout },
 ] as const;
 export type BuiltInTemplateId = (typeof builtInTemplates)[number]["id"];

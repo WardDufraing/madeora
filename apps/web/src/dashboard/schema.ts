@@ -51,7 +51,16 @@ export const resetDashboardSchema = z.strictObject({
 });
 export const undoDashboardSchema = resetDashboardSchema;
 
-export const builtInTemplateIds = ["starter-personal", "starter-home"] as const;
+export const builtInTemplateIds = [
+  "starter-personal",
+  "layout-personal-compact",
+  "layout-personal-tasks",
+  "layout-personal-progress",
+  "starter-home",
+  "layout-home-compact",
+  "layout-home-chores",
+  "layout-home-progress",
+] as const;
 
 export const applyTemplateSchema = z.strictObject({
   target: dashboardTargetSchema,
