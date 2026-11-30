@@ -402,7 +402,11 @@
     "progressHabitsNone": "No habits yet.",
     "progressNoStreaks": "No running streaks yet. Check in to start one.",
     "progressStreak": "{unit, select, weeks {{count, plural, one {# week} other {# weeks}}} other {{count, plural, one {# in a row} other {# in a row}}}}",
-    "progressStreakBar": "{habit}: current streak is {percent}% of the best one"
+    "progressStreakBar": "{habit}: current streak is {percent}% of the best one",
+    "layoutCompact": "Compact",
+    "layoutChores": "Focus on chores",
+    "layoutPlanner": "Planner",
+    "layoutGrowth": "Habits and goals"
   },
   "Placeholder": {
     "title": "Not built yet",
