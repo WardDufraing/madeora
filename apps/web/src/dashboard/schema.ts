@@ -57,6 +57,9 @@ export const builtInTemplateIds = [
   "personal-progress",
   "personal-focus",
   "home-progress",
+  "personal-compact",
+  "home-compact",
+  "home-chores",
 ] as const;
 
 export const applyTemplateSchema = z.strictObject({

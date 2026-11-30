@@ -531,6 +531,8 @@ describe("DashboardBoard edit mode", () => {
       ).toEqual([
         "Starter layout",
         "Home progress",
+        "Compact",
+        "Focus on chores",
         "Own board",
         "\u2068Shared here\u2069 (shared)",
       ]);

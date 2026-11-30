@@ -1,5 +1,6 @@
 import { LAYOUT_VERSION, type DashboardLayout, type DashboardWidget } from "./layout";
 import type { Placement } from "./geometry";
+import { homeChoresLayout, homeCompactLayout, personalCompactLayout } from "./basic-layouts";
 import { defaultConfig, type WidgetType } from "./widgets";
 
 /**
@@ -215,5 +216,8 @@ export const builtInTemplates = [
   { id: "personal-progress", kind: "personal", layout: personalProgressLayout },
   { id: "personal-focus", kind: "personal", layout: personalFocusLayout },
   { id: "home-progress", kind: "home", layout: homeProgressLayout },
+  { id: "personal-compact", kind: "personal", layout: personalCompactLayout },
+  { id: "home-compact", kind: "home", layout: homeCompactLayout },
+  { id: "home-chores", kind: "home", layout: homeChoresLayout },
 ] as const;
 export type BuiltInTemplateId = (typeof builtInTemplates)[number]["id"];
