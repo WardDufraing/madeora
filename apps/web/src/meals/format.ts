@@ -54,14 +54,16 @@ export function mealKey(meal: PlannedMeal): string {
 export function formatMealDate(
   date: string,
   locale: string,
-  style: "long" | "short" | "weekday" = "long",
+  style: "long" | "heading" | "short" | "weekday" = "long",
 ): string {
   const options: Intl.DateTimeFormatOptions =
     style === "weekday"
       ? { weekday: "short", timeZone: "UTC" }
       : style === "short"
         ? { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }
-        : { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" };
+        : style === "heading"
+          ? { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }
+          : { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" };
   return new Intl.DateTimeFormat(locale, options).format(new Date(`${date}T00:00:00Z`));
 }
 
