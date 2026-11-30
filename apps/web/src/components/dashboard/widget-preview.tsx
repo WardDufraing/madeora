@@ -91,7 +91,7 @@ function Shape({ shape }: { readonly shape: PreviewShape }) {
       return (
         <div className="flex justify-center">
           <span className="relative size-9 rounded-full border-4 border-line">
-            <span className="absolute -inset-1 rounded-full border-4 border-accent border-r-transparent border-b-transparent" />
+            <span className="absolute -inset-1 rounded-full border-4 border-accent border-e-transparent border-b-transparent" />
           </span>
         </div>
       );
