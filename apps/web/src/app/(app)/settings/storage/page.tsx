@@ -35,9 +35,9 @@ export default async function PersonalStoragePage() {
           {t("backToSettings")}
         </Link>
       </p>
-      <p className="mb-6 max-w-2xl text-body text-fg-muted">{t("personalIntro")}</p>
+      <p className="mb-6 max-w-reading text-body text-fg-muted">{t("personalIntro")}</p>
       {result.status === "ok" ? (
-        <Card title={t("title")} className="max-w-2xl">
+        <Card title={t("title")} className="max-w-reading">
           <StorageUsageView usage={result.usage} locale={locale} pool="personal" />
         </Card>
       ) : (

@@ -52,7 +52,7 @@ export default async function CopyToHomePage({ searchParams }: CopyToHomePagePro
           {t("backToItem")}
         </Link>
       </p>
-      <div className="flex max-w-2xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         <Card title={label ?? t(`untitled.${type}`)}>
           <CopyToHome itemType={type} itemId={id} files={files} homes={homes} backHref={backHref} />
         </Card>

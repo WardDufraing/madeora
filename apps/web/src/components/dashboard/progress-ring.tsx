@@ -38,7 +38,7 @@ export function ProgressRing({
         focusable="false"
         className="-rotate-90"
       >
-        <circle cx="50" cy="50" r={RADIUS} fill="none" strokeWidth="9" className="stroke-line" />
+        <circle cx="50" cy="50" r={RADIUS} fill="none" strokeWidth="9" className="stroke-track" />
         {safe > 0 ? (
           <circle
             cx="50"

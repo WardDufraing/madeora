@@ -13,6 +13,7 @@ import {
   iconSize,
   motion,
   motionReduced,
+  pageWidth,
   priorities,
   radius,
   shell,
@@ -161,6 +162,8 @@ function staticVariables(): [string, string][] {
   for (const [name, value] of Object.entries(radius)) vars.push([`--md-radius-${name}`, value]);
   for (const [name, value] of Object.entries(space)) vars.push([`--md-space-${name}`, value]);
   vars.push(["--md-canvas-max-width", canvasMaxWidth]);
+  for (const [name, value] of Object.entries(pageWidth))
+    vars.push([`--md-page-width-${name}`, value]);
   for (const [name, value] of Object.entries(motion)) vars.push([`--md-motion-${name}`, value]);
   for (const [name, value] of Object.entries(shell)) vars.push([`--md-shell-${name}`, value]);
   for (const [name, value] of Object.entries(iconSize))
@@ -236,6 +239,10 @@ export function renderTailwindCss(): string {
     `--radius-${name}`,
     `var(--md-radius-${name})`,
   ]);
+  const widths = Object.keys(pageWidth).map((name): [string, string] => [
+    `--container-${name}`,
+    `var(--md-page-width-${name})`,
+  ]);
   const easings = Object.keys(easing).map((name): [string, string] => [
     `--ease-${name}`,
     `var(--md-ease-${name})`,
@@ -260,6 +267,7 @@ export function renderTailwindCss(): string {
         `--spacing-${name}`,
         `var(--md-space-${name})`,
       ]),
+      ...widths,
       ...easings,
     ]),
     "",

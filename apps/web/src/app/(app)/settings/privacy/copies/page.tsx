@@ -34,7 +34,7 @@ export default async function MyHomeCopiesPage() {
           {t("backToPrivacy")}
         </Link>
       </p>
-      <div className="flex max-w-2xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         <Card title={t("mineCardTitle")}>
           <p className="mb-4 text-body">{t("mineIntro")}</p>
           {copies.status === "ok" ? (

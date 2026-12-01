@@ -44,7 +44,7 @@ export default async function ClosedHomesPage({ searchParams }: ClosedHomesPageP
   return (
     <>
       <PageHeader title={t("closedTitle")} />
-      <div className="flex max-w-2xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         {params.status === "closed" ? (
           <FormAlert tone="success" announce>
             {t("closedNotice")}

@@ -31,7 +31,7 @@ export default async function PersonalChoresPage() {
       ) : homes.homes.length === 0 ? (
         <EmptyState title={t("personalNoHomesTitle")} description={t("personalNoHomes")} />
       ) : (
-        <div className="flex max-w-3xl flex-col gap-3">
+        <div className="flex max-w-reading flex-col gap-3">
           <p className="text-body text-fg-muted">{t("personalIntro")}</p>
           <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
             {homes.homes.map((home) => (

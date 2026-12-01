@@ -59,7 +59,7 @@ export function ProgressMeter({
         aria-valuemax={progress.target}
         aria-valuenow={Math.min(progress.total, progress.target)}
         aria-valuetext={summary}
-        className="h-2 w-full overflow-hidden rounded-full bg-surface-sunken"
+        className="h-2 w-full overflow-hidden rounded-full bg-track"
       >
         <div
           className="h-full rounded-full bg-accent"

@@ -83,7 +83,7 @@ export default async function HomeTrashPage({ params, searchParams }: HomeTrashP
         <ErrorState title={t("loadFailedTitle")} description={t("loadFailed")} />
       ) : (
         <>
-          <p className="mb-6 max-w-2xl text-body text-fg-muted">
+          <p className="mb-6 max-w-reading text-body text-fg-muted">
             {permissions["home.trash.viewAll"] ? t("homeIntroManager") : t("homeIntroMember")}
           </p>
           <TrashFiltersForm action={path} filters={filters} />

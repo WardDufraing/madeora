@@ -40,7 +40,7 @@ export async function StorageUsageView({ usage, locale, pool }: StorageUsageView
       </p>
       <div
         aria-hidden="true"
-        className="h-3 w-full overflow-hidden rounded-full border border-line-control bg-surface-sunken"
+        className="h-3 w-full overflow-hidden rounded-full border border-line-control bg-track"
       >
         <div
           className={

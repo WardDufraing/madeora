@@ -27,8 +27,8 @@ export default async function SecurityReviewPage() {
   return (
     <>
       <PageHeader title={t("reviewTitle")} />
-      <p className="mb-4 max-w-2xl text-body text-fg-muted">{t("reviewIntro")}</p>
-      <div className="flex max-w-2xl flex-col gap-6">
+      <p className="mb-4 max-w-reading text-body text-fg-muted">{t("reviewIntro")}</p>
+      <div className="flex max-w-reading flex-col gap-6">
         <Card>
           <ul className="flex flex-col gap-4 text-body">
             <li className="flex flex-col gap-1">

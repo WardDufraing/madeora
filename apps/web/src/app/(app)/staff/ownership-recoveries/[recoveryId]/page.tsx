@@ -84,7 +84,7 @@ export default async function StaffCasePage({ params }: StaffCasePageProps) {
     <>
       <PageHeader title={t("staffCaseTitle")} />
       {back}
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         <Card title={recovery.homeName}>
           <dl className="flex flex-col gap-2">
             <Row label={t("staffState")}>

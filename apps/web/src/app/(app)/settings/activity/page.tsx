@@ -47,13 +47,13 @@ export default async function ActivityHistoryPage({ searchParams }: ActivityPage
   return (
     <>
       <PageHeader title={t("title")} />
-      <p className="mb-2 max-w-2xl text-body text-fg-muted">{t("hint")}</p>
+      <p className="mb-2 max-w-reading text-body text-fg-muted">{t("hint")}</p>
       <p className="mb-4">
         <Link href="/settings" className="text-body link-action">
           {t("back")}
         </Link>
       </p>
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         {params.welcome === "back" ? (
           <FormAlert tone="success">{tLifecycle("welcomeBack")}</FormAlert>
         ) : null}

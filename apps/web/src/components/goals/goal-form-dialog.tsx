@@ -545,7 +545,7 @@ export function GoalFormDialog({
         ) : null}
         {recurring && preview?.periods ? (
           <div
-            className="flex flex-col gap-1 rounded-card border border-line bg-surface-muted p-3 text-body text-fg"
+            className="flex flex-col gap-1 rounded-card border border-line bg-surface-sunken p-3 text-body text-fg"
             role="status"
             data-testid="goal-series-preview"
           >

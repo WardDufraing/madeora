@@ -83,7 +83,7 @@ export function GoalProgressMeter({
         aria-valuemax={100}
         aria-valuenow={Math.min(100, progress.percent)}
         aria-valuetext={t("progressValueText", { progress: summary, percent: progress.percent })}
-        className={`${compact ? "h-1.5" : "h-2"} w-full overflow-hidden rounded-full bg-surface-sunken`}
+        className={`${compact ? "h-1.5" : "h-2"} w-full overflow-hidden rounded-full bg-track`}
       >
         <div
           className="h-full rounded-full bg-accent"

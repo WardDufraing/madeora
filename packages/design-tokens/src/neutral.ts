@@ -9,6 +9,16 @@ export interface NeutralTokens {
   readonly sidebar: Hex;
   readonly surface: Hex;
   readonly surfaceElevated: Hex;
+  /**
+   * Recessed areas drawn on a surface: input wells, segmented-control tracks, skeletons. Always a
+   * step away from `surface` but quiet enough that `fg` and `fgMuted` keep 4.5:1 on it.
+   */
+  readonly surfaceSunken: Hex;
+  /**
+   * The empty part of a progress bar or ring. A visible step away from every surface in both
+   * themes (it is the only thing that shows how much is left), but never as strong as the fill.
+   */
+  readonly track: Hex;
   /** Spec "Primary text". */
   readonly fg: Hex;
   /** Spec "Secondary text". */
@@ -28,6 +38,8 @@ export const neutral: Readonly<Record<Theme, NeutralTokens>> = {
     sidebar: "#ffffff",
     surface: "#ffffff",
     surfaceElevated: "#ffffff",
+    surfaceSunken: "#e8ecee",
+    track: "#adb8bd",
     fg: "#10181c",
     fgMuted: "#586368",
     line: "#e4e8ea",
@@ -38,6 +50,8 @@ export const neutral: Readonly<Record<Theme, NeutralTokens>> = {
     sidebar: "#060a0c",
     surface: "#141b1f",
     surfaceElevated: "#1b2429",
+    surfaceSunken: "#1e282d",
+    track: "#46555d",
     fg: "#f1f5f6",
     fgMuted: "#9aa7ad",
     line: "#222c32",

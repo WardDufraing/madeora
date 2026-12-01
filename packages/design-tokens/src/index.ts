@@ -24,6 +24,7 @@ export {
   iconSize,
   motion,
   motionReduced,
+  pageWidth,
   priorities,
   radius,
   shell,

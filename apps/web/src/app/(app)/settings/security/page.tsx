@@ -115,7 +115,7 @@ export default async function SecurityPage({ searchParams }: SecurityPageProps) 
           {tLifecycle("deactivateLink")}
         </Link>
       </p>
-      <div className="flex max-w-2xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         {security.status === "unavailable" ||
         sessions.status === "unavailable" ||
         trusted.status === "unavailable" ? (

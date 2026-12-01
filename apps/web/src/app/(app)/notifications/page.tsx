@@ -30,7 +30,7 @@ export default async function NotificationsPage() {
   return (
     <>
       <PageHeader title={t("title")} />
-      <div className="flex max-w-3xl flex-col gap-4">
+      <div className="flex max-w-reading flex-col gap-4">
         <p>
           <Link href="/settings/notifications" className="text-body link-action">
             {t("settingsLink")}

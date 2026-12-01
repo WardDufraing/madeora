@@ -109,7 +109,7 @@ export default async function HomeDisplaysPage({ params }: HomeDisplaysPageProps
       ) : displays === null ? (
         <ErrorState title={t("loadFailedTitle")} description={t("loadFailed")} />
       ) : (
-        <Card className="max-w-2xl">
+        <Card className="max-w-reading">
           <p className="mb-6 text-body text-fg-muted">{t("intro")}</p>
           <HouseholdDisplaysManager
             homeId={home.id}
@@ -134,7 +134,7 @@ export default async function HomeDisplaysPage({ params }: HomeDisplaysPageProps
         </Card>
       )}
       {manager && displays !== null && settings !== null ? (
-        <Card className="mt-6 max-w-2xl">
+        <Card className="mt-6 max-w-reading">
           <h2 className="mb-4 text-section-title font-semibold text-fg">{t("ambientTitle")}</h2>
           <DisplayAmbientSetting
             homeId={home.id}

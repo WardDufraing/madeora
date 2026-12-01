@@ -288,7 +288,7 @@ export async function ChoresOverview({ home, searchParams, notice }: ChoresOverv
         </p>
       ) : null}
       <ChorePoolLive homeId={home.id} version={version} />
-      <div className="flex max-w-4xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         {offers.status === "ok" && offers.value.length > 0 ? (
           <VolunteerOffers homeId={home.id} offers={offers.value} formats={formats} />
         ) : null}

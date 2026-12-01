@@ -30,7 +30,7 @@ function Target({
       aria-valuemin={0}
       aria-valuemax={progress.target}
       aria-valuenow={Math.max(Math.min(progress.earned, progress.target), 0)}
-      className="h-2 w-full overflow-hidden rounded-full bg-surface-sunken"
+      className="h-2 w-full overflow-hidden rounded-full bg-track"
     >
       <div
         className="h-full rounded-full bg-accent"

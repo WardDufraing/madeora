@@ -33,7 +33,7 @@ export default async function OraSettingsPage() {
   return (
     <>
       <PageHeader title={t("pageTitle")} />
-      <div className="flex max-w-2xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         <OraSettingsForm settings={settings ?? defaultOraSettings} homes={homes} />
         <OraMemories
           memories={memories.status === "ok" ? memories.memories : []}

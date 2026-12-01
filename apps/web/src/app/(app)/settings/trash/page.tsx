@@ -49,7 +49,7 @@ export default async function PersonalTrashPage({ searchParams }: PersonalTrashP
           {t("backToSettings")}
         </Link>
       </p>
-      <p className="mb-6 max-w-2xl text-body text-fg-muted">{t("personalIntro")}</p>
+      <p className="mb-6 max-w-reading text-body text-fg-muted">{t("personalIntro")}</p>
       <TrashFiltersForm action="/settings/trash" filters={filters} />
       {result.status === "ok" ? (
         <TrashView

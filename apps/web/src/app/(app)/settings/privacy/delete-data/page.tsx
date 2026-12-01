@@ -48,7 +48,7 @@ export default async function DeleteDataPage({ searchParams }: DeleteDataPagePro
           {t("backToPrivacy")}
         </Link>
       </p>
-      <div className="flex max-w-2xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         <Card title={t("aboutTitle")}>
           <ul className="flex list-disc flex-col gap-2 ps-5 text-body">
             <li>{t("aboutPermanent")}</li>

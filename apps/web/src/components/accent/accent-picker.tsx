@@ -6,6 +6,7 @@ import { useId, useState } from "react";
 import {
   accentColorSchema,
   accentFill,
+  resemblesStatusColour,
   accentPalette,
   paletteEntry,
   type AccentColor,
@@ -53,6 +54,7 @@ export function AccentPicker({
   const [customMode, setCustomMode] = useState(!inPalette);
   const customChosen = customMode || !inPalette;
   const { adjusted } = accentFill(value);
+  const lookalike = resemblesStatusColour(value);
 
   const chooseCustom = (color: AccentColor) => {
     setCustomMode(true);
@@ -163,6 +165,11 @@ export function AccentPicker({
           </span>
         </AccentPreview>
         {adjusted ? <span className="text-helper text-fg-muted">{t("adjusted")}</span> : null}
+        {lookalike ? (
+          <span className="text-helper text-fg-muted" data-testid="accent-status-lookalike">
+            {t("statusLookalike")}
+          </span>
+        ) : null}
       </div>
     </fieldset>
   );
