@@ -16,12 +16,15 @@ overrides:
   icu-minify: 4.14.7
   # S13: @trigger.dev/core 4.6.4 → socket.io-client 4.7.5 → engine.io-client 6.5.4 pins ws ~8.17.1,
   # which has GHSA-96hv-2xvq-fx4p (high) and GHSA-58qx-3vcg-4xpx. Same major version; current
-  # engine.io-client releases use ~8.21.0 themselves. Remove once the SDK no longer pulls it in.
-  engine.io-client>ws: 8.21.3
+  # engine.io-client releases use ~8.21.0 themselves. 2026-12-01: bumped 8.21.3 to 8.23.1 for GHSA-37g9-w4hg-h9qr (high, patched in 8.23.0). Remove once the SDK no longer pulls it in.
+  engine.io-client>ws: 8.23.1
   # 2026-10-27: jsdom (test-only DOM for Vitest) pulls undici 8.11.2, which has GHSA-xjj6-f33q-929c
   # (high) and two moderate advisories. Same major version; patched in 8.12.2. Remove once jsdom
   # requires 8.12.2 or later itself.
   jsdom>undici: 8.12.2
+  # 2026-12-01: eslint pulls cross-spawn 7.0.6, which has GHSA-ghv9-86vm-4v8m (critical, Windows batch-file
+  # command injection). Same major version; patched in 7.1.0 (7.1.2 is the latest 7.x release). Remove once eslint requires 7.1.0 or later.
+  cross-spawn: 7.1.2
   # 2026-10-29: @trigger.dev/sdk 4.6.4 → @trigger.dev/core 4.6.4 → @opentelemetry/host-metrics
   # 0.38.3 depends on systeminformation ^5.31.1, resolved to 5.33.15 (GHSA-3f7j-7jwc-fxfj, high:
   # Windows command injection in services() through Unicode quotation marks). Same major; patched
@@ -31,15 +34,15 @@ overrides:
   # 2026-11-02 (R-004): GHSA-g3hv-75wg-m249 (moderate, dev-only) is patched in minimatch
   # 11.0.1. The audit reports 3.1.5 (eslint 9.39.5, @eslint/config-array, @eslint/eslintrc,
   # eslint-plugin-react, eslint-plugin-jsx-a11y) and 10.2.6 (@typescript-eslint/typescript-estree
-  # 8.71.2). 11.0.4 is the current release on that line. A scoped override cannot drop the
+  # 8.71.2). 11.0.10 is the current release on that line (2026-12-01: bumped from 11.0.4 for GHSA-cf2h-pxjq-68xw high, a regression in 11.0.0 to 11.0.6, and two moderate advisories fixed in 11.0.8). A scoped override cannot drop the
   # advisory: every copy below 11.0.1 is reported, and the next path after eslint is jsx-a11y.
   # eslint and typescript-estree call the Minimatch class or the named minimatch() function,
   # which 11 still exports (dot, matchBase and noglobstar are unchanged). The two plugins call
   # require("minimatch") as the v3 default function, and jsx-a11y strict runs that from
   # label-has-associated-control. minimatch 9+ has no default export, so
-  # patches/minimatch@11.0.4.patch adds one without changing matching. Remove this once those
+  # patches/minimatch@11.0.10.patch adds one without changing matching. Remove this once those
   # packages require 11.0.1 or later themselves.
-  minimatch: 11.0.4
+  minimatch: 11.0.10
 
 patchedDependencies:
-  minimatch@11.0.4: patches/minimatch@11.0.4.patch
+  minimatch@11.0.10: patches/minimatch@11.0.10.patch
