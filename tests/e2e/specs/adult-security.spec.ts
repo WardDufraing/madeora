@@ -1,7 +1,7 @@
 import type { Browser, Page } from "@playwright/test";
 
 import { newAccount, registerConfirmed, signIn, type Account } from "../support/accounts";
-import { axeViolations, expect, test } from "../support/browser";
+import { axeViolations, clickUntilVisible, expect, test } from "../support/browser";
 import { sql } from "../support/database";
 import { e2eEnv } from "../support/env";
 import { emailLink, waitForEmail } from "../support/mail";
@@ -37,8 +37,10 @@ function ageVerifications(email: string): void {
   );
 }
 
+const passwordField = (page: Page) => page.getByLabel(/^Your current password/);
+
 async function reauthenticate(page: Page, account: Account, secret?: string) {
-  await page.getByLabel(/^Your current password/).fill(account.password);
+  await passwordField(page).fill(account.password);
   if (secret) {
     ageVerifications(account.email);
     await page.getByLabel(/^Code from your authenticator app/).fill(await freshTotp(secret));
@@ -51,7 +53,10 @@ async function turnOnTwoFactor(
   account: Account,
 ): Promise<{ secret: string; codes: string[] }> {
   await page.goto("/settings/security");
-  await page.getByRole("button", { name: "Turn on two-factor sign-in" }).click();
+  await clickUntilVisible(
+    page.getByRole("button", { name: "Turn on two-factor sign-in" }),
+    passwordField(page),
+  );
   await reauthenticate(page, account);
   await page.getByRole("button", { name: "Continue" }).click();
   const secret = (await page.getByTestId("totp-secret").textContent())?.trim() ?? "";
@@ -135,7 +140,10 @@ test.describe("two-factor sign-in", () => {
     await signIn(page, account);
     const { secret, codes } = await turnOnTwoFactor(page, account);
 
-    await page.getByRole("button", { name: "New recovery codes" }).click();
+    await clickUntilVisible(
+      page.getByRole("button", { name: "New recovery codes" }),
+      passwordField(page),
+    );
     await reauthenticate(page, account, secret);
     await page.getByRole("button", { name: "Create new codes" }).click();
     await expect(page.getByTestId("recovery-codes")).toBeVisible();
@@ -148,7 +156,10 @@ test.describe("two-factor sign-in", () => {
       page.getByText("New recovery codes are ready. The old ones no longer work."),
     ).toBeVisible();
 
-    await page.getByRole("button", { name: "Turn off", exact: true }).click();
+    await clickUntilVisible(
+      page.getByRole("button", { name: "Turn off", exact: true }),
+      passwordField(page),
+    );
     await reauthenticate(page, account, secret);
     await page.getByRole("button", { name: "Turn off two-factor sign-in" }).click();
     await expect(page.getByText(/^Two-factor sign-in is off\./)).toBeVisible();
@@ -213,7 +224,10 @@ test.describe("two-factor sign-in", () => {
     await other.context().clearCookies({ name: /^sb-/ });
     await signInWithPassword(other, account, "/sign-in?next=%2Fsettings%2Fsecurity");
     await expect(other).toHaveURL(/\/settings\/security$/);
-    await other.getByRole("button", { name: "New recovery codes" }).click();
+    await clickUntilVisible(
+      other.getByRole("button", { name: "New recovery codes" }),
+      passwordField(other),
+    );
     await reauthenticate(other, account, secret);
     await other.getByRole("button", { name: "Create new codes" }).click();
     await expect(other.getByTestId("recovery-codes")).toBeVisible();
@@ -271,7 +285,10 @@ test.describe("password and email", () => {
     await signIn(other, account);
 
     await page.goto("/settings/security");
-    await page.getByRole("button", { name: "Change password" }).click();
+    await clickUntilVisible(
+      page.getByRole("button", { name: "Change password" }),
+      passwordField(page),
+    );
     await reauthenticate(page, account);
     const newPassword = `${account.password}-changed`;
     await page.getByLabel(/^New password/).fill(newPassword);
@@ -291,7 +308,10 @@ test.describe("password and email", () => {
     const account = await registerConfirmed(baseURL ?? "");
     await signIn(page, account);
     await page.goto("/settings/security");
-    await page.getByRole("button", { name: "Change password" }).click();
+    await clickUntilVisible(
+      page.getByRole("button", { name: "Change password" }),
+      passwordField(page),
+    );
     await page.getByLabel(/^Your current password/).fill("not the password at all");
     await page.getByLabel(/^New password/).fill("a different long password 9");
     await page.getByLabel(/^Repeat the new password/).fill("a different long password 9");
@@ -310,7 +330,10 @@ test.describe("password and email", () => {
     const next = newAccount().email;
     await signIn(page, account);
     await page.goto("/settings/security");
-    await page.getByRole("button", { name: "Change email address" }).click();
+    await clickUntilVisible(
+      page.getByRole("button", { name: "Change email address" }),
+      page.getByLabel(/^New email address/),
+    );
     await page.getByLabel(/^New email address/).fill(next);
     await reauthenticate(page, account);
     await page.getByRole("button", { name: "Send confirmation link" }).click();
