@@ -118,14 +118,21 @@ jobs:
       # Client Components must not be able to import server-only settings (real `next build`).
       - run: pnpm test:boundary
 
-  e2e:
-    name: E2E smoke tests
+  # The suite is 244 tests (about 54 minutes of test time) and took 28 to 47 minutes on one job,
+  # long enough that a different single test timed out under load in almost every run. It now
+  # runs as four independent shards, each with its own Supabase stack and production build.
+  e2e-shard:
+    name: E2E shard ${{ matrix.shard }}/4
     runs-on: ubuntu-24.04
-    # The suite takes 25 to 32 minutes depending on the runner; 30 left no room and cancelled a run.
-    timeout-minutes: 60
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     env:
       # The local stack's database, for the few test set-ups the app cannot do yet.
       E2E_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      PLAYWRIGHT_SHARD: ${{ matrix.shard }}/4
       SUPABASE_TELEMETRY_DISABLED: "1"
       DO_NOT_TRACK: "1"
     steps:
@@ -171,9 +178,24 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-shard-${{ matrix.shard }}
           path: tests/e2e/playwright-report/
           retention-days: 7
+
+  # Keeps the check name "E2E smoke tests" (docs/github-setup.md) for the four shards above.
+  e2e:
+    name: E2E smoke tests
+    runs-on: ubuntu-24.04
+    needs: e2e-shard
+    if: ${{ always() }}
+    timeout-minutes: 5
+    steps:
+      - name: Require every shard to pass
+        env:
+          RESULT: ${{ needs.e2e-shard.result }}
+        run: |
+          echo "E2E shards: $RESULT"
+          test "$RESULT" = "success"
 
   e2e-google:
     name: E2E Google sign-in (built Supabase Auth)

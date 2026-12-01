@@ -168,7 +168,11 @@ for (const scheme of ["light", "dark"] as const) {
   }) => {
     await page.emulateMedia({ colorScheme: scheme });
     await start(page, baseURL);
-    await page.getByTestId("new-task-open").focus();
+    // The button is rendered disabled until React hydrates (HydrationGate). Unlike click(),
+    // focus() does not wait for it to be enabled, and Enter on a disabled button does nothing.
+    const opener = page.getByTestId("new-task-open");
+    await expect(opener).toBeEnabled();
+    await opener.focus();
     await page.keyboard.press("Enter");
     await expect(page.getByLabel("Title")).toBeFocused();
     await page.keyboard.type("Take out the bins");
