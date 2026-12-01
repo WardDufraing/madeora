@@ -1,0 +1,10 @@
+# fix: shard the E2E job — brief
+
+**Branch:** `fix/e2e-sharding` from `main`.
+**Finding (CI logs via REST):** no test hangs. The E2E job is just too slow and gets slower under runner load. Test time sums to ~54 min across 2 workers; the job took 28 to 47 min on one runner (main 8f27f8b: 30 min, one `members.spec.ts` assertion timed out at 15 s; other recent runs: habits keyboard, dashboard widget, recurring goals, each a single different test). Even the last "green" runs took 32 to 47 min. The job timeout is 60 min, so a "hang to 30 min" is a run that failed on one slow assertion at ~30 min. Cause: one job runs 244 tests on 2 workers beside the Supabase stack and a production build; contention makes fixed waits (hydration, dialogs, axe pages) miss. The earlier briefs (fix-e2e-timeouts, fix-e2e-global-timeout) named this exact remedy: shard once the suite passes ~40 min.
+**Change:** `.github/workflows/ci.yml`: E2E becomes a 4-shard matrix (`E2E shard i/4`, fail-fast off, 45 min each), and a small job still named `E2E smoke tests` needs all shards and fails unless all succeed (keeps the check name in docs/github-setup.md). `tests/e2e/playwright.config.ts` reads `PLAYWRIGHT_SHARD` ("i/n"). Docs line in docs/development.md. No test skipped, no timeout raised, retries stay 0 (no retry loop hiding flakiness).
+**Expected:** ~7 to 10 min of tests per shard plus ~5 min setup. 4 parallel jobs: free on a public repo.
+**Not proven:** that every flake is load-related; if a shard still fails on a single assertion, investigate that test.
+**Checks:** prettier, eslint and typecheck on tests/e2e; the full E2E runs only on CI.
+
+**Review:** `reviews/steps/fix-e2e-sharding-review.md` (CHANGES_REQUIRED: 1 BLOCKER, 1 HIGH, 1 MEDIUM, 2 LOW). All fixed and checked by me: the aggregate `E2E smoke tests` job and the per-shard artifact name were missing from the first draft (a replace that did not apply); the config now throws on a malformed `PLAYWRIGHT_SHARD`; `--list` gives 62/62/62/61 tests per shard. No second full review (project rule).
