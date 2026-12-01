@@ -63,7 +63,7 @@ export async function TrashFiltersForm({ action, filters }: TrashFiltersFormProp
       method="get"
       action={action}
       aria-label={t("filtersLabel")}
-      className="mb-6 grid max-w-3xl gap-4 sm:grid-cols-2"
+      className="mb-6 grid max-w-reading gap-4 sm:grid-cols-2"
     >
       <SelectField
         label={t("filterModule")}

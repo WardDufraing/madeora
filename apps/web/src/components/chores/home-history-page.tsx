@@ -159,7 +159,7 @@ export async function HomeHistoryPage({ userId, home, searchParams }: HomeHistor
   return (
     <>
       {header}
-      <div className="flex max-w-4xl flex-col gap-4">
+      <div className="flex max-w-reading flex-col gap-4">
         <form
           method="get"
           action={action}

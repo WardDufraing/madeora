@@ -64,7 +64,7 @@ export async function AbsencesPage({
   return (
     <>
       {header}
-      <div className="flex max-w-3xl flex-col gap-8">
+      <div className="flex max-w-reading flex-col gap-8">
         <p className="text-body text-fg-muted">
           {list.value.canManage ? t("absencesIntroManager") : t("absencesIntro")}
         </p>
@@ -179,7 +179,7 @@ export async function AbsenceReviewPage({
     <>
       <PageHeader title={t("absenceTitle")} />
       {back}
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         <p className="text-body text-fg" data-testid="absence-summary">
           {who(value.member)}
           {", "}

@@ -266,7 +266,7 @@ export function TrashView({
   const disabled = busy || !hydrated;
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4" data-testid="trash-view">
+    <div className="flex max-w-reading flex-col gap-4" data-testid="trash-view">
       <div
         ref={summaryRef}
         tabIndex={-1}

@@ -188,15 +188,24 @@ describe("generated CSS", () => {
 describe("sunken surface and progress track", () => {
   for (const theme of themes) {
     const n = neutral[theme];
-    it(`keep text readable on the sunken surface and show the track on every surface in ${theme}`, () => {
+    it(`keep text readable on the sunken surface and give the track an outline in ${theme}`, () => {
       for (const text of [n.fg, n.fgMuted]) {
         expect(contrastRatio(text, n.surfaceSunken)).toBeGreaterThanOrEqual(CONTRAST.text);
       }
-      for (const surface of [n.page, n.sidebar, n.surface, n.surfaceElevated, n.surfaceSunken]) {
-        // The empty part of a bar must stand out from where it sits (the bug: it was invisible).
-        expect(contrastRatio(n.track, surface), `track on ${surface}`).toBeGreaterThanOrEqual(1.6);
-      }
       expect(n.surfaceSunken).not.toBe(n.surface);
+      expect(n.track).not.toBe(n.surface);
+      // A bar's extent is shown by its outline (bug: it was invisible), so the outline must be 3:1.
+      for (const surface of [n.page, n.surface, n.surfaceElevated]) {
+        expect(contrastRatio(n.lineControl, surface)).toBeGreaterThanOrEqual(CONTRAST.ui);
+      }
+    });
+
+    it(`keep the filled part of a bar apart from the track for every palette accent in ${theme}`, () => {
+      for (const { color } of accentPalette) {
+        const edge = deriveAccent(color, theme).accentEdge;
+        // The fill is drawn with its accentEdge outline, which must stand out from the track.
+        expect(contrastRatio(edge, n.track), `${color} edge on track`).toBeGreaterThanOrEqual(2.5);
+      }
     });
   }
 

@@ -60,7 +60,7 @@ export function MedicalEntryView({
   const value = (text: string | null) => text ?? <NotEntered />;
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex max-w-reading flex-col gap-6">
       <Card>
         <div className="flex flex-col gap-2">
           <p className="text-helper text-fg-muted">

@@ -27,3 +27,10 @@ Accent derivation with the contrast guard (`deriveAccent`: 4.5:1 text on solid, 
 ## Local checks run
 
 design-tokens tests (77), web accent/token/i18n/habits/points/goals/dashboard tests (334), tsc both workspaces, eslint on changed dirs, prettier. Full suite runs on CI.
+
+## Independent review (reviews/steps/U2-review.md): CHANGES_REQUIRED, 1 HIGH, fixed
+
+- HIGH (fill vs track): the track alone cannot be 3:1 against every possible accent fill. Now the track is a quiet tone, the bar has a 3:1 `border-line-control` outline (shows its extent, fixes #23), and the fill carries a `ring-accent-edge` outline. New test: for every palette accent in both themes the fill edge stands out 2.5:1 from the track.
+- MEDIUM guard test: now also flags `bg-white`, `text-gray-500` style names, with a self-test. Remaining blind spot: class names built from template strings.
+- MEDIUM widths: remaining `max-w-3xl/4xl` wrappers swapped to `max-w-reading`; `max-w-xl/2xl` inside cards stay.
+- Font bump: no local visual evidence; CI e2e/axe decides. `title` and `item` tokens are added for Wave 2 (U5 components).

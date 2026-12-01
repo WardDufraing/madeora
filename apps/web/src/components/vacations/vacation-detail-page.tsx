@@ -123,7 +123,7 @@ export async function VacationDetailPage({
     <>
       <PageHeader title={title} />
       {back}
-      <div className="flex max-w-3xl flex-col gap-8">
+      <div className="flex max-w-reading flex-col gap-8">
         <section aria-labelledby="vacation-summary-heading" className="flex flex-col gap-3">
           <h2 id="vacation-summary-heading" className="sr-only">
             {t("summaryHeading")}

@@ -54,7 +54,7 @@ export async function PetPage({
           {t("backToPets")}
         </Link>
       </p>
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         <PetProfileView pet={pet.value} />
         {medical?.status === "ok" ? (
           <PetMedicalSection pet={pet.value} medical={medical.value} />

@@ -116,7 +116,7 @@ export async function VacationsPage({
   return (
     <>
       {header}
-      <div className="flex max-w-3xl flex-col gap-8">
+      <div className="flex max-w-reading flex-col gap-8">
         <p className="text-body text-fg-muted">{t("intro")}</p>
         {value.pausedToday ? (
           <p

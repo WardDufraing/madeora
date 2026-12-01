@@ -89,7 +89,7 @@ export async function ChoreApprovalsPage({
   return (
     <>
       {header}
-      <div className="flex max-w-3xl flex-col gap-4">
+      <div className="flex max-w-reading flex-col gap-4">
         <p className="text-body text-fg-muted">{t("approvalsIntro")}</p>
         {approvals.value.length === 0 ? (
           <EmptyState title={t("approvalsEmptyTitle")} description={t("approvalsEmpty")} />

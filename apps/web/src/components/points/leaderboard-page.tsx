@@ -123,7 +123,7 @@ export async function LeaderboardPage({
   return (
     <>
       {header}
-      <div className="flex max-w-3xl flex-col gap-8">
+      <div className="flex max-w-reading flex-col gap-8">
         {value.enabled ? (
           <section aria-labelledby="leaderboard-heading" className="flex flex-col gap-3">
             <h2 id="leaderboard-heading" className="text-section-title font-semibold text-fg">

@@ -16,9 +16,9 @@ const known = new Set(colourNames());
 const PREFIX =
   "(?:bg|text|border|ring|fill|stroke|divide|outline|decoration|placeholder|accent|caret)";
 const tokenLike =
-  /^(?:surface|fg|line|accent|focus|overlay|priority|on|success|warning|danger|info|track)(?:-[a-z]+)*$/;
+  /^(?:white|black|gray|grey|slate|zinc|neutral|red|green|blue|yellow|orange|purple|brand|surface|fg|line|accent|focus|overlay|priority|on|success|warning|danger|info|track)(?:-[a-z0-9]+)*$/;
 const classPattern = new RegExp(
-  `(?<![\\w:-])(?:[a-z-]+:)*${PREFIX}-([a-z]+(?:-[a-z]+)*)(?:/\\d+)?(?![\\w-])`,
+  `(?<![\\w:-])(?:[a-z-]+:)*${PREFIX}-([a-z]+(?:-[a-z0-9]+)*)(?:/\\d+)?(?![\\w-])`,
   "g",
 );
 
@@ -31,6 +31,15 @@ function files(dir: string): string[] {
 }
 
 describe("colour utilities", () => {
+  it("recognises a utility that names no token", () => {
+    const find = (source: string) =>
+      [...source.matchAll(classPattern)].filter(
+        (m) => tokenLike.test(m[1] ?? "") && !known.has(m[1] ?? ""),
+      );
+    expect(find('className="bg-surface-missing md:text-gray-500 bg-white"')).toHaveLength(3);
+    expect(find('className="bg-surface-sunken text-fg-muted border-line"')).toHaveLength(0);
+  });
+
   it("only name colour tokens that exist", () => {
     const unknown: string[] = [];
     for (const file of files(root)) {

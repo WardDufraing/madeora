@@ -221,7 +221,7 @@ export async function ChoreDetailPage({ userId, homeId, occurrenceId }: ChoreDet
         ) : null}
       </p>
       <ChorePoolLive homeId={homeId} version={version} />
-      <div className="flex max-w-3xl flex-col gap-8">
+      <div className="flex max-w-reading flex-col gap-8">
         <ChoreStatus
           occurrence={detail}
           members={members.value}
