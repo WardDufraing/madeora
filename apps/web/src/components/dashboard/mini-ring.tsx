@@ -139,9 +139,9 @@ export async function MiniRingWidget({
     return <p className="text-helper text-fg-muted">{t("progressSectionFailed")}</p>;
   }
   return (
-    <div className="flex flex-col items-center gap-2 text-center" data-testid="mini-ring">
+    <div className="flex flex-col items-center gap-1.5 text-center" data-testid="mini-ring">
       <ProgressRing
-        size={72}
+        size={56}
         fraction={reading.fraction}
         tone={reading.reached ? "success" : "accent"}
       >
