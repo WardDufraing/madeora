@@ -68,6 +68,8 @@ CI (`.github/workflows/ci.yml`) runs these on every pull request into `main` or 
 | Secrets in Git history                      | Secret scan                                | `gitleaks git --redact .` (gitleaks 8.30.1, installed separately)                |
 | Pull requests into `production` from `main` | Release source                             | (CI only)                                                                        |
 
+In CI the browser tests run as four shards (`E2E shard 1/4` to `4/4`, each with its own Supabase stack) and the job `E2E smoke tests` passes only when all four pass. To run one slice locally, set `PLAYWRIGHT_SHARD=2/4` (any `i/n`).
+
 `pnpm build` and `pnpm test:e2e` need `APP_ENV`, `NEXT_PUBLIC_APP_URL` and the two Supabase values. CI uses the synthetic values `APP_ENV=test`, `NEXT_PUBLIC_APP_URL=http://127.0.0.1:3100`, and the local stack's address and publishable key.
 
 ## Design tokens and components

@@ -9,6 +9,15 @@ const baseURL = `http://127.0.0.1:${String(port)}`;
 const s3Port = e2eS3Port;
 const storageEnv = e2eStorageEnv;
 
+// CI splits the suite over several jobs: PLAYWRIGHT_SHARD="2/4" runs the second of four slices.
+// Each job has its own Supabase stack, build and storage state, so shards share nothing.
+const shardSetting = process.env.PLAYWRIGHT_SHARD ?? "";
+const shardMatch = /^(\d+)\/(\d+)$/.exec(shardSetting);
+if (shardSetting !== "" && !shardMatch) {
+  throw new Error('PLAYWRIGHT_SHARD must look like "2/4"');
+}
+const shard = shardMatch ? { current: Number(shardMatch[1]), total: Number(shardMatch[2]) } : null;
+
 // Signed-in browser state saved by setup/signed-in.setup.ts (ignored by Git).
 const storageState = "playwright/.auth/user.json";
 
@@ -29,6 +38,7 @@ export default defineConfig({
   // assertion returns as soon as it holds, so this only lets slow-but-correct steps finish.
   expect: { timeout: 15_000 },
   retries: 0,
+  shard,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL,
