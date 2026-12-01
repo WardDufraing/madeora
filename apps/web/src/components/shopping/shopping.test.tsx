@@ -259,6 +259,32 @@ describe("a shopping list", () => {
     });
   });
 
+  it("clears the field at once, so two fast items are never merged", async () => {
+    const user = userEvent.setup();
+    let release: () => void = () => undefined;
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () => {
+            resolve(jsonResponse(200, { results: [{ outcome: "created" }] }));
+          };
+        }),
+    );
+    fetchMock.mockResolvedValue(jsonResponse(200, { results: [{ outcome: "created" }] }));
+    renderWithQuery(<QuickAdd listId={LIST} />);
+    const field = screen.getByTestId("shopping-quick-add");
+    await user.type(field, "Bio-eieren{Enter}");
+    // The first answer has not arrived yet; the next item starts from an empty field.
+    expect(field).toHaveValue("");
+    await user.type(field, "Volkorenbrood");
+    expect(field).toHaveValue("Volkorenbrood");
+    release();
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+    expect(sent(0).body).toMatchObject({ items: [{ name: "Bio-eieren" }] });
+  });
+
   it("asks for a quantity when a unit is chosen without one", async () => {
     const user = userEvent.setup();
     renderWithQuery(<QuickAdd listId={LIST} />);
@@ -467,6 +493,50 @@ describe("quick add", () => {
     });
     const ids = [0, 1].map((call) => (sent(call).body.items as { id: string }[])[0]?.id);
     expect(ids[0]).toBe(ids[1]);
+  });
+
+  it("gives the failed item back to the fields and keeps its id only for the same details", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockRejectedValueOnce(new TypeError("offline"));
+    fetchMock.mockResolvedValue(jsonResponse(200, { results: [{ outcome: "created" }] }));
+    render(<QuickAdd listId={LIST} />);
+    await user.click(screen.getByTestId("shopping-quick-add-details"));
+    await user.type(screen.getByTestId("shopping-quick-add"), "Milk");
+    await user.type(screen.getByTestId("shopping-quick-add-quantity"), "2");
+    await user.click(screen.getByTestId("shopping-quick-add-submit"));
+    await waitFor(() => {
+      expect(screen.getByTestId("shopping-quick-add")).toHaveValue("Milk");
+    });
+    expect(screen.getByTestId("shopping-quick-add-quantity")).toHaveValue("2");
+    // Other details: a new id, so a changed item is never swallowed as "exists".
+    await user.clear(screen.getByTestId("shopping-quick-add-quantity"));
+    await user.type(screen.getByTestId("shopping-quick-add-quantity"), "3");
+    await user.click(screen.getByTestId("shopping-quick-add-submit"));
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+    const ids = [0, 1].map((call) => (sent(call).body.items as { id: string }[])[0]?.id);
+    expect(ids[0]).not.toBe(ids[1]);
+  });
+
+  it("keeps quantity and unit when adding a duplicate anyway", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { results: [{ outcome: "duplicate" }] }));
+    fetchMock.mockResolvedValue(jsonResponse(200, { results: [{ outcome: "created" }] }));
+    render(<QuickAdd listId={LIST} />);
+    await user.click(screen.getByTestId("shopping-quick-add-details"));
+    await user.type(screen.getByTestId("shopping-quick-add"), "Milk");
+    await user.type(screen.getByTestId("shopping-quick-add-quantity"), "2");
+    await user.selectOptions(screen.getByTestId("shopping-quick-add-unit"), "l");
+    await user.click(screen.getByTestId("shopping-quick-add-submit"));
+    await user.click(await screen.findByTestId("shopping-add-anyway"));
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+    const items = [0, 1].map(
+      (call) => (sent(call).body.items as { id: string; quantity: string; unit: string }[])[0],
+    );
+    expect(items[1]).toMatchObject({ quantity: "2", unit: "l", id: items[0]?.id });
   });
 
   it("refuses an empty name without sending anything", async () => {

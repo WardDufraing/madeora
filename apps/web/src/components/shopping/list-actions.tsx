@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -28,7 +27,6 @@ type NameOutput = z.output<typeof nameForm>;
 /** New list: a name (1–60 visible characters; names may repeat), then the new list opens. */
 export function NewListButton({ homeId }: { readonly homeId: string | null }) {
   const t = useTranslations("Shopping");
-  const router = useRouter();
   const failure = useShoppingFailure();
   const message = useFieldMessage();
   const [open, setOpen] = useState(false);
@@ -48,7 +46,7 @@ export function NewListButton({ homeId }: { readonly homeId: string | null }) {
       }),
     () => {
       setOpen(false);
-      router.push(shoppingListPath(homeId, listId));
+      return shoppingListPath(homeId, listId);
     },
   );
   return (

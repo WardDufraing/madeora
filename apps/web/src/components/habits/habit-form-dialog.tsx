@@ -1,7 +1,6 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -107,7 +106,6 @@ export function HabitFormDialog({
 }: HabitFormDialogProps) {
   const t = useTranslations("Habits");
   const texts = useHabitTexts();
-  const router = useRouter();
   const locale = useLocale();
   const [id] = useState(newId);
   const [tracking, setTracking] = useState<TrackingDraft>(() => defaultTrackingDraft(locale));
@@ -141,7 +139,7 @@ export function HabitFormDialog({
         : sendHabitRequest("POST", HABITS_ENDPOINT, body),
     () => {
       onClose();
-      if (!habit) router.push(habitsPath(homeId, id));
+      return habit ? undefined : habitsPath(homeId, id);
     },
   );
 

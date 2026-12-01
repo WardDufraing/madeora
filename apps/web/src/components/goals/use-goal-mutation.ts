@@ -16,7 +16,8 @@ import { goalKeys } from "@/goals/format";
 export function useGoalMutation<Input, Output>(
   scope: string,
   send: (input: Input) => Promise<Output>,
-  onSuccess?: (output: Output, input: Input) => void,
+  /** May return a path (a string) to open: the page is then opened fresh instead of refreshed in place. */
+  onSuccess?: (output: Output, input: Input) => unknown,
 ) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -37,7 +38,17 @@ export function useGoalMutation<Input, Output>(
     },
     scope: { id: scope },
     onSuccess: (output, input) => {
-      onSuccess?.(output, input);
+      const result = onSuccess?.(output, input);
+      const target = typeof result === "string" ? result : undefined;
+      if (target) {
+        // Opening the new page replaces a refresh: a refresh sent right after a push can cancel the
+        // push, leaving the old list on screen.
+        void queryClient.invalidateQueries({ queryKey: goalKeys.all });
+        startTransition(() => {
+          router.push(target);
+        });
+        return;
+      }
       refresh();
     },
     onError: (error) => {
