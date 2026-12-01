@@ -5,16 +5,20 @@ import type { ReactNode } from "react";
 
 import { cx } from "./cx";
 
-export interface ChipProps {
+interface ChipBaseProps {
   readonly children: ReactNode;
-  /**
-   * Shows a remove button. `removeLabel` is its accessible name and must say what is removed,
-   * e.g. "Remove filter: Kitchen" (translated by the caller).
-   */
-  readonly onRemove?: () => void;
-  readonly removeLabel?: string;
   readonly className?: string;
 }
+
+/**
+ * A removable chip must name its remove button, e.g. "Remove filter: Kitchen" (translated by the
+ * caller); the type makes it impossible to forget.
+ */
+export type ChipProps = ChipBaseProps &
+  (
+    | { readonly onRemove?: undefined; readonly removeLabel?: undefined }
+    | { readonly onRemove: () => void; readonly removeLabel: string }
+  );
 
 const base =
   "inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-control border px-3 text-helper";

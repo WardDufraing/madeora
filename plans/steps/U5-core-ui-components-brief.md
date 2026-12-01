@@ -29,3 +29,7 @@ Button (primary, secondary, ghost = tertiary, destructive; 36 and 44 px; loading
 ## Local checks
 
 prettier, tsc (web), eslint on touched dirs, vitest for components/ui, shell page-header, notifications, dev preview, token-class guards and i18n tests. Full suite runs on CI.
+
+## Independent review (reviews/steps/U5-review.md): PASS, 0 blocker, 0 high, 3 medium, 4 low
+
+Fixed: removable `Chip` now requires `removeLabel` (type union); Tabs no longer take Up/Down arrows on the horizontal list and tabs get `${panelId}-tab` ids for panel wiring; hover-only list actions hide only on hover-capable devices; demo menu has an item. Left as is (low): 24px chip remove target with 40px hit area, phone toast always lifted above the nav.

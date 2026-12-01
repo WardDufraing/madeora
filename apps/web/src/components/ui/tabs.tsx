@@ -10,7 +10,11 @@ export interface TabItem {
   readonly label: string;
   /** Shown as a small badge next to the label (not "(0)" in the label text). */
   readonly count?: number;
-  /** Id of the panel this tab controls, when the caller renders one. */
+  /**
+   * Id of the panel this tab controls. Give the panel `role="tabpanel"` and
+   * `aria-labelledby={`${panelId}-tab`}`. Without a panel (a view filter over one list), label the
+   * list region instead.
+   */
   readonly panelId?: string;
 }
 
@@ -46,7 +50,7 @@ export function Tabs({
   const hasSelection = items.some((item) => item.id === value);
 
   function move(event: KeyboardEvent<HTMLButtonElement>) {
-    const keys = ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End"];
+    const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
     if (!keys.includes(event.key) || items.length === 0) return;
     event.preventDefault();
     const current = Math.max(
@@ -58,9 +62,8 @@ export function Tabs({
     const forward = rtl ? "ArrowLeft" : "ArrowRight";
     const backward = rtl ? "ArrowRight" : "ArrowLeft";
     let next = current;
-    if (event.key === forward || event.key === "ArrowDown") next = (current + 1) % items.length;
-    else if (event.key === backward || event.key === "ArrowUp")
-      next = (current - 1 + items.length) % items.length;
+    if (event.key === forward) next = (current + 1) % items.length;
+    else if (event.key === backward) next = (current - 1 + items.length) % items.length;
     else if (event.key === "Home") next = 0;
     else next = items.length - 1;
     const target = items[next];
@@ -91,6 +94,7 @@ export function Tabs({
             type="button"
             role="tab"
             aria-selected={selected}
+            id={item.panelId ? `${item.panelId}-tab` : undefined}
             aria-controls={item.panelId}
             tabIndex={tabStop ? 0 : -1}
             onClick={() => {

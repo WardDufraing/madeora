@@ -45,7 +45,7 @@ export function ListRow({
         {meta ? <div className="text-helper text-fg-muted">{meta}</div> : null}
       </div>
       {hoverActions ? (
-        <div className="flex shrink-0 items-center gap-1 md:opacity-0 md:transition-opacity md:group-focus-within:opacity-100 md:group-hover:opacity-100">
+        <div className="flex shrink-0 items-center gap-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:transition-opacity [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
           {hoverActions}
         </div>
       ) : null}

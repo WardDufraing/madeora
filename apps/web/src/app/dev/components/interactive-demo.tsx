@@ -286,7 +286,12 @@ export function CoreComponentsDemo() {
             title="Buy milk"
             meta="Today · Anna"
             trailing="10:00"
-            menu={<OverflowMenu label="Row actions: Buy milk" items={[]} />}
+            menu={
+              <OverflowMenu
+                label="Row actions: Buy milk"
+                items={[{ id: "edit", label: "Edit", onSelect: () => undefined }]}
+              />
+            }
           />
         </ul>
       </div>
