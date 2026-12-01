@@ -34,7 +34,9 @@ describe("HomeMenu", () => {
         <button type="button">Members</button>
       </HomeMenu>,
     );
-    expect(screen.getByRole("button", { name: /Home menu/ })).toHaveAccessibleName(/3 requests waiting/);
+    expect(screen.getByRole("button", { name: /Home menu/ })).toHaveAccessibleName(
+      /3 requests waiting/,
+    );
     await user.click(screen.getByRole("button", { name: /Home menu/ }));
     expect(await axeViolations(container)).toEqual([]);
   });
