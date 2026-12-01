@@ -21,3 +21,7 @@ Create dialogs (shopping list, habit, pet, medical entry, care activity, goal, g
 ## Local checks
 
 prettier, eslint (changed files), tsc, vitest for shopping, pets, habits, goals, tasks components: all pass. Full suite runs on CI.
+
+## Review (reviews/steps/U1-review.md): CHANGES_REQUIRED, 0 blocker, 2 high
+
+Fixed: quick-add now keeps the full typed item (quantity, unit) for "Add anyway" and for failures, tracks retry ids per item payload inside `mutationFn` (so queued adds are covered), restores the fields on failure. Tests added for both. Accepted as-is: path-returning `onSuccess` typed as `unknown` (LOW), single-purpose form key remount (LOW), shared-layout staleness after push (LOW, no shared layout shows counts for these modules; to confirm in the PR preview).
