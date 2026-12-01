@@ -1,3 +1,4 @@
+import { overlaps } from "./geometry";
 import { removeWidget } from "./layout";
 import { homeStarterLayout } from "./starter";
 import { withSuggestions } from "./suggestions";
@@ -7,7 +8,7 @@ if (!members) throw new Error("the Home starter has a members widget");
 const view = removeWidget(homeStarterLayout, members.id);
 
 describe("withSuggestions", () => {
-  it("adds a shared widget under its shared id, at the bottom, without moving anything", () => {
+  it("adds a shared widget under its shared id, in the first free spot, without moving anything", () => {
     const result = withSuggestions(view, [members]);
     expect(result.added).toEqual([members.id]);
     expect(result.skipped).toBe(0);
@@ -17,8 +18,10 @@ describe("withSuggestions", () => {
         expect(result.layout.placements[breakpoint]).toContainEqual(before);
       }
       const placed = result.layout.placements[breakpoint].find((p) => p.id === members.id);
-      const lowest = Math.max(...view.placements[breakpoint].map((p) => p.y + p.h));
-      expect(placed?.y).toBeGreaterThanOrEqual(lowest);
+      expect(placed).toBeDefined();
+      if (placed) {
+        expect(view.placements[breakpoint].some((p) => overlaps(p, placed))).toBe(false);
+      }
     }
   });
 

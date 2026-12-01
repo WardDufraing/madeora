@@ -70,6 +70,7 @@ export function WidgetShell({
   return (
     <WidgetFrame
       widget={entry}
+      compact={entry.type === "mini-ring"}
       actions={
         items.length > 0 ? (
           <OverflowMenu label={t("menuLabel", { widget: entry.title })} items={items} />
