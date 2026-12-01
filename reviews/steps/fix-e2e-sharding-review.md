@@ -29,6 +29,7 @@ This relies on each shard having its own storage state, which holds because each
 The first CI run should confirm that every shard reports a `setup` pass and a roughly even test count (about 61 per shard).
 
 ## Checked and OK
+
 - Matrix: fail-fast false, 45 min timeout, `PLAYWRIGHT_SHARD: ${{ matrix.shard }}/4` set from a trusted matrix integer. No secrets and no untrusted expressions are involved.
 - turbo.json `test:e2e` env includes `PLAYWRIGHT_*` and `E2E_*`, so the variable reaches Playwright, and `cache: false` means no cache poisoning between shards.
 - The job name `E2E shard 1/4` etc. is not a required check (docs/github-setup.md lists only `E2E smoke tests`), so no ruleset change is needed once the aggregate job exists.
