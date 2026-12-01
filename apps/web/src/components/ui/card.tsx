@@ -10,6 +10,15 @@ export interface CardProps {
   readonly description?: ReactNode;
   /** A relevant action shown next to the title, such as a "View all" link. */
   readonly action?: ReactNode;
+  /** An overflow menu (use `OverflowMenu`) shown at the end of the header. */
+  readonly menu?: ReactNode;
+  /** A quiet footer link, such as "View all" (use a link, not a button). */
+  readonly footer?: ReactNode;
+  /**
+   * `primary` is raised (default). `secondary` is sunken and flat, for supporting content that
+   * should not compete with the main cards.
+   */
+  readonly tone?: "primary" | "secondary";
   readonly children?: ReactNode;
   readonly className?: string;
 }
@@ -24,6 +33,9 @@ export function Card({
   headingLevel = 2,
   description,
   action,
+  menu,
+  footer,
+  tone = "primary",
   children,
   className,
 }: CardProps) {
@@ -35,11 +47,14 @@ export function Card({
     <Root
       aria-labelledby={title ? titleId : undefined}
       className={cx(
-        "rounded-card border border-line bg-surface p-widget-padding text-fg shadow-raised",
+        "rounded-card border p-widget-padding text-fg",
+        tone === "primary"
+          ? "border-line bg-surface shadow-raised"
+          : "border-line bg-surface-sunken",
         className,
       )}
     >
-      {title || action ? (
+      {title || action || menu ? (
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
             {title ? (
@@ -49,10 +64,16 @@ export function Card({
             ) : null}
             {description ? <div className="text-helper text-fg-muted">{description}</div> : null}
           </div>
-          {action ? <div className="shrink-0">{action}</div> : null}
+          {action || menu ? (
+            <div className="flex shrink-0 items-center gap-2">
+              {action}
+              {menu}
+            </div>
+          ) : null}
         </div>
       ) : null}
       {children}
+      {footer ? <div className="mt-4 border-t border-line pt-3 text-body">{footer}</div> : null}
     </Root>
   );
 }

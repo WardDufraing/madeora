@@ -71,4 +71,16 @@ describe("state components", () => {
     );
     expect(await axeViolations(container)).toEqual([]);
   });
+
+  it("takes a custom icon and a learn-more link", () => {
+    render(
+      <EmptyState
+        title="Nothing yet"
+        icon={<svg data-testid="custom-icon" aria-hidden="true" />}
+        learnMore={<a href="#help">Learn more</a>}
+      />,
+    );
+    expect(screen.getByTestId("custom-icon")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Learn more" })).toBeInTheDocument();
+  });
 });

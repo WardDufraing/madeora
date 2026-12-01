@@ -18,7 +18,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { TextField } from "@/components/ui/text-field";
 
-import { FoundationsDemo, InteractiveDemo } from "./interactive-demo";
+import { CoreComponentsDemo, FoundationsDemo, InteractiveDemo } from "./interactive-demo";
 
 export const metadata: Metadata = {
   title: "Component preview · Madeora",
@@ -139,6 +139,7 @@ export default async function ComponentPreviewPage() {
       </Card>
 
       <InteractiveDemo />
+      <CoreComponentsDemo />
       <FoundationsDemo />
 
       <Card title="Icons">

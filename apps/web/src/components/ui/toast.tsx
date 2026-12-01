@@ -184,7 +184,7 @@ export function ToastProvider({
       <section
         ref={region}
         aria-label={regionLabel}
-        className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-3 sm:start-auto sm:w-96"
+        className="pointer-events-none fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-50 flex flex-col items-center gap-3 md:bottom-4 md:end-auto md:w-96 md:items-start"
       >
         {/* Screen readers hear each new message once, through regions that exist before it arrives.
             Only additions are read, so several toasts in a row are all announced. Errors interrupt;

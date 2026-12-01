@@ -5,10 +5,14 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AdaptiveSwitcher } from "@/components/ui/adaptive-switcher";
 import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { CreateDialog } from "@/components/ui/create-dialog";
+import { Chip, FilterChip } from "@/components/ui/chip";
 import { Dialog } from "@/components/ui/dialog";
+import { ListRow } from "@/components/ui/list-row";
 import { OverflowMenu } from "@/components/ui/overflow-menu";
 import { Popover } from "@/components/ui/popover";
+import { Tabs } from "@/components/ui/tabs";
 import { TextField } from "@/components/ui/text-field";
 import { ToastProvider, useToast, type ToastTone } from "@/components/ui/toast";
 
@@ -232,5 +236,60 @@ export function FoundationsDemo() {
         </CreateDialog>
       </Card>
     </div>
+  );
+}
+
+/** Tabs, chips and list rows for visual review (UI/UX target design C). */
+export function CoreComponentsDemo() {
+  const [view, setView] = useState("today");
+  const [section, setSection] = useState("details");
+  const [mine, setMine] = useState(true);
+  return (
+    <Card title="Tabs, chips and rows" description="Sample copy, English only">
+      <div className="flex flex-col gap-4">
+        <Tabs
+          label="Views"
+          value={view}
+          onChange={setView}
+          items={[
+            { id: "today", label: "Today", count: 3 },
+            { id: "soon", label: "Soon", count: 0 },
+            { id: "all", label: "All" },
+          ]}
+        />
+        <Tabs
+          label="Sections"
+          variant="underline"
+          value={section}
+          onChange={setSection}
+          items={[
+            { id: "details", label: "Details" },
+            { id: "history", label: "History" },
+          ]}
+        />
+        <div className="flex flex-wrap gap-2">
+          <FilterChip
+            selected={mine}
+            onToggle={() => {
+              setMine((value) => !value);
+            }}
+          >
+            Mine
+          </FilterChip>
+          <Chip onRemove={() => undefined} removeLabel="Remove filter: Kitchen">
+            Kitchen
+          </Chip>
+        </div>
+        <ul className="divide-y divide-line">
+          <ListRow
+            leading={<Checkbox label="Done" />}
+            title="Buy milk"
+            meta="Today · Anna"
+            trailing="10:00"
+            menu={<OverflowMenu label="Row actions: Buy milk" items={[]} />}
+          />
+        </ul>
+      </div>
+    </Card>
   );
 }
