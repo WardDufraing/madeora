@@ -140,7 +140,7 @@ export function WidgetFrame({
         </h2>
         {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
       </div>
-      <div className="min-h-0 flex-1 overflow-auto px-4 pt-3 pb-4 @min-[16rem]/widget:px-6 @min-[16rem]/widget:pb-6">
+      <div className="min-h-0 flex-1 overflow-auto px-4 pt-3 [overflow-wrap:anywhere] pb-4 @min-[16rem]/widget:px-6 @min-[16rem]/widget:pb-6">
         {children}
       </div>
     </article>
