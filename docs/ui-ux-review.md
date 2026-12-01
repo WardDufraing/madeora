@@ -46,6 +46,15 @@ Priority: P1 = visibly broken or data-corrupting, P2 = clear friction, P3 = poli
 | 34  | P3  | Vacations              | The member picker shows ".Jij" (leading dot) because the owner has no display name; the same nameless member appears in the Members widget.                                                                                                                                                                   | Fixed by finding 8; until then show a neutral label such as "Jij".                                                                                       |
 | 35  | P3  | Meals                  | The weekly planner shows 21 identical "Maaltijd toevoegen" links in a two-column grid, so one planned dinner is hard to see.                                                                                                                                                                                  | Collapse empty slots to a small plus icon and use a seven-day row on wide screens.                                                                       |
 | 36  | P3  | Storage                | The Storage page is a single small card (0 byte of 5 GB) that leaves most of the page empty; it has no way to see what takes space.                                                                                                                                                                           | Add a usage-by-feature list once uploads exist; until then link to it from Settings instead of a top-level page.                                         |
+| 37  | P2  | Settings               | The section navigation highlights two items at once (Uiterlijk and Taal en regio) after jumping to a section.                                                                                                                                                                                                 | Highlight only the section whose heading is at the top.                                                                                                  |
+| 38  | P2  | Settings               | After "Standaardkleur gebruiken" the form keeps showing the custom colour as selected and the Save button and rail keep the old accent, while the preview and the message say the default is back; only a reload fixes it.                                                                                    | Reset the form state and the live accent together.                                                                                                       |
+| 39  | P3  | Settings               | The photo help text ("JPEG, PNG of WebP, tot 5 MB...") is shown twice in the same card; the avatar without a photo or name shows a dot instead of initials.                                                                                                                                                   | Show the help once; show a neutral person icon until a name exists.                                                                                      |
+| 40  | P3  | Settings               | Links with a Dutch anchor (`/settings#uiterlijk`) do not scroll; the page uses `#appearance`.                                                                                                                                                                                                                 | Accept both or use one language-neutral anchor everywhere.                                                                                               |
+| 41  | P2  | Accent                 | Red, orange or amber accents make every primary button, selected tab and "done" state look like an error or warning; a very light custom accent switches to dark text (good) but tinted pills become pale cream with olive text, which reads as disabled.                                                     | See design section, point 4, and the accent rules in the target design.                                                                                  |
+| 42  | P2  | Mobile Home            | On a phone the Home dashboard header (title, role, five pills in three rows, layout text, two buttons) fills the first screen before any widget.                                                                                                                                                              | Move Home links into the Home menu (Home name dropdown) and show widgets first.                                                                          |
+| 43  | P3  | Menu                   | In the mobile menu "Alle modules" uses the same icon as "Dashboard".                                                                                                                                                                                                                                          | Give it its own icon.                                                                                                                                    |
+| 44  | P3  | Ora                    | The Ora panel opens over the page content on desktop and its onboarding card is dense; the bubble has no label.                                                                                                                                                                                               | Dock it as a side panel that pushes content on wide screens; shorten the onboarding to one sentence and one button.                                      |
+| 45  | P3  | Notifications          | The empty Notifications page is a single info banner on an otherwise empty page.                                                                                                                                                                                                                              | Use the shared empty state with a short explanation and a link to notification settings.                                                                 |
 
 ## What went well (keep)
 
@@ -115,3 +124,184 @@ Proposal:
 
 - Fixed already: mini ring card scrolling (PR 175), confirmed gone on the live deployment.
 - Findings 1 to 3 are the first candidates for a fix PR.
+
+## Target design: what Madeora should become
+
+This section describes the end state, screen by screen, so the bug list and design notes above can be turned into a plan. It stays inside the approved stack and the product specification: Tailwind tokens, custom Madeora components and icons, Motion for React, `next-intl`, React Grid Layout. It changes how things look and flow, not what the product does; anything that would change product behaviour must be checked against the specification first.
+
+### A. Principles
+
+1. **One glance, one action.** Every screen answers "what needs me now?" at the top and offers the one most likely action in the same place (top right on desktop, the centre "Maken" button on a phone).
+2. **Calm by default, loud only when needed.** Neutral surfaces carry the content; the accent marks what you can press; fixed semantic colours mark state. Nothing else competes.
+3. **Same thing, same look.** One button system, one tab system, one list row, one card, one empty state, one dialog, used everywhere.
+4. **Content first, chrome second.** Navigation, filters and settings links collapse; the household's tasks, meals and events fill the screen.
+5. **Warm, not cute.** Ora, illustration and motion appear at moments of success and emptiness, never in the way of work.
+6. **Works for everyone in the house:** large targets, readable type, full keyboard use, reduced motion, any accent, light and dark, a kitchen tablet across the room.
+
+### B. Foundations (design tokens)
+
+**Colour**
+
+- Neutrals: a 10-step neutral scale for background, surface, raised surface, sunken surface, border, muted text and text, defined for light and dark.
+- Accent: the user's chosen accent produces a generated scale (tint 50 to 900) per theme. The app only uses four accent roles: solid (primary button, active nav), tint (selected tab or chip background), text-on-tint, focus ring. Each role is checked for at least 4.5:1 text contrast (3:1 for the focus ring) when the accent is saved; if a custom accent fails, the app adjusts lightness for that role and says so in the preview.
+- Semantic, fixed and independent of the accent: success (green), warning (amber), danger (red), info (blue), each with an icon. When the accent is close in hue to a semantic colour (red, orange, amber, green), the semantic colour gets its icon and a label, never colour alone.
+- Member colours: today the accent also identifies you to other members. Keep identity colours on avatars and name chips only; do not let another member's colour tint shared UI.
+
+**Typography** (one family, current brand font)
+
+- Display 32/40 bold (page title on desktop), Title 24/32 semibold (page title on phone, dialog title), Section 18/26 semibold, Item 16/24 medium (list item and card titles), Body 16/24 regular, Meta 14/20 regular (minimum size for any visible text except badges), Badge 12/16 semibold.
+- Meta text uses the "muted text" token with at least 4.5:1 contrast in both themes.
+- Numbers in rings, counters and points use tabular figures.
+
+**Spacing, radius, elevation**
+
+- Spacing scale 4, 8, 12, 16, 24, 32, 48. Card padding 16 (phone) / 24 (desktop); gap between cards 16 / 24; list rows 12 vertical padding.
+- Radius: 8 inputs and chips, 12 buttons, 16 cards, 24 sheets and dialogs. Pills only for chips and tags, not for buttons.
+- Elevation: flat (in-page), raised (cards: subtle border, no heavy shadow), overlay (menus, dialogs, sheets). One shadow per level.
+
+**Iconography**: the custom Madeora set at 20 px in lists and 24 px in navigation, one stroke width, every module with a distinct icon (fix the duplicated Dashboard / Alle modules icon), tooltips on icon-only buttons.
+
+**Motion**: 150 ms for hover and press, 200 to 250 ms for enter and exit, spring for check marks and ring fills, all disabled or reduced with `prefers-reduced-motion`.
+
+### C. Components (build once, use everywhere)
+
+| Component      | Target                                                                                                                                                                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Button         | Primary (solid accent), Secondary (outline), Tertiary (text), Destructive (danger). Sizes 36 and 44 px high; 44 px minimum touch target on phone. Loading state with spinner and kept width.                                                                                          |
+| Tabs           | One segmented control for views (Vandaag, Binnenkort, Alle); underline tabs only for page sub-sections. Shows counts as badges, not "(0)".                                                                                                                                            |
+| Chip           | Only for filters and tags, removable, never for navigation.                                                                                                                                                                                                                           |
+| List row       | Leading control (checkbox, ring, avatar), title (Item style), one meta line (Meta style), trailing info and a single overflow menu. Swipe actions on phone (complete, snooze, delete), hover actions on desktop. Reorder via drag handle in edit mode, not permanent up/down buttons. |
+| Card           | Header (title, optional subtitle, overflow menu), body, optional footer link. Two weights: primary (raised) and secondary (sunken, no shadow). Height follows content on phone; on the grid, content scrolls only when the user made the card smaller than its minimum.               |
+| Dialog / sheet | Bottom sheet on phone, centred dialog (max 560 px) on desktop, side sheet (420 px) for create and edit forms with many fields. Focus starts in the first field; Enter submits; Escape closes; unsaved changes ask before closing.                                                     |
+| Form field     | Label above, help below the label, error below the field with an icon and the exact reason, character counter when there is a limit, space reserved so errors do not push the layout.                                                                                                 |
+| Empty state    | Small illustration in the module's colourway, one sentence, one primary action, optional "Leer meer". Same component everywhere.                                                                                                                                                      |
+| Toast          | Bottom centre on phone, bottom left on desktop (Ora stays bottom right), with Undo where possible, 5 seconds, pauses on hover.                                                                                                                                                        |
+| Progress       | Bar and ring share tokens; visible track in both themes; success colour when complete; animated fill.                                                                                                                                                                                 |
+| Page header    | Left-aligned title, Home name as a quiet subtitle with the Home switcher, one primary action on the right, secondary actions in an overflow menu, optional view tabs underneath. Same on every page, including the dashboard.                                                         |
+
+### D. Navigation and information architecture
+
+- **Desktop:** a light left sidebar (not a black rail) that expands to 240 px with icon and label and collapses to 72 px icons with tooltips. Groups: Overzicht (Dashboard, Agenda, Taken), Huishouden (Klusjes, Maaltijden, Boodschappen, Recepten, Huisdieren, Gewoonten, Doelen, Punten en beloningen), then Instellingen and Help at the bottom. The Home switcher sits at the top of the sidebar, with the Home's own links (Leden, Vakanties, Mensen uitnodigen, Zo zien anderen je hier, Home-instellingen) in its dropdown instead of a row of pills on the dashboard.
+- **Phone:** keep the bottom bar (Dashboard, Agenda, Maken, Taken, Meer), shorten labels so none truncate, make "Maken" a sheet with the six most used create actions plus "Alles". Ora moves into the header or sits above the bottom bar with safe spacing so it never covers rows.
+- **Tablet / kitchen:** sidebar collapsed by default, larger targets, the Household Display stays its own surface.
+- **Search and command:** a global search (Ctrl/Cmd+K) for tasks, recipes, events, members and settings.
+- **Breadcrumb-free:** every detail page has a back link in the header and keeps the list position when you return.
+
+### E. Screen by screen
+
+**Dashboard (personal and Home)**
+
+- Header: greeting and date on the left, "Aanpassen" in the overflow menu; no role text or link pills.
+- Default layout for a new Home: Vandaag (tasks due, chores due, events today), Boodschappen, Maaltijden deze week, Gewoonten (rings), Leden. Welcome becomes a dismissible first-run card with three setup steps (invite people, add a first chore, plan a meal) and progress.
+- Grid: new widgets are placed in the first gap that fits; small widgets have a minimum width so names stay readable; cards size to content on phone; no inner scrollbars at default sizes (add a visual test per widget at each breakpoint).
+- Mini rings: card title is the goal or habit name, ring 56 to 64 px, value inside, one meta line ("8 van 12 boeken"), tap opens the item.
+- Edit mode: grid stays in view; widget settings open in a side sheet; a clear choice between "Mijn weergave" and "Gedeelde standaard" before editing, with the shared one marked.
+
+**Tasks**
+
+- Views as one segmented control; list grouped by Vandaag, Te laat (danger), Binnenkort, Zonder datum; quick-add row at the top of each group with natural-language date chips (Vandaag, Morgen, Volgende week).
+- Row: checkbox, title, meta (list, due date, assignee avatar), priority as a small coloured flag; completed tasks animate out and can be undone.
+- New task: side sheet with title focused, list preselected, due date chips; long titles wrap and show the limit.
+
+**Habits**
+
+- Today view as a grid of habit cards with a large tappable ring per habit (tap to check, long-press for amount), streak with a small flame icon, week strip of seven dots.
+- New habit: the template picker described above (cards, filters, pre-filled form, templates carry their schedule).
+- Header summary: "1 van 2 vandaag" with a ring, not a thin bar.
+
+**Goals**
+
+- Card per goal with ring, value ("8 / 12 boeken"), deadline and a "+ voortgang" button; detail page with a history chart and contributions per member.
+- No default unit; unit picker with common units and custom text.
+
+**Agenda**
+
+- Month: fixed cell height, one line per event with time and colour dot, "+2 meer" opens the day; today highlighted with the accent ring; vacations as a thin band across days.
+- Week and day: time grid with all-day row; event blocks use the member or calendar colour as a left stripe, not a full fill.
+- Event detail as a side sheet from the calendar (date, time, location with map link, participants, notes, Bewerken); full page only on phone.
+- Phone: compact header (month name, view switch and arrows on one row), filters in a menu, list of the selected day under the month dots.
+
+**Chores**
+
+- Tabs: Overzicht (mine, unassigned, today and this week), Kalender, Beheer; secondary links (Afwezigheden, Vakanties, Geschiedenis, Punten, Beloningen, Te beoordelen) in a "Meer" menu with badges for items waiting.
+- Chore row shows who, when, points and estimated time; claim and complete with one tap; approval queue with large Approve and Reject buttons.
+- New chore in a side sheet (title, repeat, assignee, points) with advanced fields collapsed.
+
+**Shopping**
+
+- One list fills the page; quick-add at the top that clears instantly and supports pasting several lines; items grouped by category with sticky category headers; checked items move to a collapsed "In de kar" section with undo.
+- List switcher as a dropdown in the header showing full names and item counts.
+- Reordering through drag handle in edit mode; quantity and note shown as meta.
+
+**Meals**
+
+- Week as seven columns on desktop and a vertical day list on phone; empty slots show a quiet "+" only; planned meals show the recipe photo or icon and title; drag a recipe from a side panel onto a slot.
+- "Ingrediënten naar boodschappen" as a primary action in the header with a count.
+
+**Recipes**
+
+- Grid of cards with a photo or a generated colour/initial cover (no large blank placeholder); detail page with title, meta row (porties, tijd, tags), actions next to the title, ingredients and steps side by side on desktop; cooking mode with large step text and keep-awake.
+- New recipe as a stepped form (basis, ingrediënten, stappen, foto) with a sticky save bar.
+
+**Pets, points, rewards, vacations, storage**
+
+- Pets: card per pet with photo or icon, next care task and last vet visit.
+- Points and rewards: a balance card with a ring towards the next reward, reward catalogue as cards with cost and availability, history as a list.
+- Vacations: keep the confirmation with impact preview (good); show vacations on the agenda as bands.
+- Storage: move under Settings > Je gegevens with a usage bar per feature.
+
+**Members and Home settings**
+
+- Members as a list with avatar, name, role badge and last active; invite as a primary action; role change in a side sheet with an explanation of each role.
+- Home settings as a settings page with the same structure as personal settings (below).
+
+**Settings (personal)**
+Today it is one long page with every section and several separate Save buttons, while some settings save instantly (theme) and others need Opslaan (accent, name), and several sections are only links to other pages.
+
+- **Structure:** a two-level settings layout. Desktop: left list of categories (Profiel, Uiterlijk, Taal en regio, Meldingen, Beveiliging, Privacy, Koppelingen, Gegevens en opslag) where selecting a category shows only that category on the right (not one long scroll). Phone: the category list is the first screen and each category opens its own page with a back button.
+- **Save model:** single-field and toggle settings save instantly with an inline "Opgeslagen" tick; multi-field forms (profile, regional formats) use one sticky Save bar that appears only when something changed, with Cancel.
+- **Profiel:** avatar and name together in one card; the avatar shows initials or a neutral person icon; a nudge to set a name if empty (fixes "Lid zonder naam").
+- **Uiterlijk:** theme as three visual previews (Licht, Donker, Systeem); accent as a grid of large swatches with a live mini preview of a card, a button, a tab and a progress ring in both themes; custom colour behind "Meer kleuren" with the contrast check described above; Ora options here too.
+- **Taal en regio:** language and formats with a live preview (as today, it works well) and one Save bar.
+- **Beveiliging and Privacy:** status summary at the top (2FA aan/uit, aanmeldmethoden, actieve apparaten) with clear next steps.
+- **Koppelingen and Meldingen:** consistent rows with icon, name, status and one action.
+- Search field at the top of Settings on desktop.
+
+**Ora**
+
+- A docked side panel on desktop that does not cover content, a bottom sheet on phone; Ora's suggestions appear as cards with one action each; first-run explanation in one sentence and one button.
+
+**Notifications**
+
+- Grouped by Vandaag, Eerder; each with icon, actor avatar, short text and time; mark all read; empty state as the shared component with a link to notification settings.
+
+**Household Display**
+
+- High-contrast, large-type layout readable from three metres, no hover-only actions, slow transitions only, a clock and today's agenda, chores with large tap targets for children, automatic dark mode at night.
+
+**Auth, onboarding, first run**
+
+- Sign-in and sign-up on a split screen (brand side with Ora, form side) on desktop; one column on phone.
+- First run: ask for display name and accent, then "Create or join a Home", then the setup card on the dashboard.
+
+### F. States, feedback and quality bar
+
+- Every list and widget has loading (skeleton matching the final layout), empty, error (with retry) and offline states.
+- Every create, edit and delete updates the visible list immediately (optimistic with rollback) and offers Undo for deletes.
+- Every form keeps the user's input on error and names the problem.
+- Accessibility: visible focus everywhere, logical focus order, dialogs trap focus and return it, all icon buttons labelled, contrast checked for every accent in both themes, 200% zoom without horizontal scroll.
+- Responsive breakpoints tested at 360, 390, 768, 1024, 1280 and 1440 px; no inner scrollbars and no clipped text at any of them.
+- Visual regression: Playwright screenshots of each main screen with seeded data in light and dark and at phone and desktop width, so regressions like the mini ring scrollbar are caught in CI.
+
+### G. Suggested delivery order
+
+1. Foundations: tokens (neutral scale, accent roles with contrast guard, semantic colours, type scale, spacing, radius, elevation).
+2. Core components: button, tabs, chip, list row, card, dialog and sheet, form field, empty state, toast, page header.
+3. Navigation: sidebar with labels, Home menu, phone bottom bar and Maken sheet, Ora placement.
+4. Data freshness: fix stale lists after create across modules (finding 20) and optimistic updates.
+5. Settings restructure.
+6. Dashboard defaults, grid placement and widget sizing.
+7. Module passes in order of daily use: Tasks, Shopping, Agenda, Chores, Meals, Habits, Goals, Recipes, then the rest.
+8. Empty states, onboarding and first run.
+9. Motion and delight.
+10. Visual regression suite in CI.
