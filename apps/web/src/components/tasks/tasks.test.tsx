@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 
@@ -402,6 +402,50 @@ describe("NewTask", () => {
     await waitFor(() => {
       expect(screen.getByTestId("live-region")).toHaveTextContent("Task added.");
     });
+  });
+
+  it("names the refused characters and the length limit, and shows a live counter", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(
+      <NewTask
+        homeId={HOME}
+        lists={[{ id: LIST, name: "Renovation" }]}
+        defaultListId={null}
+        labels={[]}
+        members={members}
+        dateFormat="dmy-slash"
+      />,
+    );
+    await user.click(screen.getByTestId("new-task-open"));
+    const title = screen.getByLabelText(/Title/);
+    expect(screen.getByTestId("field-counter")).toHaveTextContent("0 / 200");
+    await user.type(title, "Paint");
+    expect(screen.getByTestId("field-counter")).toHaveTextContent("5 / 200");
+    fireEvent.change(title, { target: { value: "Paint\u200B" } });
+    await user.click(screen.getByRole("button", { name: "Add task" }));
+    expect(await screen.findByText(/characters that cannot be used: U\+200B/)).toBeInTheDocument();
+    fireEvent.change(title, { target: { value: "a".repeat(201) } });
+    await user.click(screen.getByRole("button", { name: "Add task" }));
+    expect(
+      await screen.findByText("Use at most 200 characters; you typed 201."),
+    ).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("preselects the first list when none is chosen yet", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(
+      <NewTask
+        homeId={HOME}
+        lists={[{ id: LIST, name: "Renovation" }]}
+        defaultListId="00000000-0000-4000-8000-00000000dead"
+        labels={[]}
+        members={members}
+        dateFormat="dmy-slash"
+      />,
+    );
+    await user.click(screen.getByTestId("new-task-open"));
+    expect(screen.getByLabelText("List")).toHaveValue(LIST);
   });
 
   it("cannot be opened without a list by someone who may not create one", () => {

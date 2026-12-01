@@ -393,8 +393,8 @@ export const widgetRegistry = {
   "quick-actions": {
     surfaces: ["personal", "home"],
     sizes: sizes(
-      { w: 6, h: 2, minW: 3, maxW: 12, minH: 2, maxH: 4 },
-      { w: 6, h: 2, minW: 3, maxW: 6, minH: 2, maxH: 4 },
+      { w: 6, h: 3, minW: 3, maxW: 12, minH: 2, maxH: 4 },
+      { w: 6, h: 3, minW: 3, maxW: 6, minH: 2, maxH: 4 },
       { h: 3, minH: 2, maxH: 5 },
     ),
     config: quickActionsConfig,
@@ -411,9 +411,9 @@ export const widgetRegistry = {
   "home-members": {
     surfaces: ["home", "home-source"],
     sizes: sizes(
-      { w: 6, h: 4, minW: 4, maxW: 12, minH: 3, maxH: 8 },
-      { w: 6, h: 4, minW: 3, maxW: 6, minH: 3, maxH: 8 },
-      { h: 4, minH: 3, maxH: 8 },
+      { w: 6, h: 3, minW: 4, maxW: 12, minH: 2, maxH: 8 },
+      { w: 6, h: 3, minW: 3, maxW: 6, minH: 2, maxH: 8 },
+      { h: 3, minH: 2, maxH: 8 },
     ),
     config: homeMembersConfig,
   },
@@ -543,8 +543,8 @@ export const widgetRegistry = {
   "mini-ring": {
     surfaces: ["personal", "home", "home-source"],
     sizes: sizes(
-      { w: 2, h: 2, minW: 2, maxW: 4, minH: 2, maxH: 3 },
-      { w: 2, h: 2, minW: 2, maxW: 3, minH: 2, maxH: 3 },
+      { w: 3, h: 2, minW: 3, maxW: 4, minH: 2, maxH: 3 },
+      { w: 3, h: 2, minW: 3, maxW: 3, minH: 2, maxH: 3 },
       { h: 3, minH: 2, maxH: 4 },
     ),
     config: miniRingConfig,

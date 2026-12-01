@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -99,7 +98,6 @@ export function CareActivityForm({
 }) {
   const t = useTranslations("Pets");
   const texts = usePetTexts();
-  const router = useRouter();
   const [id] = useState(() => crypto.randomUUID());
   const schedule = activity?.schedule ?? null;
   const form = useForm<FormValues>({
@@ -133,7 +131,7 @@ export function CareActivityForm({
         : sendPetRequest("POST", petEndpoint(petId, "care"), body),
     () => {
       onClose();
-      if (!activity) router.push(careActivityPath(homeId, petId, id));
+      return activity ? undefined : careActivityPath(homeId, petId, id);
     },
   );
   const error = (field: Field) => {

@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -86,7 +85,6 @@ export function MedicalEntryForm({
 }) {
   const t = useTranslations("Pets");
   const texts = usePetTexts();
-  const router = useRouter();
   const [id] = useState(() => crypto.randomUUID());
   const form = useForm<FormValues>({
     defaultValues: {
@@ -109,7 +107,7 @@ export function MedicalEntryForm({
         : sendPetRequest("POST", petEndpoint(petId, "medical-entries"), body),
     () => {
       onClose();
-      if (!entry) router.push(medicalEntryPath(homeId, petId, id));
+      return entry ? undefined : medicalEntryPath(homeId, petId, id);
     },
   );
   const earliest = earliestEntryDate(birthDate);

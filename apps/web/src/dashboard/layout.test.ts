@@ -348,21 +348,42 @@ describe("readLayout", () => {
   });
 });
 
+describe("saved mini rings from before the wider minimum", () => {
+  it("reads a 2-column mini ring as a valid layout without overlap", () => {
+    const layout = withWidget(withWidget(emptyLayout(), "mini-ring"), "welcome");
+    const [ring] = layout.widgets.map((w) => w.id);
+    const old = {
+      ...layout,
+      placements: {
+        ...layout.placements,
+        lg: layout.placements.lg.map((p) => (p.id === ring ? { ...p, w: 2 } : p)),
+        md: layout.placements.md.map((p) => (p.id === ring ? { ...p, w: 2 } : p)),
+      },
+    };
+    const read = readLayout(old, "personal").layout;
+    expect(read.placements.lg.find((p) => p.id === ring)?.w).toBe(3);
+    expect(read.placements.md.find((p) => p.id === ring)?.w).toBe(3);
+    expect(checkLayout(read, personal).ok).toBe(true);
+  });
+});
+
 describe("editing", () => {
-  it("adds at the bottom; removing keeps the gap on desktop and closes it on the phone", () => {
+  it("adds in the first free spot; removing keeps the gap on desktop and closes it on the phone", () => {
     let layout = withWidget(emptyLayout(), "welcome");
     layout = withWidget(layout, "notifications");
-    expect(layout.placements.lg[1]).toMatchObject({ x: 0, y: 2 });
+    // The second widget fits beside the first on the desktop grid; on the tablet grid it goes below.
+    expect(layout.placements.lg[1]).toMatchObject({ x: 6, y: 0 });
+    expect(layout.placements.md[1]).toMatchObject({ x: 0, y: 2 });
     const firstId = layout.widgets[0]?.id ?? "";
     layout = removeWidget(layout, firstId);
     // Ward, 2026-11-25: keep gaps. Only the phone list closes up.
-    expect(layout.placements.lg).toEqual([expect.objectContaining({ x: 0, y: 2 })]);
+    expect(layout.placements.lg).toEqual([expect.objectContaining({ x: 6, y: 0 })]);
     expect(layout.placements.md).toEqual([expect.objectContaining({ x: 0, y: 2 })]);
     expect(layout.placements.sm).toEqual([expect.objectContaining({ x: 0, y: 0 })]);
     expect(checkLayout(layout, personal).ok).toBe(true);
   });
 
-  it("adds into a free slot on one breakpoint and at the bottom of the others", () => {
+  it("adds into a free slot on one breakpoint and in the first free spot of the others", () => {
     let layout = withWidget(emptyLayout(), "welcome");
     layout = withWidget(layout, "notifications");
     const firstId = layout.widgets[0]?.id ?? "";
@@ -379,8 +400,8 @@ describe("editing", () => {
     });
     expect(added.placements.lg.find((p) => p.id === widget.id)).toMatchObject({ x: 0, y: 0 });
     // Nothing had to move on the desktop grid.
-    expect(added.placements.lg.find((p) => p.id !== widget.id)).toMatchObject({ x: 0, y: 2 });
-    expect(added.placements.md.find((p) => p.id === widget.id)).toMatchObject({ y: 6 });
+    expect(added.placements.lg.find((p) => p.id !== widget.id)).toMatchObject({ x: 6, y: 0 });
+    expect(added.placements.md.find((p) => p.id === widget.id)).toMatchObject({ y: 0 });
     expect(checkLayout(added, personal).ok).toBe(true);
   });
 
@@ -399,7 +420,7 @@ describe("editing", () => {
       ...layout,
       placements: {
         ...layout.placements,
-        lg: layout.placements.lg.map((p) => (p.id === second ? { ...p, y: 1 } : p)),
+        lg: layout.placements.lg.map((p) => (p.id === second ? { ...p, x: 0, y: 1 } : p)),
       },
     };
     const read = readLayout(overlapping, "personal").layout.placements.lg;

@@ -117,9 +117,11 @@ export function WidgetGallery({
   const matches = catalogue.filter(({ type, needsSource: bound }) => {
     if (category !== "all" && widgetCategory[type] !== category) return false;
     if (needle === "") return true;
-    return `${nameOf(type, bound)} ${labels.description(type)}`
+    // Word starts only, so "ring" finds Mini ring but not "Wacht op goedkeuring".
+    const words = `${nameOf(type, bound)} ${labels.description(type)}`
       .toLocaleLowerCase()
-      .includes(needle);
+      .split(/[^\p{L}\p{N}]+/u);
+    return needle.split(/\s+/).every((part) => words.some((word) => word.startsWith(part)));
   });
   const starterTypes = new Set(starterLayout(kind).widgets.map((widget) => widget.type));
   const recommended =

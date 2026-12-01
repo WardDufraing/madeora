@@ -171,8 +171,14 @@ export async function MemberDirectory({
                 />
                 <div className="flex min-w-40 flex-1 flex-col">
                   <span className="text-body font-semibold text-fg" data-testid="member-name">
-                    {member.name === null ? t("noName") : <bdi>{member.name}</bdi>}
-                    {member.isSelf ? (
+                    {member.name !== null ? (
+                      <bdi>{member.name}</bdi>
+                    ) : member.isSelf ? null : (
+                      t("noName")
+                    )}
+                    {member.isSelf && member.name === null ? (
+                      <span>{t("selfNoName")}</span>
+                    ) : member.isSelf ? (
                       <span className="font-normal text-fg-muted"> {t("you")}</span>
                     ) : null}
                   </span>
@@ -201,7 +207,9 @@ export async function MemberDirectory({
                     href={`/homes/${homeId}/children/${member.membershipId}`}
                     className="text-body link-action"
                     data-testid="child-link"
-                    aria-label={t("childLinkLabel", { name: member.name ?? t("noName") })}
+                    aria-label={t("childLinkLabel", {
+                      name: member.name ?? t("noName"),
+                    })}
                   >
                     {t("childLink")}
                   </Link>
@@ -210,7 +218,9 @@ export async function MemberDirectory({
                     href={`/homes/${homeId}/members/${member.membershipId}`}
                     className="text-body link-action"
                     data-testid="manage-member-link"
-                    aria-label={tManage("manageLinkLabel", { name: member.name ?? t("noName") })}
+                    aria-label={tManage("manageLinkLabel", {
+                      name: member.name ?? t("noName"),
+                    })}
                   >
                     {tManage("manageLink")}
                   </Link>

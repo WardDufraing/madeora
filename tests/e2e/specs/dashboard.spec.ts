@@ -244,7 +244,8 @@ test("a selected Home widget on the personal dashboard is labelled, and unavaila
   await catalogue.getByRole("button", { name: "Add Home members" }).click();
   await save(page);
   const homeWidget = widget(page, /Home members · .*Buren/);
-  await expect(homeWidget.getByText(/\(you\)/)).toBeVisible();
+  // The test account has no display name, so the widget calls them "You".
+  await expect(homeWidget.getByText("You", { exact: true })).toBeVisible();
 
   // Switching to the Home and back changes nothing about it.
   await page.goto(`/homes/${homeId}`);

@@ -42,6 +42,16 @@ const refusal = {
   id_taken: "failed",
 } as const;
 
+type AddOutcome = ShoppingAddResult["outcome"];
+
+/** An item as typed and validated: what is sent, and what to give back to the fields on failure. */
+interface Pending {
+  readonly value: string;
+  readonly extra: { quantity?: string; unit?: string; categoryId?: string };
+  readonly rawQuantity: string;
+  readonly rawUnit: string;
+}
+
 /**
  * Quick add (S26): only a name; details are edited afterwards. The item's id is kept until it is
  * saved, so Try again after a lost answer never adds it twice. An active item with the same name
@@ -63,8 +73,10 @@ export function QuickAdd({
   const input = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
   const [fieldError, setFieldError] = useState<string | undefined>(undefined);
-  const [itemId, setItemId] = useState(() => crypto.randomUUID());
-  const [duplicate, setDuplicate] = useState<string | null>(null);
+  // Ids of adds that failed or asked about a duplicate, by what was sent: a retry of the same item
+  // reuses its id, so a lost answer never adds it twice, while changed details get a new one.
+  const retryIds = useRef(new Map<string, string>());
+  const [duplicate, setDuplicate] = useState<Pending | null>(null);
   const texts = useShoppingTexts({ byId: new Map(), selfId: null });
   // Optional details (quantity, unit, category) stay hidden until asked for; the default entry is
   // only a name. A category chosen for one item is kept for the next, as list context.
@@ -74,41 +86,62 @@ export function QuickAdd({
   const [categoryId, setCategoryId] = useState("");
   const [quantityError, setQuantityError] = useState<string | undefined>(undefined);
 
+  // The fields were cleared when the add started; give back what was typed, unless the person has
+  // already started on the next item.
+  const restore = (pending: Pending) => {
+    setName((current) => (current === "" ? pending.value : current));
+    setQuantity((current) => (current === "" ? pending.rawQuantity : current));
+    setUnit((current) => (current === "" ? pending.rawUnit : current));
+  };
+
   const add = useShoppingMutation(
     `shopping-add:${listId}`,
-    async ({
-      value,
-      allowDuplicate,
-      extra,
-    }: {
-      value: string;
-      allowDuplicate: boolean;
-      extra: object;
-    }) => {
-      const [result] = await addShoppingItems(listId, [
-        { id: itemId, name: value, allowDuplicate, ...extra },
-      ]);
-      const outcome = result?.outcome ?? "invalid";
-      if (outcome === "created" || outcome === "exists") return { value, outcome };
-      if (outcome === "duplicate") return { value, outcome };
+    async ({ pending, allowDuplicate }: { pending: Pending; allowDuplicate: boolean }) => {
+      const key = JSON.stringify([pending.value, pending.extra]);
+      const id = retryIds.current.get(key) ?? crypto.randomUUID();
+      let outcome: AddOutcome;
+      try {
+        const [result] = await addShoppingItems(listId, [
+          { id, name: pending.value, allowDuplicate, ...pending.extra },
+        ]);
+        outcome = result?.outcome ?? "invalid";
+      } catch (error) {
+        retryIds.current.set(key, id);
+        restore(pending);
+        throw error;
+      }
+      if (outcome === "created" || outcome === "exists") {
+        retryIds.current.delete(key);
+        return { pending, outcome };
+      }
+      retryIds.current.set(key, id);
+      if (outcome === "duplicate") return { pending, outcome };
+      restore(pending);
       throw new ShoppingRequestError(refusal[outcome]);
     },
-    ({ value, outcome }) => {
+    ({ pending, outcome }) => {
       if (outcome === "duplicate") {
-        setDuplicate(value);
+        // Add anyway is the same add, with the same details and id.
+        setDuplicate(pending);
+        restore(pending);
         return;
       }
       setDuplicate(null);
-      setName("");
-      setQuantity("");
-      setUnit("");
-      setItemId(crypto.randomUUID());
-      onAdded?.(value);
+      onAdded?.(pending.value);
       input.current?.focus();
     },
   );
 
-  const submit = (allowDuplicate: boolean) => {
+  const send = (pending: Pending, allowDuplicate: boolean) => {
+    // Clear the fields at once, so the next item typed while this one saves cannot run into it.
+    setName("");
+    setQuantity("");
+    setUnit("");
+    add.mutate({ pending, allowDuplicate });
+    input.current?.focus();
+  };
+
+  const submit = () => {
     const parsed = itemNameSchema.safeParse(name);
     if (!parsed.success) {
       setFieldError(message(parsed.error.issues[0]?.message));
@@ -137,7 +170,8 @@ export function QuickAdd({
       if (categoryId !== "") extra.categoryId = categoryId;
     }
     setQuantityError(undefined);
-    add.mutate({ value: parsed.data, allowDuplicate, extra });
+    setDuplicate(null);
+    send({ value: parsed.data, extra, rawQuantity: quantity, rawUnit: unit }, false);
   };
 
   return (
@@ -147,7 +181,7 @@ export function QuickAdd({
       aria-label={t("quickAddLabel")}
       onSubmit={(event) => {
         event.preventDefault();
-        submit(false);
+        submit();
       }}
     >
       <div className="flex flex-wrap items-end gap-2">
@@ -158,13 +192,14 @@ export function QuickAdd({
           autoComplete="off"
           value={name}
           error={fieldError}
+          aria-busy={add.busy}
           onChange={(event) => {
             setName(event.currentTarget.value);
             setDuplicate(null);
           }}
           data-testid="shopping-quick-add"
         />
-        <Button type="submit" loading={add.busy} data-testid="shopping-quick-add-submit">
+        <Button type="submit" data-testid="shopping-quick-add-submit">
           {t("add")}
         </Button>
       </div>
@@ -226,12 +261,13 @@ export function QuickAdd({
       {duplicate !== null ? (
         <FormAlert tone="info" announce>
           <span className="flex flex-col gap-2">
-            <span>{t("duplicateQuestion", { name: duplicate })}</span>
+            <span>{t("duplicateQuestion", { name: duplicate.value })}</span>
             <span className="flex flex-wrap gap-2">
               <Button
                 size="sm"
                 onClick={() => {
-                  submit(true);
+                  setDuplicate(null);
+                  send(duplicate, true);
                 }}
                 data-testid="shopping-add-anyway"
               >

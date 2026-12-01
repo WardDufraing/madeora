@@ -77,7 +77,11 @@ export function fitsRows(placements: readonly Placement[]): boolean {
   return placements.every((p) => p.y + p.h <= MAX_ROWS);
 }
 
-/** Where a new widget of `type` goes: below everything, at the start of the row. */
+/**
+ * Where a new widget of `type` goes: on the desktop and tablet grids the first free spot that fits,
+ * scanning rows top to bottom and each row start to end (so it fills a gap beside related widgets
+ * instead of landing alone at the bottom); on the phone list, below everything.
+ */
 export function placeNew(
   placements: readonly Placement[],
   id: string,
@@ -87,6 +91,15 @@ export function placeNew(
   const bounds = widgetRegistry[type].sizes[breakpoint];
   const bottom = placements.reduce((max, p) => Math.max(max, p.y + p.h), 0);
   const size = clampSize(type, breakpoint, bounds.w, bounds.h);
+  if (keepsGaps(breakpoint)) {
+    const cols = breakpointColumns[breakpoint];
+    for (let y = 0; y < bottom; y += 1) {
+      for (let x = 0; x + size.w <= cols; x += 1) {
+        const candidate = { id, x, y, ...size };
+        if (!placements.some((p) => overlaps(p, candidate))) return [...placements, candidate];
+      }
+    }
+  }
   return [...placements, { id, x: 0, y: bottom, ...size }];
 }
 

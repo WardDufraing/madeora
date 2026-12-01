@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -129,7 +128,6 @@ export function GoalFormDialog({
 }: GoalFormDialogProps) {
   const t = useTranslations("Goals");
   const texts = useGoalTexts();
-  const router = useRouter();
   const [id] = useState(newId);
   const source = mode.kind === "create" ? null : mode.goal;
   const editing = mode.kind === "edit" ? mode.goal : null;
@@ -147,7 +145,7 @@ export function GoalFormDialog({
       title: source?.title ?? "",
       description: source?.description ?? "",
       kind: source?.kind ?? "measurable",
-      unit: source?.unitKind === "custom" ? CUSTOM_UNIT : (source?.unit ?? "pages"),
+      unit: source?.unitKind === "custom" ? CUSTOM_UNIT : (source?.unit ?? ""),
       custom: source?.unitKind === "custom" ? (source.unit ?? "") : "",
       deadline: editing?.deadline ?? "",
       timeZone: source?.timeZone ?? timeZone,
@@ -197,7 +195,7 @@ export function GoalFormDialog({
         : sendGoalRequest("POST", GOALS_ENDPOINT, body),
     () => {
       onClose();
-      if (!editing) router.push(goalsPath(homeId, id));
+      return editing ? undefined : goalsPath(homeId, id);
     },
   );
 
@@ -210,7 +208,7 @@ export function GoalFormDialog({
         return;
       }
       onClose();
-      router.push(goalSeriesPath(homeId, id));
+      return goalSeriesPath(homeId, id);
     },
   );
 
@@ -237,7 +235,7 @@ export function GoalFormDialog({
     let initialValue: string | null = null;
     if (!editing && values.kind === "measurable") {
       if (!unit) {
-        form.setError("custom", { message: "required" });
+        form.setError(values.unit === "" ? "unit" : "custom", { message: "required" });
         quantitiesOk = false;
       }
       const readTarget = readQuantity(target, false);
@@ -345,6 +343,7 @@ export function GoalFormDialog({
   const title =
     mode.kind === "edit" ? t("editTitle") : mode.kind === "renew" ? t("renewTitle") : t("newTitle");
   const unitOptions = [
+    { value: "", label: t("unitOptionChoose") },
     ...habitUnits.map((definition) => ({
       value: definition.code,
       label: texts.numeric.unitOption(definition.code),
@@ -406,6 +405,7 @@ export function GoalFormDialog({
                 <SelectField
                   label={t("fieldUnit")}
                   options={unitOptions}
+                  error={errors.unit ? t("fieldUnitChoose") : undefined}
                   data-testid="goal-unit"
                   {...form.register("unit")}
                 />

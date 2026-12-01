@@ -83,6 +83,8 @@ export function DashboardGrid({
               style={style}
               className={cx(
                 "min-h-0 min-w-0",
+                // An open widget menu rises above the cards around it.
+                "has-[[aria-expanded=true]]:relative has-[[aria-expanded=true]]:z-30",
                 isSmall(id) ? "col-span-1" : "col-span-2",
                 // Hide when empty (decision 9): render-only; on the tablet and desktop grid the position stays reserved so
                 // nothing around it jumps when content appears.
@@ -116,12 +118,15 @@ export function WidgetFrame({
   children,
   actions,
   className,
+  compact = false,
 }: {
   readonly widget: Pick<WidgetEntry, "title" | "unavailable">;
   readonly children: ReactNode;
   /** Edit-mode controls next to the title. */
   readonly actions?: ReactNode;
   readonly className?: string | undefined;
+  /** No visible title: a small card such as a Mini ring shows only its content and the menu. */
+  readonly compact?: boolean;
 }) {
   return (
     // An article, not a region: a widget named like a part of the app (Notifications) must not add
@@ -129,18 +134,34 @@ export function WidgetFrame({
     <article
       aria-label={widget.title}
       className={cx(
-        "@container/widget flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface text-fg shadow-raised",
+        // Not overflow-hidden: the widget menu may reach outside a small card. The body scrolls
+        // by itself, and nothing in the frame has a background that needs clipping.
+        "@container/widget relative flex h-full flex-col rounded-card border border-line bg-surface text-fg shadow-raised has-[[aria-expanded=true]]:z-30",
         className,
       )}
     >
-      <div className="mx-4 flex items-center gap-2 border-b border-line pt-4 pb-2 @min-[16rem]/widget:mx-6 @min-[16rem]/widget:pt-5">
-        {/* Wraps instead of truncating, so a Home widget's source Home stays readable on a phone. */}
-        <h2 className="min-w-0 flex-1 text-body font-bold break-words @min-[16rem]/widget:text-section-title">
-          {widget.title}
-        </h2>
-        {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
-      </div>
-      <div className="min-h-0 flex-1 overflow-auto px-4 pt-3 [overflow-wrap:anywhere] pb-4 @min-[16rem]/widget:px-6 @min-[16rem]/widget:pb-6">
+      {compact ? (
+        <>
+          <h2 className="sr-only">{widget.title}</h2>
+          {actions ? (
+            <div className="absolute end-1 top-1 z-10 flex items-center gap-1">{actions}</div>
+          ) : null}
+        </>
+      ) : (
+        <div className="mx-4 flex items-center gap-2 border-b border-line pt-4 pb-2 @min-[16rem]/widget:mx-6 @min-[16rem]/widget:pt-5">
+          {/* Wraps instead of truncating, so a Home widget's source Home stays readable on a phone. */}
+          <h2 className="min-w-0 flex-1 text-body font-bold break-words @min-[16rem]/widget:text-section-title">
+            {widget.title}
+          </h2>
+          {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
+        </div>
+      )}
+      <div
+        className={cx(
+          "min-h-0 flex-1 overflow-auto px-4 pb-4 [overflow-wrap:anywhere] @min-[16rem]/widget:px-6 @min-[16rem]/widget:pb-6",
+          compact ? "pt-8" : "pt-3",
+        )}
+      >
         {children}
       </div>
     </article>
