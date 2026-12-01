@@ -194,7 +194,7 @@ export function NewTask({
         </p>
       ) : null}
       <TaskForm
-        key={formKey}
+        key={`${String(formKey)}:${firstList}`}
         mode="create"
         defaults={defaults}
         labels={labels}

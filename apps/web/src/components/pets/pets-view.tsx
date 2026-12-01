@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -109,7 +108,6 @@ function AddPetDialog({
 }) {
   const t = useTranslations("Pets");
   const texts = usePetTexts();
-  const router = useRouter();
   const [id] = useState(() => crypto.randomUUID());
   const form = useForm<{ name: string }>({ defaultValues: { name: "" } });
   const save = usePetMutation(
@@ -117,7 +115,7 @@ function AddPetDialog({
     (body: object) => sendPetRequest("POST", PETS_ENDPOINT, body),
     () => {
       onClose();
-      router.push(petPath(homeId, id));
+      return petPath(homeId, id);
     },
   );
   const error = form.formState.errors.name;

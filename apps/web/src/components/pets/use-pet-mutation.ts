@@ -16,7 +16,8 @@ import { petKeys } from "@/pets/format";
 export function usePetMutation<Input, Output>(
   scope: string,
   send: (input: Input) => Promise<Output>,
-  onSuccess?: (output: Output, input: Input) => void,
+  /** May return a path (a string) to open: the page is then opened fresh instead of refreshed in place. */
+  onSuccess?: (output: Output, input: Input) => unknown,
 ) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -31,10 +32,12 @@ export function usePetMutation<Input, Output>(
     },
     scope: { id: scope },
     onSuccess: (output, input) => {
-      onSuccess?.(output, input);
+      const result = onSuccess?.(output, input);
+      const target = typeof result === "string" ? result : undefined;
       void queryClient.invalidateQueries({ queryKey: petKeys.all });
       startTransition(() => {
-        router.refresh();
+        if (target) router.push(target);
+        else router.refresh();
       });
     },
     onError: (error) => {

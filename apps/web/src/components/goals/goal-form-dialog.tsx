@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -129,7 +128,6 @@ export function GoalFormDialog({
 }: GoalFormDialogProps) {
   const t = useTranslations("Goals");
   const texts = useGoalTexts();
-  const router = useRouter();
   const [id] = useState(newId);
   const source = mode.kind === "create" ? null : mode.goal;
   const editing = mode.kind === "edit" ? mode.goal : null;
@@ -197,7 +195,7 @@ export function GoalFormDialog({
         : sendGoalRequest("POST", GOALS_ENDPOINT, body),
     () => {
       onClose();
-      if (!editing) router.push(goalsPath(homeId, id));
+      return editing ? undefined : goalsPath(homeId, id);
     },
   );
 
@@ -210,7 +208,7 @@ export function GoalFormDialog({
         return;
       }
       onClose();
-      router.push(goalSeriesPath(homeId, id));
+      return goalSeriesPath(homeId, id);
     },
   );
 

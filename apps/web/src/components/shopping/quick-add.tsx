@@ -63,7 +63,8 @@ export function QuickAdd({
   const input = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
   const [fieldError, setFieldError] = useState<string | undefined>(undefined);
-  const [itemId, setItemId] = useState(() => crypto.randomUUID());
+  // The id of an add that failed: a retry of the same name reuses it, so a lost answer never adds the item twice.
+  const failedAttempt = useRef<{ readonly value: string; readonly id: string } | null>(null);
   const [duplicate, setDuplicate] = useState<string | null>(null);
   const texts = useShoppingTexts({ byId: new Map(), selfId: null });
   // Optional details (quantity, unit, category) stay hidden until asked for; the default entry is
@@ -77,39 +78,41 @@ export function QuickAdd({
   const add = useShoppingMutation(
     `shopping-add:${listId}`,
     async ({
+      id,
       value,
       allowDuplicate,
       extra,
     }: {
+      id: string;
       value: string;
       allowDuplicate: boolean;
       extra: object;
     }) => {
       const [result] = await addShoppingItems(listId, [
-        { id: itemId, name: value, allowDuplicate, ...extra },
+        { id, name: value, allowDuplicate, ...extra },
       ]);
       const outcome = result?.outcome ?? "invalid";
-      if (outcome === "created" || outcome === "exists") return { value, outcome };
-      if (outcome === "duplicate") return { value, outcome };
+      if (outcome === "created" || outcome === "exists") return { id, value, outcome };
+      if (outcome === "duplicate") return { id, value, outcome };
       throw new ShoppingRequestError(refusal[outcome]);
     },
-    ({ value, outcome }) => {
+    ({ id, value, outcome }) => {
       if (outcome === "duplicate") {
+        // Add anyway is the same add: it keeps the id.
+        failedAttempt.current = { value, id };
+        // The field was cleared when the add started; put the name back so the person can edit it.
         setDuplicate(value);
+        setName((current) => (current === "" ? value : current));
         return;
       }
       setDuplicate(null);
-      setName("");
-      setQuantity("");
-      setUnit("");
-      setItemId(crypto.randomUUID());
       onAdded?.(value);
       input.current?.focus();
     },
   );
 
-  const submit = (allowDuplicate: boolean) => {
-    const parsed = itemNameSchema.safeParse(name);
+  const submit = (allowDuplicate: boolean, confirmed?: string) => {
+    const parsed = itemNameSchema.safeParse(confirmed ?? name);
     if (!parsed.success) {
       setFieldError(message(parsed.error.issues[0]?.message));
       input.current?.focus();
@@ -137,7 +140,26 @@ export function QuickAdd({
       if (categoryId !== "") extra.categoryId = categoryId;
     }
     setQuantityError(undefined);
-    add.mutate({ value: parsed.data, allowDuplicate, extra });
+    const value = parsed.data;
+    const id =
+      failedAttempt.current?.value === value ? failedAttempt.current.id : crypto.randomUUID();
+    // Clear the field at once, so the next item typed while this one saves cannot run into it.
+    setName("");
+    setQuantity("");
+    setUnit("");
+    add.mutate(
+      { id, value, allowDuplicate, extra },
+      {
+        onSuccess: (answer) => {
+          if (answer.outcome !== "duplicate") failedAttempt.current = null;
+        },
+        onError: () => {
+          failedAttempt.current = { value, id };
+          setName((current) => (current === "" ? value : current));
+        },
+      },
+    );
+    input.current?.focus();
   };
 
   return (
@@ -158,13 +180,14 @@ export function QuickAdd({
           autoComplete="off"
           value={name}
           error={fieldError}
+          aria-busy={add.busy}
           onChange={(event) => {
             setName(event.currentTarget.value);
             setDuplicate(null);
           }}
           data-testid="shopping-quick-add"
         />
-        <Button type="submit" loading={add.busy} data-testid="shopping-quick-add-submit">
+        <Button type="submit" data-testid="shopping-quick-add-submit">
           {t("add")}
         </Button>
       </div>
@@ -231,7 +254,7 @@ export function QuickAdd({
               <Button
                 size="sm"
                 onClick={() => {
-                  submit(true);
+                  submit(true, duplicate);
                 }}
                 data-testid="shopping-add-anyway"
               >

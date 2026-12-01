@@ -259,6 +259,32 @@ describe("a shopping list", () => {
     });
   });
 
+  it("clears the field at once, so two fast items are never merged", async () => {
+    const user = userEvent.setup();
+    let release: () => void = () => undefined;
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () => {
+            resolve(jsonResponse(200, { results: [{ outcome: "created" }] }));
+          };
+        }),
+    );
+    fetchMock.mockResolvedValue(jsonResponse(200, { results: [{ outcome: "created" }] }));
+    renderWithQuery(<QuickAdd listId={LIST} />);
+    const field = screen.getByTestId("shopping-quick-add");
+    await user.type(field, "Bio-eieren{Enter}");
+    // The first answer has not arrived yet; the next item starts from an empty field.
+    expect(field).toHaveValue("");
+    await user.type(field, "Volkorenbrood");
+    expect(field).toHaveValue("Volkorenbrood");
+    release();
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+    expect(sent(0).body).toMatchObject({ items: [{ name: "Bio-eieren" }] });
+  });
+
   it("asks for a quantity when a unit is chosen without one", async () => {
     const user = userEvent.setup();
     renderWithQuery(<QuickAdd listId={LIST} />);

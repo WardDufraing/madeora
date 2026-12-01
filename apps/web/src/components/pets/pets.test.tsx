@@ -83,6 +83,8 @@ describe("the pets list", () => {
     await waitFor(() => {
       expect(router.push).toHaveBeenCalled();
     });
+    // Opening the new profile replaces the refresh: a refresh right after a push can cancel it.
+    expect(router.refresh).not.toHaveBeenCalled();
     expect(sent("/api/v1/pets", "POST")[0]).toMatchObject({ homeId: HOME, name: "Pip" });
   });
 
