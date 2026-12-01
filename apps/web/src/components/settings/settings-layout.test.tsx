@@ -48,7 +48,9 @@ describe("SettingsLayout", () => {
     renderLayout();
     expect(group("profile").className).toContain("hidden lg:block");
     expect(isHidden("appearance")).toBe(true);
-    expect(nav().querySelector('a[href="#profile"]')).toHaveAttribute("aria-current", "location");
+    // Visually first on wide screens, but nothing is announced as current until one is chosen.
+    expect(nav().querySelector('a[href="#profile"]')).toHaveAttribute("data-current", "true");
+    expect(nav().querySelector("[aria-current]")).toBeNull();
     expect(screen.queryByTestId("settings-back")).toBeNull();
   });
 
@@ -114,6 +116,16 @@ describe("SettingsLayout", () => {
     expect(window.location.hash).toBe("");
     expect(screen.queryByTestId("settings-back")).toBeNull();
     expect(isHidden("security")).toBe(true);
+  });
+
+  it("names the open category and moves focus to it when chosen", () => {
+    renderLayout();
+    expect(screen.getByRole("group", { name: "Appearance" })).toBe(group("appearance"));
+    act(() => {
+      window.location.hash = "#appearance";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(document.getElementById("appearance-label")).toHaveFocus();
   });
 
   it("has no axe violations", async () => {
