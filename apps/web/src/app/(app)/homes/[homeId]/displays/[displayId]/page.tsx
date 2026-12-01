@@ -67,7 +67,7 @@ export default async function DisplayConfigPage({ params }: DisplayConfigPagePro
       ) : !display || !config ? (
         <ErrorState title={t("notFoundTitle")} description={t("notFound")} />
       ) : (
-        <Card className="max-w-2xl">
+        <Card className="max-w-reading">
           <DisplayConfigEditor
             homeId={home.id}
             displayId={display.id}

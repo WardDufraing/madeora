@@ -80,7 +80,7 @@ export default async function SecurityActivityPage({ searchParams }: SecurityAct
   return (
     <>
       <PageHeader title={t("securityTitle")} />
-      <p className="mb-2 max-w-2xl text-body text-fg-muted">{t("securityHint")}</p>
+      <p className="mb-2 max-w-reading text-body text-fg-muted">{t("securityHint")}</p>
       <p className="mb-4 flex flex-wrap gap-4">
         <Link href="/settings/security" className="text-body link-action">
           {t("securityBack")}
@@ -89,7 +89,7 @@ export default async function SecurityActivityPage({ searchParams }: SecurityAct
           {t("alertsLink")}
         </Link>
       </p>
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         <FormAlert tone="info">{t("unfamiliarHint")}</FormAlert>
         <Card>
           <ActivityFiltersForm action={PATH} filters={filters} homes={[]} securityOnly />

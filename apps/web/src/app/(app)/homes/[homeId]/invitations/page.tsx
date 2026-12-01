@@ -109,7 +109,7 @@ export default async function HomeInvitationsPage({ params }: InvitationsPagePro
   return (
     <>
       {header}
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         <Card title={t("requestsTitle")} description={t("requestsDescription")}>
           <JoinRequestList homeId={home.id} requests={requests.items} formats={formats} />
         </Card>

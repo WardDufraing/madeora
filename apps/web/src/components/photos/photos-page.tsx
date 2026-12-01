@@ -69,7 +69,7 @@ export async function PhotosPage({
             : []
         }
       />
-      <section aria-labelledby="photos-storage" className="mt-8 flex max-w-3xl flex-col gap-3">
+      <section aria-labelledby="photos-storage" className="mt-8 flex max-w-reading flex-col gap-3">
         <h2 id="photos-storage" className="text-section-title font-semibold">
           {t("storageTitle")}
         </h2>

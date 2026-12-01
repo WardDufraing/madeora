@@ -68,8 +68,8 @@ export default async function HomeStoragePage({ params }: HomeStoragePageProps) 
         <ErrorState title={t("loadFailedTitle")} description={t("loadFailed")} />
       ) : (
         <>
-          <p className="mb-6 max-w-2xl text-body text-fg-muted">{t("homeIntro")}</p>
-          <Card title={t("title")} className="max-w-2xl">
+          <p className="mb-6 max-w-reading text-body text-fg-muted">{t("homeIntro")}</p>
+          <Card title={t("title")} className="max-w-reading">
             <StorageUsageView usage={result.usage} locale={locale} pool="home" />
           </Card>
         </>

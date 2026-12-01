@@ -72,7 +72,7 @@ export function HabitSummaryBand({
         {total > 0 ? (
           <div
             aria-hidden="true"
-            className="h-2 w-full overflow-hidden rounded-full bg-surface-sunken"
+            className="h-2 w-full overflow-hidden rounded-full border border-line-control bg-track"
           >
             <div
               className="h-full rounded-full bg-accent motion-safe:transition-[width] motion-safe:duration-300"

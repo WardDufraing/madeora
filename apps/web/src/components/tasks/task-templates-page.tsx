@@ -52,7 +52,7 @@ export async function TaskTemplatesPage({
   return (
     <>
       {header}
-      <div className="max-w-3xl">
+      <div className="max-w-reading">
         <TemplateLibrary
           homeId={homeId}
           templates={templates.value}

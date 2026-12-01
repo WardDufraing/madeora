@@ -45,7 +45,7 @@ export default async function RecoveredHomesPage({ searchParams }: RecoveredPage
           {tNav("settings")}
         </Link>
       </p>
-      <div className="flex max-w-2xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         {query.appealed === "1" ? (
           <FormAlert tone="success">{t("appealedNotice")}</FormAlert>
         ) : null}

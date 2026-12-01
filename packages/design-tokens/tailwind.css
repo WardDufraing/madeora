@@ -10,6 +10,8 @@
   --color-sidebar: var(--md-color-sidebar);
   --color-surface: var(--md-color-surface);
   --color-surface-elevated: var(--md-color-surface-elevated);
+  --color-surface-sunken: var(--md-color-surface-sunken);
+  --color-track: var(--md-color-track);
   --color-fg: var(--md-color-fg);
   --color-fg-muted: var(--md-color-fg-muted);
   --color-line: var(--md-color-line);
@@ -45,12 +47,18 @@
   --font-sans: var(--md-font-sans);
   --text-page-title: var(--md-text-page-title);
   --text-page-title--line-height: var(--md-text-page-title-line-height);
+  --text-title: var(--md-text-title);
+  --text-title--line-height: var(--md-text-title-line-height);
   --text-section-title: var(--md-text-section-title);
   --text-section-title--line-height: var(--md-text-section-title-line-height);
+  --text-item: var(--md-text-item);
+  --text-item--line-height: var(--md-text-item-line-height);
   --text-body: var(--md-text-body);
   --text-body--line-height: var(--md-text-body-line-height);
   --text-helper: var(--md-text-helper);
   --text-helper--line-height: var(--md-text-helper-line-height);
+  --text-badge: var(--md-text-badge);
+  --text-badge--line-height: var(--md-text-badge-line-height);
   --radius-control: var(--md-radius-control);
   --radius-card: var(--md-radius-card);
   --radius-overlay: var(--md-radius-overlay);
@@ -66,6 +74,8 @@
   --spacing-panel-padding: var(--md-space-panel-padding);
   --spacing-control-gap: var(--md-space-control-gap);
   --spacing-canvas-gutter: var(--md-space-canvas-gutter);
+  --container-reading: var(--md-page-width-reading);
+  --container-workspace: var(--md-page-width-workspace);
   --ease-standard: var(--md-ease-standard);
   --ease-enter: var(--md-ease-enter);
   --ease-exit: var(--md-ease-exit);

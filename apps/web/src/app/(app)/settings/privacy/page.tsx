@@ -39,8 +39,8 @@ export default async function PrivacyPage() {
   return (
     <>
       <PageHeader title={t("title")} />
-      <p className="mb-4 max-w-2xl text-body text-fg-muted">{t("intro")}</p>
-      <div className="flex max-w-3xl flex-col gap-6">
+      <p className="mb-4 max-w-reading text-body text-fg-muted">{t("intro")}</p>
+      <div className="flex max-w-reading flex-col gap-6">
         <Card title={t("reviewCardTitle")} description={t("reviewCardHint")}>
           <p className="mb-3 text-helper text-fg-muted" data-testid="privacy-review-state">
             {state === null

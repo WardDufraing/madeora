@@ -75,7 +75,7 @@ export default async function GoogleCalendarSettingsPage({
           {t("backToSettings")}
         </Link>
       </p>
-      <div className="flex max-w-2xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         <p className="text-body text-fg-muted">{t("intro")}</p>
         {notice ? (
           <div data-testid="google-notice" data-notice={notice}>

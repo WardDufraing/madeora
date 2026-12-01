@@ -52,9 +52,9 @@ export default async function DashboardTemplatesPage() {
           {t("backToSettings")}
         </Link>
       </p>
-      <p className="mb-6 max-w-2xl text-body text-fg-muted">{t("intro")}</p>
+      <p className="mb-6 max-w-reading text-body text-fg-muted">{t("intro")}</p>
       {result.status === "ok" && myHomes.status === "ok" ? (
-        <div className="max-w-2xl">
+        <div className="max-w-reading">
           <TemplateManager
             templates={result.templates.map((template): ManagedTemplate => ({
               id: template.id,

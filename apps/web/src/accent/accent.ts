@@ -2,6 +2,8 @@ import {
   accentPalette,
   defaultAccent,
   deriveAccent,
+  semantic,
+  toOklab,
   type Hex,
   type PaletteId,
 } from "@madeora/design-tokens";
@@ -75,4 +77,30 @@ export function accentFill(color: AccentColor): {
 } {
   const tokens = deriveAccent(color, "light");
   return { fill: tokens.accent, onFill: tokens.onAccent, adjusted: tokens.accent !== color };
+}
+
+/** How far apart, in degrees of OKLab hue, an accent may sit from a status colour before it counts as a look-alike. */
+const LOOKALIKE_DEGREES = 28;
+/** Below this OKLab chroma a colour is grey-ish and has no hue worth comparing. */
+const MIN_CHROMA = 0.06;
+const statusTones = ["danger", "warning", "success"] as const;
+
+function hueDegrees(color: Hex): { hue: number; chroma: number } {
+  const [, a, b] = toOklab(color);
+  return { hue: (Math.atan2(b, a) * 180) / Math.PI, chroma: Math.hypot(a, b) };
+}
+
+/**
+ * Whether an accent is close in hue to the red, amber or green that mean error, warning and done.
+ * Those states never follow the accent and always carry an icon and text, so a look-alike accent
+ * stays usable; the picker only tells the person (target design B: "never colour alone").
+ */
+export function resemblesStatusColour(color: AccentColor): boolean {
+  const mine = hueDegrees(color);
+  if (mine.chroma < MIN_CHROMA) return false;
+  return statusTones.some((tone) => {
+    const other = hueDegrees(semantic.light[tone].solid);
+    const diff = Math.abs(mine.hue - other.hue);
+    return Math.min(diff, 360 - diff) <= LOOKALIKE_DEGREES;
+  });
 }

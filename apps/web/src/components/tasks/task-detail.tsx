@@ -149,7 +149,7 @@ export async function TaskDetailPage({
           {detail.list.archived ? ` (${t("archived")})` : null}
         </span>
       </p>
-      <div className={panel ? "flex flex-col gap-8" : "flex max-w-3xl flex-col gap-8"}>
+      <div className={panel ? "flex flex-col gap-8" : "flex max-w-reading flex-col gap-8"}>
         <TaskCompletion task={detail} members={memberOptions} formats={formats} />
         <TaskContent
           task={detail}

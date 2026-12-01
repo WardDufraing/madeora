@@ -5,12 +5,18 @@
   --md-font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   --md-text-page-title: 2rem;
   --md-text-page-title-line-height: 2.5rem;
-  --md-text-section-title: 1.1875rem;
-  --md-text-section-title-line-height: 1.75rem;
-  --md-text-body: 0.9375rem;
+  --md-text-title: 1.5rem;
+  --md-text-title-line-height: 2rem;
+  --md-text-section-title: 1.125rem;
+  --md-text-section-title-line-height: 1.625rem;
+  --md-text-item: 1rem;
+  --md-text-item-line-height: 1.5rem;
+  --md-text-body: 1rem;
   --md-text-body-line-height: 1.5rem;
-  --md-text-helper: 0.8125rem;
+  --md-text-helper: 0.875rem;
   --md-text-helper-line-height: 1.25rem;
+  --md-text-badge: 0.75rem;
+  --md-text-badge-line-height: 1rem;
   --md-radius-control: 0.75rem;
   --md-radius-card: 1.25rem;
   --md-radius-overlay: 1.5rem;
@@ -23,6 +29,8 @@
   --md-space-control-gap: 0.5rem;
   --md-space-canvas-gutter: 2rem;
   --md-canvas-max-width: 96rem;
+  --md-page-width-reading: 48rem;
+  --md-page-width-workspace: 96rem;
   --md-motion-shift-sm: 0.25rem;
   --md-motion-shift-md: 0.75rem;
   --md-motion-press-scale: 0.98;
@@ -58,6 +66,8 @@
   --md-color-sidebar: #ffffff;
   --md-color-surface: #ffffff;
   --md-color-surface-elevated: #ffffff;
+  --md-color-surface-sunken: #e8ecee;
+  --md-color-track: #dbe1e4;
   --md-color-fg: #10181c;
   --md-color-fg-muted: #586368;
   --md-color-line: #e4e8ea;
@@ -108,6 +118,8 @@
     --md-color-sidebar: #060a0c;
     --md-color-surface: #141b1f;
     --md-color-surface-elevated: #1b2429;
+    --md-color-surface-sunken: #1e282d;
+    --md-color-track: #222d33;
     --md-color-fg: #f1f5f6;
     --md-color-fg-muted: #9aa7ad;
     --md-color-line: #222c32;
@@ -157,6 +169,8 @@
   --md-color-sidebar: #060a0c;
   --md-color-surface: #141b1f;
   --md-color-surface-elevated: #1b2429;
+  --md-color-surface-sunken: #1e282d;
+  --md-color-track: #222d33;
   --md-color-fg: #f1f5f6;
   --md-color-fg-muted: #9aa7ad;
   --md-color-line: #222c32;

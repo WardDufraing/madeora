@@ -293,7 +293,7 @@ export async function NotificationList({
   const unread = items.some((item) => item.readAt === null);
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    <div className="flex max-w-reading flex-col gap-4">
       {unread ? <MarkAllReadButton /> : null}
       <ol className="flex flex-col gap-3">
         {items.map((item) => {

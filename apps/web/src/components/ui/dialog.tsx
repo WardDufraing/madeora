@@ -49,7 +49,7 @@ export interface DiscardPrompt {
 const surface: Record<DialogSize, string> = {
   compact: "m-auto w-[calc(100%-2rem)] max-w-md rounded-overlay open:animate-enter",
   default: "m-auto w-[calc(100%-2rem)] max-w-lg rounded-overlay open:animate-enter",
-  large: "m-auto w-[calc(100%-2rem)] max-w-3xl rounded-overlay open:animate-enter",
+  large: "m-auto w-[calc(100%-2rem)] max-w-reading rounded-overlay open:animate-enter",
   // Below `sm` a side panel is a bottom sheet, so the content keeps its width on phones.
   side: "mx-0 mb-0 mt-auto h-auto max-h-[90dvh] w-full max-w-none rounded-t-overlay open:animate-slide-up sm:mb-0 sm:ms-auto sm:mt-0 sm:h-dvh sm:max-h-dvh sm:w-[28rem] sm:max-w-[calc(100vw-2rem)] sm:rounded-none sm:rounded-s-overlay sm:open:animate-slide-end",
   sheet:

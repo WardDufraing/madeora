@@ -30,10 +30,10 @@ function Target({
       aria-valuemin={0}
       aria-valuemax={progress.target}
       aria-valuenow={Math.max(Math.min(progress.earned, progress.target), 0)}
-      className="h-2 w-full overflow-hidden rounded-full bg-surface-sunken"
+      className="h-2 w-full overflow-hidden rounded-full border border-line-control bg-track"
     >
       <div
-        className="h-full rounded-full bg-accent"
+        className="h-full rounded-full bg-accent ring-1 ring-inset ring-accent-edge"
         style={{ width: `${String(Math.round(progress.ratio * 100))}%` }}
       />
     </div>

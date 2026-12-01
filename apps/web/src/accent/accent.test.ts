@@ -5,6 +5,7 @@ import {
   DEFAULT_ACCENT,
   effectiveAccent,
   parseAccentColor,
+  resemblesStatusColour,
 } from "./accent";
 import { closestClash, similarity, suggestDistinctColors } from "./similarity";
 
@@ -92,5 +93,33 @@ describe("suggestDistinctColors", () => {
 
   it("falls back to the palette order with nobody to compare with", () => {
     expect(suggestDistinctColors([]).map((s) => s.id)).toEqual(["purple", "blue", "sky"]);
+  });
+});
+
+describe("resemblesStatusColour", () => {
+  it("flags red, orange, amber and green accents", () => {
+    for (const color of [
+      "#e11d48",
+      "#dc2626",
+      "#f97316",
+      "#f59e0b",
+      "#16a34a",
+      "#22c55e",
+    ] as const) {
+      expect(resemblesStatusColour(color), color).toBe(true);
+    }
+  });
+
+  it("leaves purple, blue, sky and grey accents alone", () => {
+    for (const color of [
+      "#8057f5",
+      "#2563eb",
+      "#0284c7",
+      "#777777",
+      "#000000",
+      "#ffffff",
+    ] as const) {
+      expect(resemblesStatusColour(color), color).toBe(false);
+    }
   });
 });

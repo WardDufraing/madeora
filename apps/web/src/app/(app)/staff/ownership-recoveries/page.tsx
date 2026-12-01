@@ -36,7 +36,7 @@ export default async function StaffRecoveriesPage() {
   return (
     <>
       <PageHeader title={t("staffQueueTitle")} />
-      <p className="mb-6 max-w-2xl text-body text-fg-muted">{t("staffQueueIntro")}</p>
+      <p className="mb-6 max-w-reading text-body text-fg-muted">{t("staffQueueIntro")}</p>
       {queue.status === "unavailable" ? (
         <FormAlert tone="error">{t("loadFailed")}</FormAlert>
       ) : queue.value.length === 0 ? (

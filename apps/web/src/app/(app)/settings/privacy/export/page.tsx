@@ -49,13 +49,13 @@ export default async function ExportPage({ searchParams }: ExportPageProps) {
   return (
     <>
       <PageHeader title={t("exportTitle")} />
-      <p className="mb-2 max-w-2xl text-body text-fg-muted">{t("exportIntro")}</p>
+      <p className="mb-2 max-w-reading text-body text-fg-muted">{t("exportIntro")}</p>
       <p className="mb-4">
         <Link href="/settings/privacy" className="text-body link-action">
           {t("backToPrivacy")}
         </Link>
       </p>
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         {exports.status === "unavailable" || homes.status === "unavailable" ? (
           <FormAlert tone="error">{t("unavailable")}</FormAlert>
         ) : null}

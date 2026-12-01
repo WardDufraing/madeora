@@ -89,7 +89,7 @@ export function CareActivityView({
   };
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex max-w-reading flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h1 className="text-page-title font-semibold text-fg" data-testid="care-heading">
           {title}

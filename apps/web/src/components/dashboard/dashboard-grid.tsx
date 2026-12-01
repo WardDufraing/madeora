@@ -158,7 +158,7 @@ export function WidgetFrame({
       )}
       <div
         className={cx(
-          "min-h-0 flex-1 overflow-auto px-4 pb-4 @min-[16rem]/widget:px-6 @min-[16rem]/widget:pb-6",
+          "min-h-0 flex-1 overflow-auto px-4 pb-4 [overflow-wrap:anywhere] @min-[16rem]/widget:px-6 @min-[16rem]/widget:pb-6",
           compact ? "pt-8" : "pt-3",
         )}
       >

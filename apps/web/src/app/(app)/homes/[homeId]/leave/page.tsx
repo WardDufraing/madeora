@@ -78,7 +78,7 @@ export default async function LeavePage({ params }: LeavePageProps) {
     return (
       <>
         {header}
-        <Card className="max-w-2xl">
+        <Card className="max-w-reading">
           <p className="mb-4 text-body text-fg">{t("leaveIntro", { home: home.name })}</p>
           <p className="mb-2 text-body font-medium text-fg">{t("leaveConsequences")}</p>
           <ul className="mb-6 flex list-disc flex-col gap-1 ps-5 text-body text-fg">
@@ -127,7 +127,7 @@ export default async function LeavePage({ params }: LeavePageProps) {
   return (
     <>
       {header}
-      <div className="flex max-w-2xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         <p className="text-body text-fg">{t("ownerLeaveIntro", { home: home.name })}</p>
         <Card title={t("ownerTransferTitle")} description={t("ownerTransferHint")}>
           {directory.status === "unavailable" ? (

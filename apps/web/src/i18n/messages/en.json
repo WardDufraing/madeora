@@ -858,7 +858,8 @@
     "accentInvalid": "Enter a colour as # followed by six digits or letters a to f.",
     "preview": "Preview:",
     "sample": "Sample button",
-    "adjusted": "Adjusted slightly so text on it stays readable."
+    "adjusted": "Adjusted slightly so text on it stays readable.",
+    "statusLookalike": "This colour looks like the red, orange or green used for errors, warnings and “done”. Those always come with an icon and text too, so their meaning stays clear."
   },
   "Members": {
     "directoryTitle": "Members",

@@ -54,7 +54,7 @@ export async function PersonalPointsPage({ before }: { readonly before: number |
   return (
     <>
       {header}
-      <div className="flex max-w-3xl flex-col gap-8">
+      <div className="flex max-w-reading flex-col gap-8">
         <section aria-labelledby="personal-points-heading" className="flex flex-col gap-3">
           <h2 id="personal-points-heading" className="text-section-title font-semibold text-fg">
             {t("mineHeading")}

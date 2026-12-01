@@ -32,8 +32,8 @@ export default async function PrivacyReviewPage() {
   return (
     <>
       <PageHeader title={t("reviewTitle")} />
-      <p className="mb-4 max-w-2xl text-body text-fg-muted">{t("reviewIntro")}</p>
-      <div className="max-w-3xl">
+      <p className="mb-4 max-w-reading text-body text-fg-muted">{t("reviewIntro")}</p>
+      <div className="max-w-reading">
         <PrivacyReview
           state={state ? { step: state.step, completed: state.completedAt !== null } : null}
           unavailable={review.status === "unavailable"}

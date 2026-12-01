@@ -30,7 +30,7 @@ export default async function JoinHomePage() {
   return (
     <>
       <PageHeader title={tHomes("joinTitle")} />
-      <div className="flex max-w-2xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         <Card title={t("codeTitle")} description={t("codeDescription")}>
           <JoinCodeForm />
         </Card>

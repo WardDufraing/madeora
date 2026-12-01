@@ -34,7 +34,7 @@ export async function ActivityFiltersForm({
       action={action}
       role="search"
       aria-label={t("filtersLabel")}
-      className="mb-6 grid max-w-3xl gap-4 sm:grid-cols-2"
+      className="mb-6 grid max-w-reading gap-4 sm:grid-cols-2"
     >
       <div className="sm:col-span-2">
         <TextField

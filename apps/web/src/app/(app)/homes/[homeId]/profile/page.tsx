@@ -104,9 +104,9 @@ export default async function HomeProfilePage({ params }: ProfilePageProps) {
           {tManage("leaveLink")}
         </Link>
       </p>
-      <p className="mb-6 max-w-2xl text-body text-fg-muted">{t("profileIntro")}</p>
+      <p className="mb-6 max-w-reading text-body text-fg-muted">{t("profileIntro")}</p>
       {account.status === "unavailable" || directory.status === "unavailable" ? (
-        <FormAlert tone="error" className="mb-6 max-w-2xl">
+        <FormAlert tone="error" className="mb-6 max-w-reading">
           {t("profilePartlyLoaded")}
         </FormAlert>
       ) : null}
@@ -122,7 +122,7 @@ export default async function HomeProfilePage({ params }: ProfilePageProps) {
       <Card
         title={tStorage("avatarHomeTitle")}
         description={tStorage("avatarHomeHint")}
-        className="mt-6 max-w-2xl"
+        className="mt-6 max-w-reading"
       >
         <AvatarSetting
           scope={{ kind: "home", homeId: home.id }}
@@ -134,7 +134,7 @@ export default async function HomeProfilePage({ params }: ProfilePageProps) {
           uploadsEnabled={storageEnabled()}
         />
       </Card>
-      <YourPermissions membership={membership} className="mt-6 max-w-2xl" />
+      <YourPermissions membership={membership} className="mt-6 max-w-reading" />
     </>
   );
 }

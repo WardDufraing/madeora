@@ -53,7 +53,7 @@ export default async function HomeCopyRequestsPage({ params }: HomeCopyRequestsP
     <>
       <RememberContext userId={userId} context={{ kind: "home", homeId: home.id }} />
       <PageHeader title={t("requestsTitle")} />
-      <div className="flex max-w-2xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         <Card title={t("requestsCardTitle", { home: home.name })}>
           <p className="mb-4 text-body">{t("requestsIntro")}</p>
           <HomeCopyRequests

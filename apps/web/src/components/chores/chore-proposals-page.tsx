@@ -166,7 +166,7 @@ export async function ChoreProposalsPage({
   return (
     <>
       {header}
-      <div className="flex max-w-3xl flex-col gap-8">
+      <div className="flex max-w-reading flex-col gap-8">
         <p className="text-body text-fg-muted">
           {list.value.canReview ? t("proposalsIntroManager") : t("proposalsIntro")}
         </p>

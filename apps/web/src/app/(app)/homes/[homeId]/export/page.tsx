@@ -68,7 +68,7 @@ export default async function HomeExportPage({ params, searchParams }: HomeExpor
     <>
       <RememberContext userId={userId} context={{ kind: "home", homeId: home.id }} />
       <PageHeader title={t("homeExportTitle")} />
-      <p className="mb-2 max-w-2xl text-body text-fg-muted">
+      <p className="mb-2 max-w-reading text-body text-fg-muted">
         {t("homeExportIntro", { home: home.name })}
       </p>
       <p className="mb-4">
@@ -76,7 +76,7 @@ export default async function HomeExportPage({ params, searchParams }: HomeExpor
           {t("backToHomeSettings")}
         </Link>
       </p>
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         {access.status === "unavailable" || exports.status === "unavailable" ? (
           <FormAlert tone="error">{t("unavailable")}</FormAlert>
         ) : null}

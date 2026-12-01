@@ -149,7 +149,7 @@ export function NotificationSettings({
   const t = useTranslations("NotificationSettings");
   const shared = { zoneChoices, emailVerified, preferences, quietHours };
   return (
-    <div className="flex max-w-3xl flex-col gap-8">
+    <div className="flex max-w-reading flex-col gap-8">
       <p className="text-body text-fg-muted">{t("intro")}</p>
       <section aria-labelledby="essential-title" className="flex flex-col gap-2">
         <h2 id="essential-title" className="text-section-title font-semibold">

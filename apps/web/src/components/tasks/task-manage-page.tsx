@@ -59,7 +59,7 @@ export async function TaskManagePage({
   return (
     <>
       {header}
-      <div className="flex max-w-3xl flex-col gap-10">
+      <div className="flex max-w-reading flex-col gap-10">
         <ManageLists homeId={homeId} lists={lists.value} />
         <ManageLabels homeId={homeId} labels={labels.value} />
       </div>

@@ -87,7 +87,7 @@ export default async function HomeSettingsPage({ params }: HomeSettingsPageProps
           {t("backToHome")}
         </Link>
       </p>
-      <Card title={t("generalSettings")} className="max-w-2xl">
+      <Card title={t("generalSettings")} className="max-w-reading">
         {permissions["home.updateSettings"] ? (
           <HomeSettingsForm home={home} timeZoneChoices={timeZoneChoices([home.timeZone])} />
         ) : (
@@ -105,7 +105,7 @@ export default async function HomeSettingsPage({ params }: HomeSettingsPageProps
         )}
       </Card>
       {devices ? (
-        <Card title={tSignIn("devicesTitle")} className="mt-6 max-w-2xl">
+        <Card title={tSignIn("devicesTitle")} className="mt-6 max-w-reading">
           <HouseholdDevicesSetting
             homeId={home.id}
             devices={devices.map((device) => ({
@@ -144,7 +144,7 @@ export default async function HomeSettingsPage({ params }: HomeSettingsPageProps
       ) : null}
       {/* Household Displays (S43): the same managers; the page and the database check again. */}
       {permissions["home.updateSettings"] ? (
-        <Card title={tDisplays("title")} className="mt-6 max-w-2xl">
+        <Card title={tDisplays("title")} className="mt-6 max-w-reading">
           <p className="mb-3 text-body text-fg-muted">{tDisplays("settingsCardText")}</p>
           <Link
             href={`/homes/${home.id}/displays`}
@@ -157,7 +157,7 @@ export default async function HomeSettingsPage({ params }: HomeSettingsPageProps
       ) : null}
       {/* The Home's trash: the Owner and Administrators open it (S16-4) and see what they may. */}
       {permissions["home.trash.view"] ? (
-        <Card title={tTrash("settingsCardTitle")} className="mt-6 max-w-2xl">
+        <Card title={tTrash("settingsCardTitle")} className="mt-6 max-w-reading">
           <Link
             href={`/homes/${home.id}/trash`}
             className="text-body link-action"
@@ -169,7 +169,7 @@ export default async function HomeSettingsPage({ params }: HomeSettingsPageProps
       ) : null}
       {/* Only decides whether to show the link; the storage page and the database check again. */}
       {permissions["home.storage.view"] ? (
-        <Card title={tStorage("settingsCardTitle")} className="mt-6 max-w-2xl">
+        <Card title={tStorage("settingsCardTitle")} className="mt-6 max-w-reading">
           <Link
             href={`/homes/${home.id}/storage`}
             className="text-body link-action"
@@ -182,7 +182,7 @@ export default async function HomeSettingsPage({ params }: HomeSettingsPageProps
       {/* Home data export (S39): only for whoever holds exportHomeData; the page and the database
           check again. */}
       {exportAccess.status === "ok" && exportAccess.value.canExport ? (
-        <Card title={tPrivacy("homeExportTitle")} className="mt-6 max-w-2xl">
+        <Card title={tPrivacy("homeExportTitle")} className="mt-6 max-w-reading">
           <Link
             href={`/homes/${home.id}/export`}
             className="text-body link-action"
@@ -194,7 +194,7 @@ export default async function HomeSettingsPage({ params }: HomeSettingsPageProps
       ) : null}
       {/* Copy requests (S40 part 2): approvers decide them there, and each member sees their own;
           the page and the database decide what each person sees. */}
-      <Card title={tCopies("requestsTitle")} className="mt-6 max-w-2xl">
+      <Card title={tCopies("requestsTitle")} className="mt-6 max-w-reading">
         <Link
           href={`/homes/${home.id}/copy-requests`}
           className="text-body link-action"
@@ -205,7 +205,7 @@ export default async function HomeSettingsPage({ params }: HomeSettingsPageProps
       </Card>
       {/* Closing the Home (S40): the Owner only; the page and the database check again. */}
       {membership.role === "owner" ? (
-        <Card title={tDeletion("closeCardTitle")} className="mt-6 max-w-2xl">
+        <Card title={tDeletion("closeCardTitle")} className="mt-6 max-w-reading">
           <p className="mb-3 text-body text-fg-muted">{tDeletion("closeCardText")}</p>
           <Link
             href={`/homes/${home.id}/close`}

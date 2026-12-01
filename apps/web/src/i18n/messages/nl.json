@@ -858,7 +858,8 @@
     "accentInvalid": "Geef een kleur op als # met zes cijfers of letters a tot f.",
     "preview": "Voorbeeld:",
     "sample": "Voorbeeldknop",
-    "adjusted": "Licht aangepast zodat tekst erop leesbaar blijft."
+    "adjusted": "Licht aangepast zodat tekst erop leesbaar blijft.",
+    "statusLookalike": "Deze kleur lijkt op het rood, oranje of groen voor fouten, waarschuwingen en “klaar”. Die krijgen altijd ook een pictogram en tekst, dus hun betekenis blijft duidelijk."
   },
   "Members": {
     "directoryTitle": "Leden",

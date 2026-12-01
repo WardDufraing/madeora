@@ -60,3 +60,19 @@ describe("oklabDistance", () => {
     expect(oklabDistance("#2563eb", "#16a34a")).toBeGreaterThan(0.2);
   });
 });
+
+describe("status colours stay independent of the accent", () => {
+  it("never overrides success, warning, danger, info, surfaces, text or the progress track", () => {
+    for (const colour of ["#e11d48", "#f59e0b", "#16a34a", "#ffe600", "#000000"]) {
+      const names = [...renderAccentCss(colour).matchAll(/--md-color-([a-z-]+):/g)].map(
+        (m) => m[1] ?? "",
+      );
+      expect(names.length).toBeGreaterThan(0);
+      for (const name of names) {
+        expect(name, `${colour} sets --md-color-${name}`).toMatch(
+          /^(accent|accent-hover|accent-pressed|on-accent|accent-subtle|accent-fg|focus|accent-edge)$/,
+        );
+      }
+    }
+  });
+});

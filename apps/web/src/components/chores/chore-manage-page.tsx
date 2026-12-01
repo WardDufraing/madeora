@@ -131,7 +131,7 @@ export async function ChoreManagePage({
   return (
     <>
       {header}
-      <div className="flex max-w-3xl flex-col gap-10">
+      <div className="flex max-w-reading flex-col gap-10">
         <section aria-labelledby="managed-chores-heading" className="flex flex-col gap-3">
           <h2 id="managed-chores-heading" className="text-section-title font-semibold text-fg">
             {t("choresHeading")}

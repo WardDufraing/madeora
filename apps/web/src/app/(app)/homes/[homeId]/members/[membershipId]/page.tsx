@@ -168,7 +168,7 @@ export default async function MemberPage({ params }: MemberPageProps) {
         </Link>
       </p>
 
-      <div className="flex max-w-2xl flex-col gap-6">
+      <div className="flex max-w-reading flex-col gap-6">
         <Card>
           <div className="flex items-center gap-3">
             <MemberAvatar

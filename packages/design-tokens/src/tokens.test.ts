@@ -7,7 +7,16 @@ import { contrastRatio, isHex, mix, type Hex } from "./color.ts";
 import { colourNames, renderTailwindCss, renderTokensCss, themeVariables } from "./css.ts";
 import { neutral, themes } from "./neutral.ts";
 import { accentPalette } from "./palette.ts";
-import { canvas, canvasAccentWash, elevation, radius, shell, space } from "./scale.ts";
+import {
+  canvas,
+  canvasAccentWash,
+  elevation,
+  fontSize,
+  pageWidth,
+  radius,
+  shell,
+  space,
+} from "./scale.ts";
 import { semantic, tones } from "./semantic.ts";
 
 describe("neutral and semantic colours", () => {
@@ -173,5 +182,59 @@ describe("generated CSS", () => {
       }
     }
     expect(colourNames()).toContain("priority-high");
+  });
+});
+
+describe("sunken surface and progress track", () => {
+  for (const theme of themes) {
+    const n = neutral[theme];
+    it(`keep text readable on the sunken surface and give the track an outline in ${theme}`, () => {
+      for (const text of [n.fg, n.fgMuted]) {
+        expect(contrastRatio(text, n.surfaceSunken)).toBeGreaterThanOrEqual(CONTRAST.text);
+      }
+      expect(n.surfaceSunken).not.toBe(n.surface);
+      expect(n.track).not.toBe(n.surface);
+      // A bar's extent is shown by its outline (bug: it was invisible), so the outline must be 3:1.
+      for (const surface of [n.page, n.surface, n.surfaceElevated]) {
+        expect(contrastRatio(n.lineControl, surface)).toBeGreaterThanOrEqual(CONTRAST.ui);
+      }
+    });
+
+    it(`keep the filled part of a bar apart from the track for every palette accent in ${theme}`, () => {
+      for (const { color } of accentPalette) {
+        const edge = deriveAccent(color, theme).accentEdge;
+        // The fill is drawn with its accentEdge outline, which must stand out from the track.
+        expect(contrastRatio(edge, n.track), `${color} edge on track`).toBeGreaterThanOrEqual(2.5);
+      }
+    });
+  }
+
+  it("exposes both as Tailwind colours", () => {
+    expect(colourNames()).toEqual(expect.arrayContaining(["surface-sunken", "track"]));
+  });
+});
+
+describe("type scale and page widths", () => {
+  const px = (rem: string) => Number.parseFloat(rem) * 16;
+
+  it("keeps body at 16px and every text size except badges at 14px or more", () => {
+    expect(px(fontSize.body.size)).toBe(16);
+    for (const [name, step] of Object.entries(fontSize)) {
+      if (name !== "badge") expect(px(step.size), name).toBeGreaterThanOrEqual(14);
+    }
+  });
+
+  it("steps down from page title to badge without repeating a size and line-height pair", () => {
+    const order = ["page-title", "title", "section-title", "body", "helper", "badge"] as const;
+    const sizes = order.map((name) => px(fontSize[name].size));
+    expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
+    expect(new Set(sizes).size).toBe(sizes.length);
+  });
+
+  it("defines a reading and a workspace page width, the first narrower", () => {
+    expect(px(pageWidth.reading)).toBeLessThan(px(pageWidth.workspace));
+    const css = renderTailwindCss();
+    expect(css).toContain("--container-reading: var(--md-page-width-reading)");
+    expect(css).toContain("--container-workspace: var(--md-page-width-workspace)");
   });
 });

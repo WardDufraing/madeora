@@ -12,10 +12,18 @@ export const fontFamily = {
 } as const;
 
 export const fontSize = {
+  /** Page title on desktop. */
   "page-title": { size: "2rem", lineHeight: "2.5rem" },
-  "section-title": { size: "1.1875rem", lineHeight: "1.75rem" },
-  body: { size: "0.9375rem", lineHeight: "1.5rem" },
-  helper: { size: "0.8125rem", lineHeight: "1.25rem" },
+  /** Page title on a phone, dialog title. */
+  title: { size: "1.5rem", lineHeight: "2rem" },
+  "section-title": { size: "1.125rem", lineHeight: "1.625rem" },
+  /** List item and card titles: body size, heavier weight. */
+  item: { size: "1rem", lineHeight: "1.5rem" },
+  body: { size: "1rem", lineHeight: "1.5rem" },
+  /** Meta and helper text: 14px is the smallest size for any visible text except badges. */
+  helper: { size: "0.875rem", lineHeight: "1.25rem" },
+  /** Badges and counters only. */
+  badge: { size: "0.75rem", lineHeight: "1rem" },
 } as const;
 
 /** 4px grid (spec). Values in px for platform-neutral use; the web app uses Tailwind's 4px spacing. */
@@ -86,6 +94,13 @@ export const spaceCompact: Readonly<Partial<Record<keyof typeof space, string>>>
 
 /** Readable width of the main content canvas on ultrawide screens (redesign decision 42). */
 export const canvasMaxWidth = "96rem";
+
+/**
+ * The two page widths. `reading` is for lists, forms and settings (a comfortable line length);
+ * `workspace` is for boards, calendars and the dashboard, which use the whole canvas. Pages pick
+ * one with `max-w-reading` or `max-w-workspace`, never an ad-hoc width.
+ */
+export const pageWidth = { reading: "48rem", workspace: canvasMaxWidth } as const;
 
 /**
  * App shell (spec: persistent desktop sidebar, expanded approximately 240px, collapsed
