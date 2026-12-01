@@ -8,3 +8,5 @@
 **Checks:** prettier, eslint and typecheck on tests/e2e; the full E2E runs only on CI.
 
 **Review:** `reviews/steps/fix-e2e-sharding-review.md` (CHANGES_REQUIRED: 1 BLOCKER, 1 HIGH, 1 MEDIUM, 2 LOW). All fixed and checked by me: the aggregate `E2E smoke tests` job and the per-shard artifact name were missing from the first draft (a replace that did not apply); the config now throws on a malformed `PLAYWRIGHT_SHARD`; `--list` gives 62/62/62/61 tests per shard. No second full review (project rule).
+
+**Follow-up in the same PR (first shard run):** shards took 11 min each. Shard 4 failed on `task-recurrence.spec.ts:173` (`getByLabel('Title')` never appeared). Cause, from the code: `HydrationGate` renders "New task" disabled until React hydrates; `locator.focus()` does not wait for enabled (unlike `click()`), so Enter hit a disabled button and the dialog never opened. This is a real test race (the "tasks dialog never opened" failure), not load. The test now waits for `toBeEnabled()` first. No other spec focuses that opener.
