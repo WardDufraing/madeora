@@ -12,6 +12,7 @@ import { SelectField } from "@/components/ui/select-field";
 import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
 import { useHydrated } from "@/components/ui/use-hydrated";
+import { normalizeName, offendingCharacters } from "@/names/visible-name";
 import type { DateFormat } from "@/preferences/schema";
 import type { MemberOption } from "@/tasks/format";
 import {
@@ -155,6 +156,33 @@ export function TaskForm({
     const key = error?.message as FormError | undefined;
     return key && key in fieldErrorKey ? t(fieldErrorKey[key]) : undefined;
   };
+  // The title's errors say what is wrong: the limit and the count, or the characters that are
+  // refused (P2 UI review #4, #5).
+  const titleValue = useWatch({ control: form.control, name: "title" });
+  const titleMessage = () => {
+    const key = errors.title?.message as FormError | undefined;
+    if (key === "tooLong") {
+      return t("fieldTooLongMax", {
+        max: TASK_LIMITS.title,
+        count: Array.from(normalizeName(titleValue)).length,
+      });
+    }
+    if (key === "invalidCharacters") {
+      const characters = offendingCharacters(normalizeName(titleValue));
+      if (characters.length > 0) {
+        return t("fieldInvalidCharactersNamed", { characters: characters.join(", ") });
+      }
+    }
+    return message(errors.title);
+  };
+  // A list that is not (or no longer) among the choices, for example after the first list was just
+  // made, falls back to the first one instead of showing an empty select (#6).
+  const listChoice = useWatch({ control: form.control, name: "listId" });
+  const firstListId = lists[0]?.id;
+  useEffect(() => {
+    if (mode !== "create" || firstListId === undefined) return;
+    if (!lists.some((list) => list.id === listChoice)) form.setValue("listId", firstListId);
+  }, [mode, lists, listChoice, firstListId, form]);
 
   const priority = (
     <SelectField
@@ -193,7 +221,9 @@ export function TaskForm({
         required
         autoComplete="off"
         maxLength={TASK_LIMITS.title * 2}
-        error={message(errors.title)}
+        counterLimit={TASK_LIMITS.title}
+        reserveError
+        error={titleMessage()}
         {...form.register("title")}
       />
       {extraField}

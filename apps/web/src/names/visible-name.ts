@@ -85,3 +85,30 @@ export function nameProblem(name: string, maxLength: number): NameProblem | null
   }
   return null;
 }
+
+/**
+ * The characters that make `nameProblem` answer "invalid", for an error message that names them:
+ * each hidden or misplaced character as `U+XXXX` (it cannot be shown), without repeats. Empty when
+ * the problem is not a single character (a name with nothing visible in it).
+ */
+export function offendingCharacters(name: string): string[] {
+  const found = new Set<string>();
+  const points = Array.from(name, (character) => character.codePointAt(0) ?? 0);
+  for (const [index, codePoint] of points.entries()) {
+    const character = String.fromCodePoint(codePoint);
+    const neighbours = [points[index - 1], points[index + 1]];
+    const lonely =
+      (joiners.has(codePoint) || isVariationSelector(codePoint)) &&
+      neighbours.some((n) => n === undefined || whitespace.test(String.fromCodePoint(n)));
+    if (
+      lonely ||
+      (!joiners.has(codePoint) &&
+        !isVariationSelector(codePoint) &&
+        !isTag(codePoint) &&
+        hidden.test(character))
+    ) {
+      found.add(`U+${codePoint.toString(16).toUpperCase().padStart(4, "0")}`);
+    }
+  }
+  return [...found];
+}

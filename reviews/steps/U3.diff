@@ -1,0 +1,545 @@
+diff --git a/apps/web/src/components/dashboard/widget-content.tsx b/apps/web/src/components/dashboard/widget-content.tsx
+index 6f9613e..a3b08cf 100644
+--- a/apps/web/src/components/dashboard/widget-content.tsx
++++ b/apps/web/src/components/dashboard/widget-content.tsx
+@@ -283,8 +283,12 @@ async function HomeMembersBody({
+               avatarFileId={member.avatarFileId ?? null}
+             />
+             <span className="text-body text-fg">
+-              {member.name ? isolate(member.name) : t("memberNoName")}
+-              {member.isSelf ? ` ${t("memberYou")}` : ""}
++              {member.name
++                ? isolate(member.name)
++                : member.isSelf
++                  ? t("memberSelfNoName")
++                  : t("memberNoName")}
++              {member.isSelf && member.name ? ` ${t("memberYou")}` : ""}
+             </span>
+             {config.showRoles ? (
+               <span className="ms-auto text-helper text-fg-muted">
+diff --git a/apps/web/src/components/goals/goal-form-dialog.tsx b/apps/web/src/components/goals/goal-form-dialog.tsx
+index 62a1654..fd004f7 100644
+--- a/apps/web/src/components/goals/goal-form-dialog.tsx
++++ b/apps/web/src/components/goals/goal-form-dialog.tsx
+@@ -147,7 +147,7 @@ export function GoalFormDialog({
+       title: source?.title ?? "",
+       description: source?.description ?? "",
+       kind: source?.kind ?? "measurable",
+-      unit: source?.unitKind === "custom" ? CUSTOM_UNIT : (source?.unit ?? "pages"),
++      unit: source?.unitKind === "custom" ? CUSTOM_UNIT : (source?.unit ?? ""),
+       custom: source?.unitKind === "custom" ? (source.unit ?? "") : "",
+       deadline: editing?.deadline ?? "",
+       timeZone: source?.timeZone ?? timeZone,
+@@ -237,7 +237,7 @@ export function GoalFormDialog({
+     let initialValue: string | null = null;
+     if (!editing && values.kind === "measurable") {
+       if (!unit) {
+-        form.setError("custom", { message: "required" });
++        form.setError(values.unit === "" ? "unit" : "custom", { message: "required" });
+         quantitiesOk = false;
+       }
+       const readTarget = readQuantity(target, false);
+@@ -345,6 +345,7 @@ export function GoalFormDialog({
+   const title =
+     mode.kind === "edit" ? t("editTitle") : mode.kind === "renew" ? t("renewTitle") : t("newTitle");
+   const unitOptions = [
++    { value: "", label: t("unitOptionChoose") },
+     ...habitUnits.map((definition) => ({
+       value: definition.code,
+       label: texts.numeric.unitOption(definition.code),
+@@ -406,6 +407,7 @@ export function GoalFormDialog({
+                 <SelectField
+                   label={t("fieldUnit")}
+                   options={unitOptions}
++                  error={errors.unit ? t("fieldUnitChoose") : undefined}
+                   data-testid="goal-unit"
+                   {...form.register("unit")}
+                 />
+diff --git a/apps/web/src/components/goals/goal-series.test.tsx b/apps/web/src/components/goals/goal-series.test.tsx
+index df4bf9b..ec124ac 100644
+--- a/apps/web/src/components/goals/goal-series.test.tsx
++++ b/apps/web/src/components/goals/goal-series.test.tsx
+@@ -293,6 +293,7 @@ describe("creating a recurring goal", () => {
+       />,
+     );
+     await user.type(screen.getByLabelText(/Title/), "Read");
++    await user.selectOptions(screen.getByLabelText("Unit"), "pages");
+     await user.type(screen.getByLabelText(/^Target/), "100");
+     await user.selectOptions(screen.getByLabelText(/Repeat/), "weekly");
+     expect(screen.getByLabelText(/Week starts on/)).toHaveValue("sunday");
+diff --git a/apps/web/src/components/goals/goals.test.tsx b/apps/web/src/components/goals/goals.test.tsx
+index 3be5eea..4aaf12b 100644
+--- a/apps/web/src/components/goals/goals.test.tsx
++++ b/apps/web/src/components/goals/goals.test.tsx
+@@ -430,6 +430,17 @@ describe("creating a goal", () => {
+     expect(fetchMock).not.toHaveBeenCalled();
+   });
+ 
++  it("has no default unit and asks for one", async () => {
++    const user = userEvent.setup();
++    form();
++    expect(screen.getByLabelText("Unit")).toHaveValue("");
++    await user.type(screen.getByLabelText(/Title/), "Read 12 books");
++    await user.type(screen.getByLabelText(/^Target/), "12");
++    await user.click(screen.getByRole("button", { name: "Create goal" }));
++    expect(await screen.findByText("Choose a unit for your target.")).toBeInTheDocument();
++    expect(fetchMock).not.toHaveBeenCalled();
++  });
++
+   it("creates a completion goal without a target", async () => {
+     const user = userEvent.setup();
+     routeFetch([
+diff --git a/apps/web/src/components/members/member-directory.tsx b/apps/web/src/components/members/member-directory.tsx
+index 4bddf25..763ae27 100644
+--- a/apps/web/src/components/members/member-directory.tsx
++++ b/apps/web/src/components/members/member-directory.tsx
+@@ -171,8 +171,14 @@ export async function MemberDirectory({
+                 />
+                 <div className="flex min-w-40 flex-1 flex-col">
+                   <span className="text-body font-semibold text-fg" data-testid="member-name">
+-                    {member.name === null ? t("noName") : <bdi>{member.name}</bdi>}
+-                    {member.isSelf ? (
++                    {member.name !== null ? (
++                      <bdi>{member.name}</bdi>
++                    ) : member.isSelf ? null : (
++                      t("noName")
++                    )}
++                    {member.isSelf && member.name === null ? (
++                      <span>{t("selfNoName")}</span>
++                    ) : member.isSelf ? (
+                       <span className="font-normal text-fg-muted"> {t("you")}</span>
+                     ) : null}
+                   </span>
+@@ -201,7 +207,9 @@ export async function MemberDirectory({
+                     href={`/homes/${homeId}/children/${member.membershipId}`}
+                     className="text-body link-action"
+                     data-testid="child-link"
+-                    aria-label={t("childLinkLabel", { name: member.name ?? t("noName") })}
++                    aria-label={t("childLinkLabel", {
++                      name: member.name ?? t("noName"),
++                    })}
+                   >
+                     {t("childLink")}
+                   </Link>
+@@ -210,7 +218,9 @@ export async function MemberDirectory({
+                     href={`/homes/${homeId}/members/${member.membershipId}`}
+                     className="text-body link-action"
+                     data-testid="manage-member-link"
+-                    aria-label={tManage("manageLinkLabel", { name: member.name ?? t("noName") })}
++                    aria-label={tManage("manageLinkLabel", {
++                      name: member.name ?? t("noName"),
++                    })}
+                   >
+                     {tManage("manageLink")}
+                   </Link>
+diff --git a/apps/web/src/components/tasks/task-form.tsx b/apps/web/src/components/tasks/task-form.tsx
+index fb09002..bb085b1 100644
+--- a/apps/web/src/components/tasks/task-form.tsx
++++ b/apps/web/src/components/tasks/task-form.tsx
+@@ -12,6 +12,7 @@ import { SelectField } from "@/components/ui/select-field";
+ import { TextArea } from "@/components/ui/text-area";
+ import { TextField } from "@/components/ui/text-field";
+ import { useHydrated } from "@/components/ui/use-hydrated";
++import { normalizeName, offendingCharacters } from "@/names/visible-name";
+ import type { DateFormat } from "@/preferences/schema";
+ import type { MemberOption } from "@/tasks/format";
+ import {
+@@ -155,6 +156,33 @@ export function TaskForm({
+     const key = error?.message as FormError | undefined;
+     return key && key in fieldErrorKey ? t(fieldErrorKey[key]) : undefined;
+   };
++  // The title's errors say what is wrong: the limit and the count, or the characters that are
++  // refused (P2 UI review #4, #5).
++  const titleValue = useWatch({ control: form.control, name: "title" });
++  const titleMessage = () => {
++    const key = errors.title?.message as FormError | undefined;
++    if (key === "tooLong") {
++      return t("fieldTooLongMax", {
++        max: TASK_LIMITS.title,
++        count: Array.from(normalizeName(titleValue)).length,
++      });
++    }
++    if (key === "invalidCharacters") {
++      const characters = offendingCharacters(normalizeName(titleValue));
++      if (characters.length > 0) {
++        return t("fieldInvalidCharactersNamed", { characters: characters.join(", ") });
++      }
++    }
++    return message(errors.title);
++  };
++  // A list that is not (or no longer) among the choices, for example after the first list was just
++  // made, falls back to the first one instead of showing an empty select (#6).
++  const listChoice = useWatch({ control: form.control, name: "listId" });
++  const firstListId = lists[0]?.id;
++  useEffect(() => {
++    if (mode !== "create" || firstListId === undefined) return;
++    if (!lists.some((list) => list.id === listChoice)) form.setValue("listId", firstListId);
++  }, [mode, lists, listChoice, firstListId, form]);
+ 
+   const priority = (
+     <SelectField
+@@ -193,7 +221,9 @@ export function TaskForm({
+         required
+         autoComplete="off"
+         maxLength={TASK_LIMITS.title * 2}
+-        error={message(errors.title)}
++        counterLimit={TASK_LIMITS.title}
++        reserveError
++        error={titleMessage()}
+         {...form.register("title")}
+       />
+       {extraField}
+diff --git a/apps/web/src/components/tasks/tasks.test.tsx b/apps/web/src/components/tasks/tasks.test.tsx
+index 23375e9..8135fe9 100644
+--- a/apps/web/src/components/tasks/tasks.test.tsx
++++ b/apps/web/src/components/tasks/tasks.test.tsx
+@@ -1,4 +1,4 @@
+-import { act, screen, waitFor, within } from "@testing-library/react";
++import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+ import userEvent from "@testing-library/user-event";
+ import type { ComponentProps } from "react";
+ 
+@@ -404,6 +404,50 @@ describe("NewTask", () => {
+     });
+   });
+ 
++  it("names the refused characters and the length limit, and shows a live counter", async () => {
++    const user = userEvent.setup();
++    renderWithQuery(
++      <NewTask
++        homeId={HOME}
++        lists={[{ id: LIST, name: "Renovation" }]}
++        defaultListId={null}
++        labels={[]}
++        members={members}
++        dateFormat="dmy-slash"
++      />,
++    );
++    await user.click(screen.getByTestId("new-task-open"));
++    const title = screen.getByLabelText(/Title/);
++    expect(screen.getByTestId("field-counter")).toHaveTextContent("0 / 200");
++    await user.type(title, "Paint");
++    expect(screen.getByTestId("field-counter")).toHaveTextContent("5 / 200");
++    fireEvent.change(title, { target: { value: "Paint\u200B" } });
++    await user.click(screen.getByRole("button", { name: "Add task" }));
++    expect(await screen.findByText(/characters that cannot be used: U\+200B/)).toBeInTheDocument();
++    fireEvent.change(title, { target: { value: "a".repeat(201) } });
++    await user.click(screen.getByRole("button", { name: "Add task" }));
++    expect(
++      await screen.findByText("Use at most 200 characters; you typed 201."),
++    ).toBeInTheDocument();
++    expect(fetchMock).not.toHaveBeenCalled();
++  });
++
++  it("preselects the first list when none is chosen yet", async () => {
++    const user = userEvent.setup();
++    renderWithQuery(
++      <NewTask
++        homeId={HOME}
++        lists={[{ id: LIST, name: "Renovation" }]}
++        defaultListId="00000000-0000-4000-8000-00000000dead"
++        labels={[]}
++        members={members}
++        dateFormat="dmy-slash"
++      />,
++    );
++    await user.click(screen.getByTestId("new-task-open"));
++    expect(screen.getByLabelText("List")).toHaveValue(LIST);
++  });
++
+   it("cannot be opened without a list by someone who may not create one", () => {
+     renderWithQuery(
+       <NewTask
+diff --git a/apps/web/src/components/ui/dialog.test.tsx b/apps/web/src/components/ui/dialog.test.tsx
+index fd3a267..aa24822 100644
+--- a/apps/web/src/components/ui/dialog.test.tsx
++++ b/apps/web/src/components/ui/dialog.test.tsx
+@@ -51,6 +51,21 @@ describe("Dialog", () => {
+     expect(dialog).toContainElement(document.activeElement as HTMLElement);
+   });
+ 
++  it("starts in the first field of a form dialog, not on the close button", () => {
++    function FormHarness() {
++      return (
++        <Dialog open onClose={() => undefined} title="New list" closeLabel="Close">
++          <label>
++            Name
++            <input type="text" />
++          </label>
++        </Dialog>
++      );
++    }
++    render(<FormHarness />);
++    expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
++  });
++
+   it("closes from the close button and returns focus to the opener", async () => {
+     const onClose = vi.fn();
+     render(<Harness onClose={onClose} />);
+diff --git a/apps/web/src/components/ui/dialog.tsx b/apps/web/src/components/ui/dialog.tsx
+index 8a98956..3be7284 100644
+--- a/apps/web/src/components/ui/dialog.tsx
++++ b/apps/web/src/components/ui/dialog.tsx
+@@ -112,9 +112,12 @@ export function Dialog({
+       }
+       if (!dialog.open) {
+         dialog.showModal();
+-        // A body taller than the dialog makes the scroll container itself focusable, and the
+-        // browser may then start there. Start on the Close button instead, as for a short dialog.
+-        if (document.activeElement === scrollRef.current) closeRef.current?.focus();
++        // The browser starts on the first focusable control, which is the Close button (it comes
++        // first in the markup). A form dialog starts in its first field instead, so typing works
++        // at once; a dialog without a field keeps the Close button as the safe start.
++        const field = firstField(scrollRef.current);
++        if (field) field.focus();
++        else if (document.activeElement === scrollRef.current) closeRef.current?.focus();
+       }
+     } else if (dialog.open) {
+       dialog.close();
+@@ -225,6 +228,14 @@ export function Dialog({
+   );
+ }
+ 
++const FIELD_SELECTOR =
++  "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled]), select:not([disabled]), textarea:not([disabled])";
++
++/** The first enabled text-like field in the dialog body, skipping the header's Close button. */
++function firstField(container: HTMLElement | null): HTMLElement | null {
++  return container?.querySelector<HTMLElement>(FIELD_SELECTOR) ?? null;
++}
++
+ function restoreFocus(opener: { current: HTMLElement | null }) {
+   const target = opener.current;
+   opener.current = null;
+diff --git a/apps/web/src/components/ui/text-field.tsx b/apps/web/src/components/ui/text-field.tsx
+index 7e847b6..806a09d 100644
+--- a/apps/web/src/components/ui/text-field.tsx
++++ b/apps/web/src/components/ui/text-field.tsx
+@@ -1,5 +1,5 @@
+ import { ErrorIcon } from "@madeora/icons";
+-import { useId, type InputHTMLAttributes, type Ref } from "react";
++import { useId, useState, type ChangeEvent, type InputHTMLAttributes, type Ref } from "react";
+ 
+ import { cx } from "./cx";
+ 
+@@ -13,6 +13,16 @@ export interface TextFieldProps extends Omit<
+   readonly description?: string;
+   /** Validation message. When set, the field is marked invalid and the message is linked to it. */
+   readonly error?: string | undefined;
++  /**
++   * Keep room for one line of error text under the field, so showing a message does not push the
++   * form down.
++   */
++  readonly reserveError?: boolean;
++  /**
++   * Show a live "typed / limit" counter under the field. The input is not capped at the limit
++   * (pasted text is checked and reported instead of cut off silently).
++   */
++  readonly counterLimit?: number;
+   readonly className?: string;
+   readonly ref?: Ref<HTMLInputElement>;
+ }
+@@ -25,13 +35,19 @@ export function TextField({
+   label,
+   description,
+   error,
++  reserveError = false,
++  counterLimit,
+   required,
+   className,
++  onChange,
+   ref,
+   type = "text",
+   ...rest
+ }: TextFieldProps) {
+   const id = useId();
++  const [typed, setTyped] = useState(() =>
++    counterLimit !== undefined ? countCharacters(String(rest.defaultValue ?? rest.value ?? "")) : 0,
++  );
+   const descriptionId = description ? `${id}-description` : undefined;
+   const errorId = error ? `${id}-error` : undefined;
+   const describedBy = [descriptionId, errorId].filter(Boolean).join(" ") || undefined;
+@@ -53,6 +69,10 @@ export function TextField({
+       ) : null}
+       <input
+         {...rest}
++        onChange={(event: ChangeEvent<HTMLInputElement>) => {
++          if (counterLimit !== undefined) setTyped(countCharacters(event.target.value));
++          onChange?.(event);
++        }}
+         ref={ref}
+         id={id}
+         type={type}
+@@ -66,12 +86,33 @@ export function TextField({
+           error ? "border-danger" : "border-line-control",
+         )}
+       />
+-      {error ? (
+-        <p id={errorId} className="flex items-start gap-1.5 text-helper text-danger">
+-          <ErrorIcon size="sm" className="mt-0.5 shrink-0" />
+-          <span>{error}</span>
+-        </p>
++      {error || reserveError || counterLimit !== undefined ? (
++        <div className={cx("flex items-start justify-between gap-3", reserveError && "min-h-5")}>
++          {error ? (
++            <p id={errorId} className="flex items-start gap-1.5 text-helper text-danger">
++              <ErrorIcon size="sm" className="mt-0.5 shrink-0" />
++              <span>{error}</span>
++            </p>
++          ) : (
++            <span />
++          )}
++          {counterLimit !== undefined ? (
++            <span
++              className={cx(
++                "ms-auto shrink-0 text-helper tabular-nums",
++                typed > counterLimit ? "text-danger" : "text-fg-muted",
++              )}
++              data-testid="field-counter"
++            >
++              {typed} / {counterLimit}
++            </span>
++          ) : null}
++        </div>
+       ) : null}
+     </div>
+   );
+ }
++
++function countCharacters(value: string): number {
++  return Array.from(value).length;
++}
+diff --git a/apps/web/src/i18n/messages/en.json b/apps/web/src/i18n/messages/en.json
+index fc987c2..f236d21 100644
+--- a/apps/web/src/i18n/messages/en.json
++++ b/apps/web/src/i18n/messages/en.json
+@@ -89,6 +89,7 @@
+     "notificationsEmpty": "New notifications will show here.",
+     "notificationsAll": "All notifications",
+     "memberNoName": "Member without a name",
++    "memberSelfNoName": "You",
+     "memberYou": "(you)",
+     "membersAll": "All members",
+     "unavailableTitle": "Widget unavailable",
+@@ -877,6 +878,7 @@
+     "noMatchTitle": "No members match",
+     "noMatchDescription": "Nobody in this Home has the roles you chose.",
+     "listLabel": "Members of this Home",
++    "selfNoName": "You",
+     "noName": "Member without a name",
+     "you": "(you)",
+     "joined": "joined {date}",
+@@ -1893,6 +1895,8 @@
+     "fieldAssigneesHelp": "Any assignee can complete the task for everyone.",
+     "fieldRequired": "Enter a name or text.",
+     "fieldTooLong": "This is too long.",
++    "fieldTooLongMax": "Use at most {max} characters; you typed {count}.",
++    "fieldInvalidCharactersNamed": "This contains characters that cannot be used: {characters}. Remove them and try again.",
+     "fieldInvalidCharacters": "This contains characters that cannot be used.",
+     "fieldDateOrder": "The due date cannot be before the start date.",
+     "fieldInvalid": "Check this field.",
+@@ -5793,6 +5797,8 @@
+     "unitOptionCustom": "Other (type a label)",
+     "fieldCustomUnit": "Unit label",
+     "fieldCustomUnitHint": "For example books or €, at most {max} characters.",
++    "unitOptionChoose": "Choose a unit",
++    "fieldUnitChoose": "Choose a unit for your target.",
+     "fieldUnitRequired": "Enter a unit label.",
+     "fieldTarget": "Target",
+     "fieldTargetHint": "Above 0, at most 3 decimals.",
+diff --git a/apps/web/src/i18n/messages/nl.json b/apps/web/src/i18n/messages/nl.json
+index bdcd7a1..f32775f 100644
+--- a/apps/web/src/i18n/messages/nl.json
++++ b/apps/web/src/i18n/messages/nl.json
+@@ -89,6 +89,7 @@
+     "notificationsEmpty": "Nieuwe meldingen verschijnen hier.",
+     "notificationsAll": "Alle meldingen",
+     "memberNoName": "Lid zonder naam",
++    "memberSelfNoName": "Jij",
+     "memberYou": "(jij)",
+     "membersAll": "Alle leden",
+     "unavailableTitle": "Widget niet beschikbaar",
+@@ -877,6 +878,7 @@
+     "noMatchTitle": "Geen leden gevonden",
+     "noMatchDescription": "Niemand in dit Home heeft de rollen die je koos.",
+     "listLabel": "Leden van dit Home",
++    "selfNoName": "Jij",
+     "noName": "Lid zonder naam",
+     "you": "(jij)",
+     "joined": "lid sinds {date}",
+@@ -1893,6 +1895,8 @@
+     "fieldAssigneesHelp": "Elke toegewezen persoon kan de taak voor iedereen afronden.",
+     "fieldRequired": "Vul een naam of tekst in.",
+     "fieldTooLong": "Dit is te lang.",
++    "fieldTooLongMax": "Gebruik hoogstens {max} tekens; je hebt er {count} getypt.",
++    "fieldInvalidCharactersNamed": "Dit bevat tekens die niet kunnen worden gebruikt: {characters}. Verwijder ze en probeer opnieuw.",
+     "fieldInvalidCharacters": "Dit bevat tekens die niet kunnen worden gebruikt.",
+     "fieldDateOrder": "De vervaldatum kan niet voor de begindatum liggen.",
+     "fieldInvalid": "Controleer dit veld.",
+@@ -5793,6 +5797,8 @@
+     "unitOptionCustom": "Andere (typ een label)",
+     "fieldCustomUnit": "Label van de eenheid",
+     "fieldCustomUnitHint": "Bijvoorbeeld boeken of €, hoogstens {max} tekens.",
++    "unitOptionChoose": "Kies een eenheid",
++    "fieldUnitChoose": "Kies een eenheid voor je doelwaarde.",
+     "fieldUnitRequired": "Vul een label voor de eenheid in.",
+     "fieldTarget": "Doelwaarde",
+     "fieldTargetHint": "Boven 0, hoogstens 3 decimalen.",
+diff --git a/apps/web/src/names/visible-name.test.ts b/apps/web/src/names/visible-name.test.ts
+index f5db3fe..1e5d93e 100644
+--- a/apps/web/src/names/visible-name.test.ts
++++ b/apps/web/src/names/visible-name.test.ts
+@@ -1,4 +1,4 @@
+-import { nameProblem, normalizeName } from "./visible-name";
++import { nameProblem, normalizeName, offendingCharacters } from "./visible-name";
+ import { acceptedNames, refusedNames } from "./visible-name-cases";
+ 
+ describe("normalizeName", () => {
+@@ -23,3 +23,12 @@ describe("nameProblem", () => {
+     expect(nameProblem("\u{1F3E0}".repeat(51), 50)).toBe("tooLong");
+   });
+ });
++
++describe("offendingCharacters", () => {
++  it("names hidden characters by code point, once each", () => {
++    expect(offendingCharacters("a\u{200B}b\u{200B}\u{202E}")).toEqual(["U+200B", "U+202E"]);
++  });
++  it("names nothing for an acceptable name", () => {
++    expect(offendingCharacters("Café \u{1F468}\u{200D}\u{1F469}")).toEqual([]);
++  });
++});
+diff --git a/apps/web/src/names/visible-name.ts b/apps/web/src/names/visible-name.ts
+index da71cc5..7f6916b 100644
+--- a/apps/web/src/names/visible-name.ts
++++ b/apps/web/src/names/visible-name.ts
+@@ -85,3 +85,30 @@ export function nameProblem(name: string, maxLength: number): NameProblem | null
+   }
+   return null;
+ }
++
++/**
++ * The characters that make `nameProblem` answer "invalid", for an error message that names them:
++ * each hidden or misplaced character as `U+XXXX` (it cannot be shown), without repeats. Empty when
++ * the problem is not a single character (a name with nothing visible in it).
++ */
++export function offendingCharacters(name: string): string[] {
++  const found = new Set<string>();
++  const points = Array.from(name, (character) => character.codePointAt(0) ?? 0);
++  for (const [index, codePoint] of points.entries()) {
++    const character = String.fromCodePoint(codePoint);
++    const neighbours = [points[index - 1], points[index + 1]];
++    const lonely =
++      (joiners.has(codePoint) || isVariationSelector(codePoint)) &&
++      neighbours.some((n) => n === undefined || whitespace.test(String.fromCodePoint(n)));
++    if (
++      lonely ||
++      (!joiners.has(codePoint) &&
++        !isVariationSelector(codePoint) &&
++        !isTag(codePoint) &&
++        hidden.test(character))
++    ) {
++      found.add(`U+${codePoint.toString(16).toUpperCase().padStart(4, "0")}`);
++    }
++  }
++  return [...found];
++}

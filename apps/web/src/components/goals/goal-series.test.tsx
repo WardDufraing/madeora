@@ -293,6 +293,7 @@ describe("creating a recurring goal", () => {
       />,
     );
     await user.type(screen.getByLabelText(/Title/), "Read");
+    await user.selectOptions(screen.getByLabelText("Unit"), "pages");
     await user.type(screen.getByLabelText(/^Target/), "100");
     await user.selectOptions(screen.getByLabelText(/Repeat/), "weekly");
     expect(screen.getByLabelText(/Week starts on/)).toHaveValue("sunday");

@@ -1,4 +1,4 @@
-import { nameProblem, normalizeName } from "./visible-name";
+import { nameProblem, normalizeName, offendingCharacters } from "./visible-name";
 import { acceptedNames, refusedNames } from "./visible-name-cases";
 
 describe("normalizeName", () => {
@@ -21,5 +21,14 @@ describe("nameProblem", () => {
   it("counts characters, not UTF-16 units, against the limit", () => {
     expect(nameProblem("a".repeat(51), 50)).toBe("tooLong");
     expect(nameProblem("\u{1F3E0}".repeat(51), 50)).toBe("tooLong");
+  });
+});
+
+describe("offendingCharacters", () => {
+  it("names hidden characters by code point, once each", () => {
+    expect(offendingCharacters("a\u{200B}b\u{200B}\u{202E}")).toEqual(["U+200B", "U+202E"]);
+  });
+  it("names nothing for an acceptable name", () => {
+    expect(offendingCharacters("Café \u{1F468}\u{200D}\u{1F469}")).toEqual([]);
   });
 });

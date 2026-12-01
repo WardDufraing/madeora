@@ -1,5 +1,5 @@
 import { ErrorIcon } from "@madeora/icons";
-import { useId, type InputHTMLAttributes, type Ref } from "react";
+import { useId, useState, type ChangeEvent, type InputHTMLAttributes, type Ref } from "react";
 
 import { cx } from "./cx";
 
@@ -13,6 +13,16 @@ export interface TextFieldProps extends Omit<
   readonly description?: string;
   /** Validation message. When set, the field is marked invalid and the message is linked to it. */
   readonly error?: string | undefined;
+  /**
+   * Keep room for one line of error text under the field, so showing a message does not push the
+   * form down.
+   */
+  readonly reserveError?: boolean;
+  /**
+   * Show a live "typed / limit" counter under the field. The input is not capped at the limit
+   * (pasted text is checked and reported instead of cut off silently).
+   */
+  readonly counterLimit?: number;
   readonly className?: string;
   readonly ref?: Ref<HTMLInputElement>;
 }
@@ -25,16 +35,25 @@ export function TextField({
   label,
   description,
   error,
+  reserveError = false,
+  counterLimit,
   required,
   className,
+  onChange,
   ref,
   type = "text",
   ...rest
 }: TextFieldProps) {
   const id = useId();
+  const [typed, setTyped] = useState(() =>
+    counterLimit !== undefined
+      ? countCharacters(String(rest.defaultValue ?? rest.value ?? "").trim())
+      : 0,
+  );
   const descriptionId = description ? `${id}-description` : undefined;
   const errorId = error ? `${id}-error` : undefined;
-  const describedBy = [descriptionId, errorId].filter(Boolean).join(" ") || undefined;
+  const counterId = counterLimit !== undefined ? `${id}-counter` : undefined;
+  const describedBy = [descriptionId, counterId, errorId].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className={cx("flex min-w-0 flex-col gap-1.5", className)}>
@@ -53,6 +72,10 @@ export function TextField({
       ) : null}
       <input
         {...rest}
+        onChange={(event: ChangeEvent<HTMLInputElement>) => {
+          if (counterLimit !== undefined) setTyped(countCharacters(event.target.value.trim()));
+          onChange?.(event);
+        }}
         ref={ref}
         id={id}
         type={type}
@@ -66,12 +89,34 @@ export function TextField({
           error ? "border-danger" : "border-line-control",
         )}
       />
-      {error ? (
-        <p id={errorId} className="flex items-start gap-1.5 text-helper text-danger">
-          <ErrorIcon size="sm" className="mt-0.5 shrink-0" />
-          <span>{error}</span>
-        </p>
+      {error || reserveError || counterLimit !== undefined ? (
+        <div className={cx("flex items-start justify-between gap-3", reserveError && "min-h-5")}>
+          {error ? (
+            <p id={errorId} className="flex items-start gap-1.5 text-helper text-danger">
+              <ErrorIcon size="sm" className="mt-0.5 shrink-0" />
+              <span>{error}</span>
+            </p>
+          ) : (
+            <span />
+          )}
+          {counterLimit !== undefined ? (
+            <span
+              className={cx(
+                "ms-auto shrink-0 text-helper tabular-nums",
+                typed > counterLimit ? "text-danger" : "text-fg-muted",
+              )}
+              id={counterId}
+              data-testid="field-counter"
+            >
+              {typed} / {counterLimit}
+            </span>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );
+}
+
+function countCharacters(value: string): number {
+  return Array.from(value).length;
 }

@@ -51,6 +51,42 @@ describe("Dialog", () => {
     expect(dialog).toContainElement(document.activeElement as HTMLElement);
   });
 
+  it("starts in the first field of a form dialog, not on the close button", () => {
+    function FormHarness() {
+      return (
+        <Dialog open onClose={() => undefined} title="New list" closeLabel="Close">
+          <label>
+            Name
+            <input type="text" />
+          </label>
+        </Dialog>
+      );
+    }
+    render(<FormHarness />);
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
+  });
+
+  it("keeps the close button as the start when the dialog has no field", () => {
+    render(
+      <Dialog open onClose={() => undefined} title="Info" closeLabel="Close">
+        <p>Read only</p>
+      </Dialog>,
+    );
+    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+  });
+
+  it("starts on an element marked data-autofocus, and skips a disabled first field", () => {
+    render(
+      <Dialog open onClose={() => undefined} title="Form" closeLabel="Close">
+        <input aria-label="Off" disabled />
+        <select aria-label="Pick" data-autofocus>
+          <option>a</option>
+        </select>
+      </Dialog>,
+    );
+    expect(screen.getByRole("combobox", { name: "Pick" })).toHaveFocus();
+  });
+
   it("closes from the close button and returns focus to the opener", async () => {
     const onClose = vi.fn();
     render(<Harness onClose={onClose} />);

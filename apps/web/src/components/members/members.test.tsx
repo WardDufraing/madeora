@@ -211,7 +211,7 @@ function member(
   return { membershipId: id, role, name, joinedAt, isSelf: false, accentColor: null, ...extra };
 }
 
-const members = [
+const defaultMembers = [
   member("m1", "owner", "Bram", "2026-10-01T08:00:00Z", { accentColor: "#2563eb" }),
   member("m2", "member", "Alex", "2026-10-02T08:00:00Z", { isSelf: true, accentColor: "#2563eb" }),
   member("m3", "member", "alex", "2026-10-03T08:00:00Z", { accentColor: "#2563eb" }),
@@ -221,6 +221,7 @@ const members = [
 async function renderDirectory(
   params: { sort?: string; role?: string | string[] } = {},
   manageable: ReadonlySet<string> = new Set(),
+  members: readonly DirectoryMember[] = defaultMembers,
 ) {
   const query = parseDirectoryQuery(params);
   const collator = nameCollator("en");
@@ -291,6 +292,16 @@ describe("MemberDirectory", () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
+  it('calls a nameless viewer "You", not a member without a name', async () => {
+    await renderDirectory({}, new Set(), [
+      member("s1", "owner", null, "2026-10-01T08:00:00Z", { isSelf: true }),
+    ]);
+    const name = screen.getByTestId("member-name");
+    expect(name).toHaveTextContent("You");
+    expect(name).not.toHaveTextContent("(you)");
+    expect(name).not.toHaveTextContent("without a name");
+  });
+
   it("links the members the viewer may manage to their page (S12)", async () => {
     const { container } = await renderDirectory({}, new Set(["m3", "m4"]));
     const links = screen.getAllByTestId("manage-member-link");
@@ -321,7 +332,7 @@ describe("MemberDirectory", () => {
     const ui = await MemberDirectory({
       homeId: HOME_ID,
       shown: [],
-      all: members,
+      all: defaultMembers,
       total: 4,
       query,
       sharedNames: new Set(),
