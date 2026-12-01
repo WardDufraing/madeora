@@ -1,4 +1,4 @@
-import { expect, test as base, type Page } from "@playwright/test";
+import { expect, test as base, type Locator, type Page } from "@playwright/test";
 import { createRequire } from "node:module";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
@@ -45,6 +45,18 @@ export const test = base.extend<{
 });
 
 export { expect };
+
+/**
+ * Clicks `trigger` until `shown` is visible. Server-rendered buttons can be clicked before React
+ * has hydrated, and such a click does nothing; unlike a fixed wait, this retries until the click
+ * has taken effect. Use it for a control that opens something, never for one that changes data.
+ */
+export async function clickUntilVisible(trigger: Locator, shown: Locator): Promise<void> {
+  await expect(async () => {
+    await trigger.click({ timeout: 2_000 });
+    await expect(shown).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 30_000 });
+}
 
 /** Waits for enter animations and transitions to finish, so colours are measured at rest. */
 export async function settle(page: Page) {
