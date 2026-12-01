@@ -1,3 +1,5 @@
+"use client";
+
 import { ErrorIcon } from "@madeora/icons";
 import { useId, useState, type ChangeEvent, type InputHTMLAttributes, type Ref } from "react";
 
