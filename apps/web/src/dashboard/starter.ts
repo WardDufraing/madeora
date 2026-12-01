@@ -56,17 +56,17 @@ export const personalStarterLayout: DashboardLayout = {
   ],
   placements: {
     lg: [
-      { id: P_ACTIONS, x: 0, y: 0, w: 6, h: 2 },
-      { id: P_NOTIFICATIONS, x: 0, y: 2, w: 6, h: 4 },
+      { id: P_ACTIONS, x: 0, y: 0, w: 6, h: 3 },
+      { id: P_NOTIFICATIONS, x: 0, y: 3, w: 6, h: 4 },
       { id: P_TASKS, x: 6, y: 0, w: 6, h: 4 },
       { id: P_EVENTS, x: 6, y: 4, w: 6, h: 4 },
     ],
     // On a phone and a tablet the tasks and the upcoming events are small cards side by side.
     md: [
-      { id: P_ACTIONS, x: 0, y: 0, w: 6, h: 2 },
-      { id: P_TASKS, x: 0, y: 2, w: 3, h: 4 },
-      { id: P_EVENTS, x: 3, y: 2, w: 3, h: 4 },
-      { id: P_NOTIFICATIONS, x: 0, y: 6, w: 6, h: 4 },
+      { id: P_ACTIONS, x: 0, y: 0, w: 6, h: 3 },
+      { id: P_TASKS, x: 0, y: 3, w: 3, h: 4 },
+      { id: P_EVENTS, x: 3, y: 3, w: 3, h: 4 },
+      { id: P_NOTIFICATIONS, x: 0, y: 7, w: 6, h: 4 },
     ],
     sm: stacked([
       { id: P_ACTIONS, h: 3 },
@@ -91,18 +91,18 @@ export const homeStarterLayout: DashboardLayout = {
   placements: {
     lg: [
       { id: H_WELCOME, x: 0, y: 0, w: 6, h: 2 },
-      { id: H_ACTIONS, x: 6, y: 0, w: 6, h: 2 },
-      { id: H_MEMBERS, x: 0, y: 2, w: 6, h: 4 },
+      { id: H_ACTIONS, x: 6, y: 0, w: 6, h: 3 },
+      { id: H_MEMBERS, x: 0, y: 2, w: 6, h: 3 },
     ],
     md: [
       { id: H_WELCOME, x: 0, y: 0, w: 6, h: 2 },
-      { id: H_ACTIONS, x: 0, y: 2, w: 6, h: 2 },
-      { id: H_MEMBERS, x: 0, y: 4, w: 6, h: 4 },
+      { id: H_ACTIONS, x: 0, y: 2, w: 6, h: 3 },
+      { id: H_MEMBERS, x: 0, y: 5, w: 6, h: 3 },
     ],
     sm: stacked([
       { id: H_WELCOME, h: 2 },
       { id: H_ACTIONS, h: 3 },
-      { id: H_MEMBERS, h: 4 },
+      { id: H_MEMBERS, h: 3 },
     ]),
   },
 };
@@ -161,14 +161,14 @@ export const personalFocusLayout: DashboardLayout = {
   ],
   placements: {
     lg: [
-      { id: PF_ACTIONS, x: 0, y: 0, w: 12, h: 2 },
-      { id: PF_TASKS, x: 0, y: 2, w: 8, h: 6 },
-      { id: PF_EVENTS, x: 8, y: 2, w: 4, h: 6 },
+      { id: PF_ACTIONS, x: 0, y: 0, w: 12, h: 3 },
+      { id: PF_TASKS, x: 0, y: 3, w: 8, h: 6 },
+      { id: PF_EVENTS, x: 8, y: 3, w: 4, h: 6 },
     ],
     md: [
-      { id: PF_ACTIONS, x: 0, y: 0, w: 6, h: 2 },
-      { id: PF_TASKS, x: 0, y: 2, w: 6, h: 6 },
-      { id: PF_EVENTS, x: 0, y: 8, w: 6, h: 4 },
+      { id: PF_ACTIONS, x: 0, y: 0, w: 6, h: 3 },
+      { id: PF_TASKS, x: 0, y: 3, w: 6, h: 6 },
+      { id: PF_EVENTS, x: 0, y: 9, w: 6, h: 4 },
     ],
     sm: stacked([
       { id: PF_ACTIONS, h: 3 },
@@ -197,19 +197,19 @@ export const homeProgressLayout: DashboardLayout = {
       { id: HP_WELCOME, x: 0, y: 0, w: 12, h: 2 },
       { id: HP_PROGRESS, x: 0, y: 2, w: 12, h: 4 },
       { id: HP_TASKS, x: 0, y: 6, w: 6, h: 4 },
-      { id: HP_MEMBERS, x: 6, y: 6, w: 6, h: 4 },
+      { id: HP_MEMBERS, x: 6, y: 6, w: 6, h: 3 },
     ],
     md: [
       { id: HP_WELCOME, x: 0, y: 0, w: 6, h: 2 },
       { id: HP_PROGRESS, x: 0, y: 2, w: 6, h: 5 },
       { id: HP_TASKS, x: 0, y: 7, w: 3, h: 4 },
-      { id: HP_MEMBERS, x: 3, y: 7, w: 3, h: 4 },
+      { id: HP_MEMBERS, x: 3, y: 7, w: 3, h: 3 },
     ],
     sm: stacked([
       { id: HP_WELCOME, h: 2 },
       { id: HP_PROGRESS, h: 7 },
       { id: HP_TASKS, h: 5 },
-      { id: HP_MEMBERS, h: 4 },
+      { id: HP_MEMBERS, h: 3 },
     ]),
   },
 };

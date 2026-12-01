@@ -753,68 +753,6 @@ export function DashboardEditor({
         {t("editingSize", { size: t(sizeKey[breakpoint]) })} {t("editHelp")}
       </FormAlert>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <EditorPanel title={t("panelSelected")}>
-          {selected ? (
-            <SelectedWidget
-              widget={selected}
-              contextHomeId={
-                target.kind === "home" ? target.homeId : (selected.source?.homeId ?? null)
-              }
-              title={titleOf(selected)}
-              placements={placements}
-              breakpoint={breakpoint}
-              onMove={(direction) => {
-                move(selected.id, direction);
-              }}
-              onResize={(direction) => {
-                resize(selected.id, selected.type, direction);
-              }}
-              onPreset={(preset) => {
-                applyPreset(selected, preset);
-              }}
-              onConfig={(config) => {
-                updateWidget(selected.id, { config });
-              }}
-              onToggleHidden={() => {
-                toggleHidden(selected);
-              }}
-              onRemove={() => {
-                remove(selected);
-              }}
-            />
-          ) : (
-            <p className="text-body text-fg-muted">{t("selectHint")}</p>
-          )}
-        </EditorPanel>
-
-        <EditorPanel title={t("panelLayout")}>
-          <LayoutTools
-            target={target}
-            templates={templates.options}
-            templatesLoading={templates.loading}
-            templatesFailed={templates.error !== null}
-            templateName={templateName}
-            dirty={dirty}
-            canUndo={canUndo}
-            pending={pending}
-            failureMessage={failureMessage}
-            onApply={(option) => {
-              setConfirmation({ kind: "apply", option });
-            }}
-            onReset={() => {
-              setConfirmation({ kind: "reset" });
-            }}
-            onUndo={() => {
-              void commitNow({ kind: "undo" });
-            }}
-            onHistory={() => {
-              setHistoryOpen(true);
-            }}
-          />
-        </EditorPanel>
-      </div>
-
       {breakpoint === "sm" ? (
         <div role="group" aria-label={t("arrangeAs")} className="flex gap-2">
           {[false, true].map((list) => (
@@ -975,6 +913,69 @@ export function DashboardEditor({
         {draft.widgets.length === 0 ? (
           <p className="text-body text-fg-muted">{t("editEmpty")}</p>
         ) : null}
+      </div>
+
+      {/* Below the grid, so the widgets being edited stay in view (review finding 11). */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <EditorPanel title={t("panelSelected")}>
+          {selected ? (
+            <SelectedWidget
+              widget={selected}
+              contextHomeId={
+                target.kind === "home" ? target.homeId : (selected.source?.homeId ?? null)
+              }
+              title={titleOf(selected)}
+              placements={placements}
+              breakpoint={breakpoint}
+              onMove={(direction) => {
+                move(selected.id, direction);
+              }}
+              onResize={(direction) => {
+                resize(selected.id, selected.type, direction);
+              }}
+              onPreset={(preset) => {
+                applyPreset(selected, preset);
+              }}
+              onConfig={(config) => {
+                updateWidget(selected.id, { config });
+              }}
+              onToggleHidden={() => {
+                toggleHidden(selected);
+              }}
+              onRemove={() => {
+                remove(selected);
+              }}
+            />
+          ) : (
+            <p className="text-body text-fg-muted">{t("selectHint")}</p>
+          )}
+        </EditorPanel>
+
+        <EditorPanel title={t("panelLayout")}>
+          <LayoutTools
+            target={target}
+            templates={templates.options}
+            templatesLoading={templates.loading}
+            templatesFailed={templates.error !== null}
+            templateName={templateName}
+            dirty={dirty}
+            canUndo={canUndo}
+            pending={pending}
+            failureMessage={failureMessage}
+            onApply={(option) => {
+              setConfirmation({ kind: "apply", option });
+            }}
+            onReset={() => {
+              setConfirmation({ kind: "reset" });
+            }}
+            onUndo={() => {
+              void commitNow({ kind: "undo" });
+            }}
+            onHistory={() => {
+              setHistoryOpen(true);
+            }}
+          />
+        </EditorPanel>
       </div>
 
       <WidgetGallery

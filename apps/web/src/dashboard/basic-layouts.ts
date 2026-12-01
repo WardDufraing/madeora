@@ -93,29 +93,29 @@ function build(group: string, items: readonly Item[]): DashboardLayout {
 
 /** Smaller cards, three across: more at a glance. */
 export const personalCompactLayout = build("1", [
-  { type: "quick-actions", x: 0, y: 0, w: 12, h: 2 },
-  { type: "tasks", x: 0, y: 2, w: 4, h: 4 },
-  { type: "upcoming-events", x: 4, y: 2, w: 4, h: 4 },
-  { type: "notifications", x: 8, y: 2, w: 4, h: 4 },
+  { type: "quick-actions", x: 0, y: 0, w: 12, h: 3 },
+  { type: "tasks", x: 0, y: 3, w: 4, h: 4 },
+  { type: "upcoming-events", x: 4, y: 3, w: 4, h: 4 },
+  { type: "notifications", x: 8, y: 3, w: 4, h: 4 },
 ]);
 
 export const homeCompactLayout = build("4", [
   { type: "welcome", x: 0, y: 0, w: 6, h: 2 },
-  { type: "quick-actions", x: 6, y: 0, w: 6, h: 2 },
-  { type: "tasks", x: 0, y: 2, w: 4, h: 4 },
-  { type: "home-chores", x: 4, y: 2, w: 4, h: 4 },
-  { type: "upcoming-events", x: 8, y: 2, w: 4, h: 4 },
+  { type: "quick-actions", x: 6, y: 0, w: 6, h: 3 },
+  { type: "tasks", x: 0, y: 3, w: 4, h: 4 },
+  { type: "home-chores", x: 4, y: 3, w: 4, h: 4 },
+  { type: "upcoming-events", x: 8, y: 3, w: 4, h: 4 },
 ]);
 
 /** Chores first, with the week's points underneath. */
 export const homeChoresLayout = build("5", [
   { type: "welcome", x: 0, y: 0, w: 6, h: 2 },
-  { type: "quick-actions", x: 6, y: 0, w: 6, h: 2 },
-  { type: "my-chores", x: 0, y: 2, w: 6, h: 4 },
-  { type: "home-chores", x: 6, y: 2, w: 6, h: 4 },
-  { type: "weekly-points", x: 0, y: 6, w: 4, h: 3 },
-  { type: "points-leaderboard", x: 4, y: 6, w: 4, h: 3 },
-  { type: "tasks", x: 8, y: 6, w: 4, h: 3 },
+  { type: "quick-actions", x: 6, y: 0, w: 6, h: 3 },
+  { type: "my-chores", x: 0, y: 3, w: 6, h: 4 },
+  { type: "home-chores", x: 6, y: 3, w: 6, h: 4 },
+  { type: "weekly-points", x: 0, y: 7, w: 4, h: 3 },
+  { type: "points-leaderboard", x: 4, y: 7, w: 4, h: 3 },
+  { type: "tasks", x: 8, y: 7, w: 4, h: 3 },
 ]);
 
 /** Planning: what is coming up, the tasks, and the meals and shopping behind them. */

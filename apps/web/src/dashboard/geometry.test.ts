@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  placeNew,
   emptySlots,
   hasOverlap,
   moveInStack,
@@ -178,5 +179,27 @@ describe("Add widget here (decision 3)", () => {
     expect(at(tight, "n")).toMatchObject({ x: 0, y: 4, w: 6, h: 4 });
     expect(at(tight, "d")).toMatchObject({ y: 8 });
     expect(hasOverlap(tight)).toBe(false);
+  });
+});
+
+describe("placeNew (first free spot)", () => {
+  const a = { id: "a", x: 0, y: 0, w: 6, h: 2 };
+  it("fills the first gap that fits on the desktop grid, beside related widgets", () => {
+    const next = placeNew([a], "n", "mini-ring", "lg");
+    expect(next.find((p) => p.id === "n")).toMatchObject({ x: 6, y: 0, w: 3 });
+    expect(hasOverlap(next)).toBe(false);
+  });
+
+  it("goes below everything when nothing fits, and always on the phone list", () => {
+    const full = [{ id: "a", x: 0, y: 0, w: 12, h: 2 }];
+    expect(placeNew(full, "n", "tasks", "lg").find((p) => p.id === "n")).toMatchObject({
+      x: 0,
+      y: 2,
+    });
+    const stack = [{ id: "a", x: 0, y: 0, w: 1, h: 3 }];
+    expect(placeNew(stack, "n", "tasks", "sm").find((p) => p.id === "n")).toMatchObject({
+      x: 0,
+      y: 3,
+    });
   });
 });
