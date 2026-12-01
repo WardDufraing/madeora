@@ -190,6 +190,11 @@ describe("placeNew (first free spot)", () => {
     expect(hasOverlap(next)).toBe(false);
   });
 
+  it("fills the first gap on the tablet grid too", () => {
+    const next = placeNew([{ id: "a", x: 0, y: 0, w: 3, h: 2 }], "n", "mini-ring", "md");
+    expect(next.find((p) => p.id === "n")).toMatchObject({ x: 3, y: 0, w: 3 });
+  });
+
   it("goes below everything when nothing fits, and always on the phone list", () => {
     const full = [{ id: "a", x: 0, y: 0, w: 12, h: 2 }];
     expect(placeNew(full, "n", "tasks", "lg").find((p) => p.id === "n")).toMatchObject({

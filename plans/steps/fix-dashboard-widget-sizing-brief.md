@@ -21,3 +21,6 @@ Local: prettier, eslint, tsc, vitest on `src/dashboard` and `src/components/dash
 - Mini ring cards are compact: no visible title (kept as accessible name, `sr-only`), menu button floats top-right, only ring and goal/habit name show.
 - Widget menu was clipped by the card (`overflow-hidden` on the frame). Removed it; the body still scrolls itself. An open menu raises the card and its grid item (`z-30`) above neighbours.
 - Not verified in a real browser (no seeded Supabase locally); to be checked on the Vercel preview at phone and desktop width.
+
+## Review (reviews/steps/fix-dashboard-widget-sizing-review.md): PASS, 0 blocker/high
+Addressed: tests for old 2-column mini rings (readLayout clamps them, checkLayout valid) and placeNew on tablet. Left as known LOW/MEDIUM: gallery/WidgetFrame compact component tests, `has-[aria-expanded]` also lifts cards with other disclosures, `pt-8` on compact cards without a menu, visual check on preview.

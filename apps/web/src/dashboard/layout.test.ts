@@ -348,6 +348,25 @@ describe("readLayout", () => {
   });
 });
 
+describe("saved mini rings from before the wider minimum", () => {
+  it("reads a 2-column mini ring as a valid layout without overlap", () => {
+    const layout = withWidget(withWidget(emptyLayout(), "mini-ring"), "welcome");
+    const [ring] = layout.widgets.map((w) => w.id);
+    const old = {
+      ...layout,
+      placements: {
+        ...layout.placements,
+        lg: layout.placements.lg.map((p) => (p.id === ring ? { ...p, w: 2 } : p)),
+        md: layout.placements.md.map((p) => (p.id === ring ? { ...p, w: 2 } : p)),
+      },
+    };
+    const read = readLayout(old, "personal").layout;
+    expect(read.placements.lg.find((p) => p.id === ring)?.w).toBe(3);
+    expect(read.placements.md.find((p) => p.id === ring)?.w).toBe(3);
+    expect(checkLayout(read, personal).ok).toBe(true);
+  });
+});
+
 describe("editing", () => {
   it("adds in the first free spot; removing keeps the gap on desktop and closes it on the phone", () => {
     let layout = withWidget(emptyLayout(), "welcome");
