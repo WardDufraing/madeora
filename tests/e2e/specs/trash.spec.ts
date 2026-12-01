@@ -69,7 +69,7 @@ test("personal trash: list, restore, a conflict, bulk, delete permanently and em
   sql(`update private.trash_samples set slot = 'front' where id = :'id'::uuid;`, { id: blocker });
 
   // Reached from personal settings, not the sidebar.
-  await page.goto("/settings");
+  await page.goto("/settings#data");
   await page.getByTestId("trash-link").click();
   await expect(page).toHaveURL(/\/settings\/trash$/);
   await expect(page.getByRole("heading", { level: 1, name: "Trash" })).toBeVisible();

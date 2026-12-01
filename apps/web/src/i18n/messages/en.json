@@ -472,7 +472,7 @@
   },
   "Settings": {
     "sectionsLabel": "Settings sections",
-    "jumpTo": "Jump to section",
+    "backToSettings": "Back to all settings",
     "groupProfile": "Account",
     "groupAppearance": "Appearance",
     "groupSecurity": "Security and privacy",

@@ -17,7 +17,7 @@ test("settings lead to Google Calendar, which says it is not available here", as
 }) => {
   const account = await registerConfirmed(baseURL ?? "");
   await signIn(page, account);
-  await page.goto("/settings");
+  await page.goto("/settings#connections");
   await page.getByTestId("google-calendar-link").click();
   await expect(page).toHaveURL(/\/settings\/google-calendar$/);
   await expect(page.getByRole("heading", { level: 1, name: "Google Calendar" })).toBeVisible();

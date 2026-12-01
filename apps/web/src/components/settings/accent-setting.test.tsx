@@ -55,6 +55,9 @@ describe("AccentSetting", () => {
     await user.click(screen.getByRole("button", { name: "Use the default colour" }));
     expect(await screen.findByText("The default colour is back.")).toBeInTheDocument();
     expect(bodyOf(fetchMock.mock.calls[0]?.[1])).toEqual({ accentColor: null });
+    // The form shows the default again, not the custom colour that was just dropped.
+    expect(screen.getByRole("radio", { name: "Your own colour" })).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: "Purple" })).toBeChecked();
   });
 
   it("treats the palette's purple as the default colour", async () => {
@@ -105,7 +108,9 @@ describe("MemberAvatar", () => {
 
   it("shows a neutral mark without a name", () => {
     render(<MemberAvatar name={null} accentColor={null} locale="en" />);
-    expect(screen.getByTestId("member-avatar")).toHaveTextContent("\u{2022}");
+    const avatar = screen.getByTestId("member-avatar");
+    expect(avatar).toHaveTextContent("");
+    expect(avatar.querySelector("svg")).not.toBeNull();
   });
 });
 

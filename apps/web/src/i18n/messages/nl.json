@@ -472,7 +472,7 @@
   },
   "Settings": {
     "sectionsLabel": "Instellingsonderdelen",
-    "jumpTo": "Ga naar onderdeel",
+    "backToSettings": "Terug naar alle instellingen",
     "groupProfile": "Account",
     "groupAppearance": "Uiterlijk",
     "groupSecurity": "Beveiliging en privacy",

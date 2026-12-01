@@ -66,6 +66,7 @@ test("members see each other's Home names and colours, overrides stay in their H
   await page.getByRole("textbox", { name: /Display name/ }).fill("Alice");
   await page.getByRole("button", { name: "Save" }).first().click();
   await expect(page.getByText("Display name saved.")).toBeVisible();
+  await page.goto("/settings#appearance");
   const accentCard = page.getByRole("region", { name: "Accent colour" });
   await accentCard.getByRole("radio", { name: "Teal", exact: true }).check();
   await accentCard.getByRole("button", { name: "Save" }).click();

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { axeViolations } from "@/test/axe";
@@ -8,6 +8,7 @@ import { SettingsGroup, SettingsLayout } from "./settings-layout";
 
 const sections = [
   { id: "profile", label: "Account" },
+  { id: "appearance", label: "Appearance" },
   { id: "security", label: "Security and privacy" },
 ];
 
@@ -17,6 +18,9 @@ function renderLayout() {
       <SettingsGroup id="profile" label="Account">
         <p>Name</p>
       </SettingsGroup>
+      <SettingsGroup id="appearance" label="Appearance">
+        <p>Theme</p>
+      </SettingsGroup>
       <SettingsGroup id="security" label="Security and privacy">
         <p>Password</p>
       </SettingsGroup>
@@ -24,46 +28,92 @@ function renderLayout() {
   );
 }
 
+const group = (id: string) => document.getElementById(id) as HTMLElement;
+const isShown = (id: string) => group(id).className.split(" ").includes("block");
+const isHidden = (id: string) => !isShown(id) && !group(id).className.includes("lg:block");
+const nav = () => screen.getByRole("navigation", { name: "Settings sections" });
+
 describe("SettingsLayout", () => {
   afterEach(() => {
-    window.location.hash = "";
+    window.history.replaceState(null, "", window.location.pathname);
   });
 
-  it("lists every section as a link to its group, plus a dropdown for narrow screens", () => {
+  it("lists every category as a link and keeps all of them in the page", () => {
     renderLayout();
-    const nav = screen.getByRole("navigation", { name: "Settings sections" });
-    expect(nav.querySelector('a[href="#security"]')).toHaveTextContent("Security and privacy");
-    expect(screen.getByRole("combobox", { name: "Jump to section" })).toHaveValue("profile");
-    expect(document.getElementById("security")).toHaveTextContent("Password");
+    expect(nav().querySelector('a[href="#security"]')).toHaveTextContent("Security and privacy");
+    expect(group("security")).toHaveTextContent("Password");
   });
 
-  it("marks the section from the address as current", () => {
+  it("shows the first category on wide screens and the list alone on narrow ones", () => {
+    renderLayout();
+    expect(group("profile").className).toContain("hidden lg:block");
+    expect(isHidden("appearance")).toBe(true);
+    expect(nav().querySelector('a[href="#profile"]')).toHaveAttribute("aria-current", "location");
+    expect(screen.queryByTestId("settings-back")).toBeNull();
+  });
+
+  it("shows only the category named by the address, and marks only that one current", () => {
     window.location.hash = "#security";
     renderLayout();
-    const nav = screen.getByRole("navigation", { name: "Settings sections" });
-    expect(nav.querySelector('a[href="#security"]')).toHaveAttribute("aria-current", "location");
-    expect(nav.querySelector('a[href="#profile"]')).not.toHaveAttribute("aria-current");
+    expect(isShown("security")).toBe(true);
+    expect(isHidden("profile")).toBe(true);
+    expect(isHidden("appearance")).toBe(true);
+    expect(nav().querySelectorAll("[aria-current]")).toHaveLength(1);
+    expect(nav().querySelector('a[href="#security"]')).toHaveAttribute("aria-current", "location");
+    expect(screen.getByTestId("settings-back")).toBeInTheDocument();
   });
 
-  it("marks nothing current without an address, and survives a malformed one", () => {
+  it("changes category when the address changes, with one current item at a time", () => {
+    renderLayout();
+    act(() => {
+      window.location.hash = "#appearance";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(isShown("appearance")).toBe(true);
+    act(() => {
+      window.location.hash = "#security";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(isShown("security")).toBe(true);
+    expect(isHidden("appearance")).toBe(true);
+    expect(nav().querySelectorAll("[aria-current]")).toHaveLength(1);
+  });
+
+  it("falls back to the list for an unknown or malformed address", () => {
     window.location.hash = "#%";
     renderLayout();
-    const nav = screen.getByRole("navigation", { name: "Settings sections" });
-    expect(nav.querySelector("[aria-current]")).toBeNull();
+    expect(group("profile").className).toContain("hidden lg:block");
+    act(() => {
+      window.location.hash = "#nothing";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(group("profile").className).toContain("hidden lg:block");
   });
 
   it("treats the sign-in methods anchor as part of Security and privacy", () => {
     window.location.hash = "#sign-in-methods";
     renderLayout();
-    const nav = screen.getByRole("navigation", { name: "Settings sections" });
-    expect(nav.querySelector('a[href="#security"]')).toHaveAttribute("aria-current", "location");
+    expect(isShown("security")).toBe(true);
   });
 
-  it("jumps to a section chosen in the dropdown", async () => {
-    const user = userEvent.setup();
+  it.each([
+    ["#uiterlijk", "appearance"],
+    ["#profiel", "profile"],
+    ["#beveiliging", "security"],
+  ])("accepts the Dutch anchor %s", (hash, id) => {
+    window.location.hash = hash;
     renderLayout();
-    await user.selectOptions(screen.getByRole("combobox", { name: "Jump to section" }), "security");
-    expect(window.location.hash).toBe("#security");
+    expect(isShown(id)).toBe(true);
+  });
+
+  it("goes back to the list from a category", async () => {
+    const user = userEvent.setup();
+    window.location.hash = "#security";
+    renderLayout();
+    await user.click(screen.getByTestId("settings-back"));
+    expect(window.location.hash).toBe("");
+    expect(screen.queryByTestId("settings-back")).toBeNull();
+    expect(isHidden("security")).toBe(true);
   });
 
   it("has no axe violations", async () => {

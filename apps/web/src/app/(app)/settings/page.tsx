@@ -115,7 +115,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
           <Card title={t("profile")} description={t("profileHint")}>
             <DisplayNameSetting initialName={stored.displayName} />
           </Card>
-          <Card title={tStorage("avatarTitle")} description={tStorage("avatarHint")}>
+          <Card title={tStorage("avatarTitle")}>
             <AvatarSetting
               scope={{ kind: "global" }}
               currentFileId={avatars.status === "ok" ? avatars.global : null}
@@ -201,6 +201,18 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
               </Link>
             </Card>
           ) : null}
+          {/* Only decides whether to show the link; every staff page and action checks again. */}
+          {isStaff ? (
+            <Card title={tRecovery("staffTitle")}>
+              <Link
+                href="/staff/ownership-recoveries"
+                className="text-body link-action"
+                data-testid="staff-link"
+              >
+                {tRecovery("staffQueueLink")}
+              </Link>
+            </Card>
+          ) : null}
         </SettingsGroup>
         <SettingsGroup id="data" label={t("groupData")}>
           <Card title={tActivity("settingsCardTitle")} description={tActivity("settingsCardHint")}>
@@ -264,18 +276,6 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
             </Link>
           </Card>
         </SettingsGroup>
-        {/* Only decides whether to show the link; every staff page and action checks again. */}
-        {isStaff ? (
-          <Card title={tRecovery("staffTitle")}>
-            <Link
-              href="/staff/ownership-recoveries"
-              className="text-body link-action"
-              data-testid="staff-link"
-            >
-              {tRecovery("staffQueueLink")}
-            </Link>
-          </Card>
-        ) : null}
       </SettingsLayout>
     </>
   );

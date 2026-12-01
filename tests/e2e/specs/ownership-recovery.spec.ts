@@ -95,7 +95,7 @@ test("a member recovers ownership through staff review, an objection and the wai
 
   // Sam reviews it from the staff pages, reached from Settings.
   const samPage = await signedIn(browser, sam);
-  await samPage.goto("/settings");
+  await samPage.goto("/settings#security");
   await samPage.getByTestId("staff-link").click();
   await samPage.waitForURL("**/staff/ownership-recoveries");
   // Staff see every Home's requests; open this one.

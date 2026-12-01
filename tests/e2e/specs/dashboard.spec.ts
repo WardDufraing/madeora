@@ -303,7 +303,7 @@ test("templates are shared into a Home by kind and applied by the right people",
   await expect(page.getByText(/Saved as template/)).toBeVisible();
   await page.getByRole("button", { name: "Cancel" }).click();
 
-  await page.goto("/settings");
+  await page.goto("/settings#connections");
   await page.getByTestId("dashboard-templates-link").click();
   await expect(page.getByRole("heading", { level: 1, name: "Dashboard templates" })).toBeVisible();
   for (const name of ["Calm mornings", "Family board"]) {

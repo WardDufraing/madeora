@@ -1,3 +1,5 @@
+import { PersonIcon } from "@madeora/icons";
+
 import { accentFill, DEFAULT_ACCENT, type AccentColor } from "@/accent/accent";
 import { cx } from "@/components/ui/cx";
 import { initials } from "@/members/initials";
@@ -17,7 +19,7 @@ export interface MemberAvatarProps {
 
 /**
  * A member's avatar (S11): their picture (S15) when they have one, over their initials on their
- * identifying colour, or a neutral dot for a member without a name. The picture is loaded through
+ * identifying colour, or a neutral person icon for a member without a name. The picture is loaded through
  * the authorizing content route, so every view is checked again; if it cannot load, the initials
  * underneath stay visible. Decorative: the name next to it is what identifies the person, so it is
  * hidden from screen readers and never carries meaning by colour alone. The fill is the readable
@@ -47,7 +49,7 @@ export function MemberAvatar({
       data-member-colour=""
       data-testid="member-avatar"
     >
-      {letters ?? "\u{2022}"}
+      {letters ?? <PersonIcon size={size === "lg" ? "lg" : "md"} />}
       {avatarFileId ? (
         // eslint-disable-next-line @next/next/no-img-element -- a private, per-viewer authorized redirect; next/image would cache it for everyone
         <img
