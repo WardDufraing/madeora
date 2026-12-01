@@ -283,8 +283,12 @@ async function HomeMembersBody({
               avatarFileId={member.avatarFileId ?? null}
             />
             <span className="text-body text-fg">
-              {member.name ? isolate(member.name) : t("memberNoName")}
-              {member.isSelf ? ` ${t("memberYou")}` : ""}
+              {member.name
+                ? isolate(member.name)
+                : member.isSelf
+                  ? t("memberSelfNoName")
+                  : t("memberNoName")}
+              {member.isSelf && member.name ? ` ${t("memberYou")}` : ""}
             </span>
             {config.showRoles ? (
               <span className="ms-auto text-helper text-fg-muted">

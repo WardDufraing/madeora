@@ -145,7 +145,7 @@ export function GoalFormDialog({
       title: source?.title ?? "",
       description: source?.description ?? "",
       kind: source?.kind ?? "measurable",
-      unit: source?.unitKind === "custom" ? CUSTOM_UNIT : (source?.unit ?? "pages"),
+      unit: source?.unitKind === "custom" ? CUSTOM_UNIT : (source?.unit ?? ""),
       custom: source?.unitKind === "custom" ? (source.unit ?? "") : "",
       deadline: editing?.deadline ?? "",
       timeZone: source?.timeZone ?? timeZone,
@@ -235,7 +235,7 @@ export function GoalFormDialog({
     let initialValue: string | null = null;
     if (!editing && values.kind === "measurable") {
       if (!unit) {
-        form.setError("custom", { message: "required" });
+        form.setError(values.unit === "" ? "unit" : "custom", { message: "required" });
         quantitiesOk = false;
       }
       const readTarget = readQuantity(target, false);
@@ -343,6 +343,7 @@ export function GoalFormDialog({
   const title =
     mode.kind === "edit" ? t("editTitle") : mode.kind === "renew" ? t("renewTitle") : t("newTitle");
   const unitOptions = [
+    { value: "", label: t("unitOptionChoose") },
     ...habitUnits.map((definition) => ({
       value: definition.code,
       label: texts.numeric.unitOption(definition.code),
@@ -404,6 +405,7 @@ export function GoalFormDialog({
                 <SelectField
                   label={t("fieldUnit")}
                   options={unitOptions}
+                  error={errors.unit ? t("fieldUnitChoose") : undefined}
                   data-testid="goal-unit"
                   {...form.register("unit")}
                 />

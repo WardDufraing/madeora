@@ -430,6 +430,17 @@ describe("creating a goal", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("has no default unit and asks for one", async () => {
+    const user = userEvent.setup();
+    form();
+    expect(screen.getByLabelText("Unit")).toHaveValue("");
+    await user.type(screen.getByLabelText(/Title/), "Read 12 books");
+    await user.type(screen.getByLabelText(/^Target/), "12");
+    await user.click(screen.getByRole("button", { name: "Create goal" }));
+    expect(await screen.findByText("Choose a unit for your target.")).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("creates a completion goal without a target", async () => {
     const user = userEvent.setup();
     routeFetch([

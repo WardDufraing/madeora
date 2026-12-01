@@ -112,9 +112,12 @@ export function Dialog({
       }
       if (!dialog.open) {
         dialog.showModal();
-        // A body taller than the dialog makes the scroll container itself focusable, and the
-        // browser may then start there. Start on the Close button instead, as for a short dialog.
-        if (document.activeElement === scrollRef.current) closeRef.current?.focus();
+        // The browser starts on the first focusable control, which is the Close button (it comes
+        // first in the markup). A form dialog starts in its first field instead, so typing works
+        // at once; a dialog without a field keeps the Close button as the safe start.
+        const field = firstField(scrollRef.current);
+        if (field) field.focus();
+        else if (document.activeElement === scrollRef.current) closeRef.current?.focus();
       }
     } else if (dialog.open) {
       dialog.close();
@@ -222,6 +225,18 @@ export function Dialog({
         ) : null}
       </div>
     </dialog>
+  );
+}
+
+const FIELD_SELECTOR =
+  "input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]):not([disabled]), select:not([disabled]), textarea:not([disabled])";
+
+/** The first enabled text-like field in the dialog body, skipping the header's Close button. */
+function firstField(container: HTMLElement | null): HTMLElement | null {
+  return (
+    container?.querySelector<HTMLElement>("[data-autofocus]") ??
+    container?.querySelector<HTMLElement>(FIELD_SELECTOR) ??
+    null
   );
 }
 

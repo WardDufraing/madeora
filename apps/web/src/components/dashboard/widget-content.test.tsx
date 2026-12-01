@@ -360,6 +360,28 @@ describe("renderWidgets on the personal dashboard", () => {
     expect(within(region).getByText("Owner")).toBeInTheDocument();
   });
 
+  it('calls a nameless viewer "You" in the members widget', async () => {
+    state.directory = {
+      status: "ok",
+      members: [
+        {
+          membershipId: "m1",
+          role: "owner",
+          joinedAt: "2026-01-01T00:00:00Z",
+          isSelf: true,
+          name: null,
+          accentColor: null,
+          avatarFileId: null,
+        },
+      ],
+    };
+    const entries = await renderWidgets(withHomeWidget(HOME_ID), personalScope());
+    await show(entries);
+    const region = screen.getByRole("region", { name: "Home members · ⁨Thuis⁩" });
+    expect(within(region).getByText("You")).toBeInTheDocument();
+    expect(within(region).queryByText(/without a name/)).not.toBeInTheDocument();
+  });
+
   it("shows a widget for a Home the person left as unavailable, without the Home's name or data", async () => {
     const entries = await renderWidgets(withHomeWidget(LEFT_HOME), personalScope());
     const entry = entries.find((e) => e.id === WIDGET_ID);
