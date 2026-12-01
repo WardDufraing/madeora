@@ -22,6 +22,9 @@ overrides:
   # (high) and two moderate advisories. Same major version; patched in 8.12.2. Remove once jsdom
   # requires 8.12.2 or later itself.
   jsdom>undici: 8.12.2
+  # 2026-12-01: eslint pulls cross-spawn 7.0.6, which has GHSA-ghv9-86vm-4v8m (critical, Windows batch-file
+  # command injection). Same major version; patched in 7.1.0 (7.1.2 is the latest 7.x release). Remove once eslint requires 7.1.0 or later.
+  cross-spawn: 7.1.2
   # 2026-10-29: @trigger.dev/sdk 4.6.4 → @trigger.dev/core 4.6.4 → @opentelemetry/host-metrics
   # 0.38.3 depends on systeminformation ^5.31.1, resolved to 5.33.15 (GHSA-3f7j-7jwc-fxfj, high:
   # Windows command injection in services() through Unicode quotation marks). Same major; patched
