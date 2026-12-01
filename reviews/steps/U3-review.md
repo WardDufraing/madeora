@@ -9,25 +9,30 @@ All five done-conditions are implemented in the diff. en/nl message keys are in 
 ## HIGH
 
 H1. Done-condition 5 has no test. Files: apps/web/src/components/members/members.test.tsx (around lines 211-303), apps/web/src/components/dashboard/widget-content.test.tsx (around line 101).
+
 - Impact: both changed branches (directory and dashboard widget, `isSelf` with `name === null`) are unverified. The nested ternaries are easy to regress. The existing fixtures have no nameless self member.
 - Remediation: add a nameless-self row to the directory test, asserting "You" and no "(you)" suffix and no "Member without a name". Add the same for the HomeMembers widget. Cover nl too ("Jij") if the harness supports it.
 
 ## MEDIUM
 
 M1. Counter is not exposed to assistive tech. File: apps/web/src/components/ui/text-field.tsx (counter span, about lines 392-401).
+
 - The counter is not part of `aria-describedby` and has no live region. Screen-reader users never learn the limit until the error appears.
 - Remediation: link it via a stable id in `describedBy`, or add a visually hidden "N of 200 characters" description. Do not use `aria-live` per keystroke. Announce only when the limit is crossed.
 
 M2. Counter and error disagree on what is counted. Files: text-field.tsx (`countCharacters(event.target.value)`), task-form.tsx (`Array.from(normalizeName(titleValue))`).
+
 - The counter counts the raw value. The message counts the normalized value (trimmed, collapsed). Edge case: 201 characters with trailing spaces shows a red "201 / 200" while validation passes, or the message says "you typed 200".
 - The counter state is internal and only updates in `onChange`. It goes stale after `form.setValue`/`reset` (programmatic changes) and when `defaultValue` changes.
 - Remediation: make the count controlled by the caller (a `counter` or `count` prop fed from `useWatch` and `normalizeName`), or document and test the raw-vs-normalized rule. Prefer a single source of truth.
 
 M3. `offendingCharacters` duplicates the rule logic of `nameProblem`. File: apps/web/src/names/visible-name.ts (lines 520-545).
+
 - The two functions can drift. Already today it misses tags outside flags, joiner-next-to-joiner and a variation selector after a joiner. These fall back to the generic message, which is acceptable, but the JSDoc "the characters that make nameProblem answer invalid" overclaims.
 - Remediation: refactor so one scan yields the offending code points and `nameProblem` derives its result from it. Alternatively add a property test asserting that `nameProblem === "invalid"` implies a non-empty result or the documented exceptions.
 
 M4. Dialog initial focus is applied broadly and under-tested. File: apps/web/src/components/ui/dialog.tsx (lines 112-120, 231-237).
+
 - `firstField` picks any enabled input, select or textarea in the body, including ones in collapsed or `display:none` regions (`focus()` then silently no-ops, so focus lands wherever the browser put it, usually the Close button, which is acceptable) and file inputs.
 - It also steals focus into a field in dialogs where a field is not the primary action (for example confirm or filter dialogs). It opens the mobile keyboard on every form dialog.
 - Tests cover only one text input. There is no test for a select-first or textarea-first dialog, a disabled first field, or a dialog without a field (Close remains focused, as before). There is no test for the discard-confirm or scroll-container path.
