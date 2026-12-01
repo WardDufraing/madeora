@@ -173,8 +173,12 @@ export function modulesHref(homeId: string | null): string {
 }
 
 /** Where the quick-create entries lead until each module has its own creation dialog (UX3, UX4, UX6). */
-export function createHref(kind: "task" | "event" | "shopping", homeId: string | null): string {
+export function createHref(
+  kind: "task" | "event" | "shopping" | "recipe",
+  homeId: string | null,
+): string {
   const base = homeId !== null ? `/homes/${homeId}` : "";
   if (kind === "event") return `${base}/calendar/new`;
+  if (kind === "recipe") return `${base}/recipes/new`;
   return `${base}/${kind === "task" ? "tasks" : "shopping"}`;
 }

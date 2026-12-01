@@ -63,6 +63,14 @@ describe("MobileNav", () => {
       "href",
       "/homes/0b1f2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/tasks",
     );
+    expect(within(dialog).getByRole("link", { name: "New recipe" })).toHaveAttribute(
+      "href",
+      "/homes/0b1f2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/recipes/new",
+    );
+    expect(within(dialog).getByRole("link", { name: "Everything else…" })).toHaveAttribute(
+      "href",
+      "/homes/0b1f2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/modules",
+    );
     await user.click(within(dialog).getByRole("button", { name: "Close" }));
     expect(create).toHaveFocus();
     navigation.pathname = "/";

@@ -6,6 +6,7 @@ import { requireIdentity } from "@/auth/identity";
 import { isolatedName, loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { RoleLabel } from "@/components/homes/role-label";
+import { HomeMenu } from "@/components/homes/home-menu";
 import { DashboardSection } from "@/components/dashboard/dashboard-section";
 import { OwnershipTransferNotice } from "@/components/members/manage/ownership-transfer-notice";
 import { RecoveryNotice } from "@/components/recovery/recovery-notice";
@@ -15,6 +16,9 @@ import { getHomeContext } from "@/homes/server";
 import { pageTitle } from "@/i18n/page-title";
 import { countPendingJoinRequests, getDateTimeFormats } from "@/invitations/server";
 import { transferAnswers } from "@/members/manage-schema";
+
+const menuLink =
+  "flex min-h-10 items-center rounded-control px-3 text-body text-fg hover:bg-accent-subtle";
 
 // Typed here rather than with Next's generated PageProps, which only exist after `next typegen`.
 interface HomePageProps {
@@ -82,37 +86,35 @@ export default async function HomeDashboardPage({ params, searchParams }: HomePa
         <p className="text-body text-fg-muted" data-testid="home-role">
           <RoleLabel role={membership.role} />
         </p>
-        <Link
-          href={`/homes/${home.id}/members`}
-          className="text-body link-action"
-          data-testid="members-link"
-        >
-          {tMembers("directoryLink")}
-        </Link>
-        <Link href={`/homes/${home.id}/profile`} className="text-body link-action">
-          {tMembers("profileLink")}
-        </Link>
-        <Link href={`/homes/${home.id}/settings`} className="text-body link-action">
-          {t("settingsLink")}
-        </Link>
-        <Link
-          href={`/homes/${home.id}/vacations`}
-          className="text-body link-action"
-          data-testid="vacations-link"
-        >
-          {t("vacationsLink")}
-        </Link>
-        {canInvite ? (
-          <Link
-            href={`/homes/${home.id}/invitations`}
-            className="text-body link-action"
-            data-testid="invite-people-link"
-          >
-            {pendingRequests > 0
-              ? tInvitations("invitePeopleWithRequests", { count: pendingRequests })
-              : tInvitations("invitePeople")}
+        <HomeMenu badge={canInvite ? pendingRequests : 0}>
+          <Link href={`/homes/${home.id}/members`} className={menuLink} data-testid="members-link">
+            {tMembers("directoryLink")}
           </Link>
-        ) : null}
+          <Link href={`/homes/${home.id}/profile`} className={menuLink}>
+            {tMembers("profileLink")}
+          </Link>
+          <Link href={`/homes/${home.id}/settings`} className={menuLink}>
+            {t("settingsLink")}
+          </Link>
+          <Link
+            href={`/homes/${home.id}/vacations`}
+            className={menuLink}
+            data-testid="vacations-link"
+          >
+            {t("vacationsLink")}
+          </Link>
+          {canInvite ? (
+            <Link
+              href={`/homes/${home.id}/invitations`}
+              className={menuLink}
+              data-testid="invite-people-link"
+            >
+              {pendingRequests > 0
+                ? tInvitations("invitePeopleWithRequests", { count: pendingRequests })
+                : tInvitations("invitePeople")}
+            </Link>
+          ) : null}
+        </HomeMenu>
       </div>
       <DashboardSection
         scope={{

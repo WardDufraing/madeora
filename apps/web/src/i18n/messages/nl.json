@@ -31,7 +31,13 @@
     "createTask": "Nieuwe taak",
     "createEvent": "Nieuwe afspraak",
     "createShoppingItem": "Boodschap toevoegen",
-    "closeCreateMenu": "Sluiten"
+    "closeCreateMenu": "Sluiten",
+    "overview": "Overzicht",
+    "createRecipe": "Nieuw recept",
+    "createEverything": "Alles…",
+    "homeMenu": "Home-menu",
+    "homeMenuTitle": "Links van deze Home",
+    "homeMenuWaiting": "{count, plural, one {# verzoek wacht} other {# verzoeken wachten}}"
   },
   "Nav": {
     "dashboard": "Dashboard",
