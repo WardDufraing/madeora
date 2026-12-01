@@ -60,6 +60,44 @@ Priority: P1 = visibly broken or data-corrupting, P2 = clear friction, P3 = poli
 - Children profiles, Household Display pairing and the display itself: needs a child account and a second device.
 - Real Google Calendar sync and notifications from other members.
 
+## Design review (visual hierarchy, consistency, character)
+
+These are design-level observations, separate from the bug list above. They come from looking at the dashboard, tasks, habits, agenda, shopping, recipes and chores in light and dark.
+
+**What is working.** A calm, friendly base: soft light surfaces, rounded cards, generous page padding, one accent colour, and large bold page titles. The dark theme is cohesive. The Ora entry button is unobtrusive. Dutch labels are clear and warm.
+
+**1. The lavender pill does too many jobs.** The same pale-purple pill is used for navigation links (Leden, Vakanties, Instellingen), filters, secondary actions and quick actions, and a solid purple pill is the primary action. On the Home dashboard five lavender pills sit under the title with a grey "Jouw rol hier: Eigenaar" label, so nothing is clearly more important. Habits mixes a filled pill (Vandaag), outlined pills (Deze week, Trends bekijken) and the solid "Nieuwe gewoonte" in one row.
+_Fix:_ define four roles and give each its own look: primary button (solid), secondary button (outline), tab or filter (segmented control, one style everywhere), and link (text with an underline or chevron). Navigation links to settings areas belong in a menu or a left sub-navigation, not in a row of buttons.
+
+**2. Tab patterns differ per page.** Tasks use a segmented control, Habits use underlined text links (Actief, Beëindigd, Gearchiveerd), Agenda uses a segmented control plus chips, Goals use yet another pill style.
+_Fix:_ one tab component with one active state.
+
+**3. Typographic hierarchy is flat below the page title.** Page titles are large and bold, but card titles, section titles and list item titles are all close in size and weight; meta text ("In Huishouden", "Elke dag · Actief", the week range) is small and light grey, and in places looks under 4.5:1 contrast. Body copy is small for a family app that is also used on a kitchen tablet.
+_Fix:_ a type scale with clear steps (page title, section title, item title, body, meta), raise the minimum meta size, and check contrast on all grey text in both themes.
+
+**4. The accent colour carries meaning it should not.** Purple is the brand, the primary button, "done" on a habit, progress bars and active nav. A completed goal ring turns green, but a completed habit stays purple, so "success" is expressed two ways.
+_Fix:_ keep purple for interaction and brand; use one success colour for completion and one warning colour for overdue everywhere.
+
+**5. The icon rail has no labels.** The dark floating rail on the left shows only icons, several of which are ambiguous (the Home, habits and "more" icons). It is also the highest-contrast element on every light page, so it pulls the eye away from content.
+_Fix:_ expand to icon plus label on wide screens (collapsible), lighten the rail in the light theme or reduce its contrast, and add tooltips.
+
+**6. Page headers are not consistent.** The Home dashboard centres its title; every other page left-aligns. Some pages put the Home name in the title ("Gewoonten · Familie De Vries"), others below it ("Taken" with "Familie De Vries" underneath), others not at all.
+_Fix:_ one page-header pattern: left-aligned title, Home name as a quiet subtitle, primary action on the right.
+
+**7. Empty and sparse states look unfinished, not inviting.** A new Home shows welcome text, a list of chips and one member row, then white space. Empty lists use a grey info icon and a sentence. The brand has a friendly character (Ora), but it is not used in empty states.
+_Fix:_ illustrated empty states with one clear next action; offer a starter dashboard.
+
+**8. Density is uneven.** Task rows are tall with little content; chores and the agenda month are crowded; the recipe photo placeholder is enormous. There is no shared spacing rhythm between cards.
+_Fix:_ a spacing scale (4/8/12/16/24/32) applied to cards, list rows and page sections; set row heights per component.
+
+**9. Cards have the same weight everywhere.** Every block is a white card with the same border and shadow, so a one-line "Welkom" card has the same visual weight as the tasks list. There is no emphasis for the thing a person came to do.
+_Fix:_ make the primary content card larger and let supporting cards be quieter (no shadow, tinted background).
+
+**10. Delight is missing at the moments that matter.** Ticking a habit gives a small toast, but the checkbox, counter and bar do not animate together; creating a Home, goal or recipe has no moment of reward.
+_Fix:_ small motion (check pop, bar fill, ring fill) with reduced-motion support, as the animation strategy already allows.
+
+**Suggested order for design work:** (1) button, tab and pill system, (2) type scale and contrast, (3) page header and spacing scale, (4) icon rail with labels, (5) empty states, (6) motion.
+
 ## Habit templates: a better way to choose a starting point
 
 Today the new-habit panel shows about twenty small pill buttons in four groups (Gezondheid, Mentaal, Huis en geld) above the rest of the form. It reads as a wall of chips: the groups have no visual weight, the pills do not say what they will create, and choosing one gives an unexpected result (see finding 22).
