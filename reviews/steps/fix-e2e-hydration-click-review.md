@@ -22,6 +22,7 @@ Verdict: CHANGES_REQUIRED
 6. The brief file is fine; "Checks (local)" claims are unverifiable from the diff.
 
 ## Checks
+
 - No runner retries, skips or timeout increases: confirmed. Assertions unchanged (tests still check the same outcomes): confirmed except for finding 1, where the added wait is vacuous.
 - Opener toggling closed: not possible for Change password (button unmounts when open); the same shape is assumed for the other openers but was only verified for password-setting.tsx.
 - Masking real bugs: a real bug where the click never opens the panel still fails after 30s, so not masked.
