@@ -293,10 +293,7 @@ test.describe("password and email", () => {
     const newPassword = `${account.password}-changed`;
     await page.getByLabel(/^New password/).fill(newPassword);
     await page.getByLabel(/^Repeat the new password/).fill(newPassword);
-    await clickUntilVisible(
-      page.getByRole("button", { name: "Change password" }),
-      passwordField(page),
-    );
+    await page.getByRole("button", { name: "Change password" }).click();
     await expect(page.getByText(/all other devices were signed out/)).toBeVisible();
     await waitForEmail(account.email, subjects.passwordChanged);
 
@@ -318,10 +315,7 @@ test.describe("password and email", () => {
     await page.getByLabel(/^Your current password/).fill("not the password at all");
     await page.getByLabel(/^New password/).fill("a different long password 9");
     await page.getByLabel(/^Repeat the new password/).fill("a different long password 9");
-    await clickUntilVisible(
-      page.getByRole("button", { name: "Change password" }),
-      passwordField(page),
-    );
+    await page.getByRole("button", { name: "Change password" }).click();
     await expect(page.getByText("That password is incorrect.")).toBeVisible();
 
     // The old password still signs in.

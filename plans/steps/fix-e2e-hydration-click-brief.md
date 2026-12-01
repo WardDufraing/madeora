@@ -9,3 +9,5 @@
 **Other flakes seen.** Tasks keyboard-focus was fixed in #170; dashboard widget cut-off and focus failures were on branches since fixed/merged. Latest main CI is green.
 
 **Checks (local).** prettier, eslint, tsc on the e2e workspace pass. Full suite runs on CI.
+
+**Review.** One independent review (reviews/steps/fix-e2e-hydration-click-review.md): 1 HIGH (the two "Change password" submit clicks were wrapped in the helper; could reopen the panel) fixed by plain clicks; MEDIUM inner timeouts widened (5 s click, 3 s visible). Fixes verified by me; no second round.

@@ -53,8 +53,8 @@ export { expect };
  */
 export async function clickUntilVisible(trigger: Locator, shown: Locator): Promise<void> {
   await expect(async () => {
-    await trigger.click({ timeout: 2_000 });
-    await expect(shown).toBeVisible({ timeout: 1_000 });
+    await trigger.click({ timeout: 5_000 });
+    await expect(shown).toBeVisible({ timeout: 3_000 });
   }).toPass({ timeout: 30_000 });
 }
 
