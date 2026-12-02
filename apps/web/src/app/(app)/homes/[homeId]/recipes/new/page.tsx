@@ -6,15 +6,19 @@ import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { NewRecipePage } from "@/components/recipes/recipe-pages";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomeNewRecipePageProps {
   readonly params: Promise<{ readonly homeId: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Recipes");
-  return { title: await pageTitle(t("newRecipeTitle")) };
+  return { title: await homePageTitle(t("newRecipeTitle"), (await params).homeId) };
 }
 
 /** A new recipe started from a Home (S24): the Home is its default destination. */

@@ -6,15 +6,19 @@ import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { ErrorState } from "@/components/ui/states";
 import { VacationDetailPage } from "@/components/vacations/vacation-detail-page";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomeVacationPageProps {
   readonly params: Promise<{ readonly homeId: string; readonly vacationId: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Vacations");
-  return { title: await pageTitle(t("detailTitle")) };
+  return { title: await homePageTitle(t("detailTitle"), (await params).homeId) };
 }
 
 /** One Home vacation (S22): its people, actions by role, affected chores and history. */

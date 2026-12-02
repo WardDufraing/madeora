@@ -558,6 +558,7 @@
     "toneError": "Error"
   },
   "Auth": {
+    "brandTagline": "Your household, in one calm place.",
     "emailLabel": "Email address",
     "passwordLabel": "Password",
     "newPasswordLabel": "New password",
@@ -1274,6 +1275,8 @@
     "loadFailed": "Your notifications could not be loaded. Try again in a moment.",
     "markRead": "Mark as read",
     "markReadFor": "Mark as read: {text}",
+    "groupToday": "Today",
+    "groupEarlier": "Earlier",
     "markAllRead": "Mark all as read",
     "unread": "Unread",
     "open": "Open",
@@ -2188,7 +2191,11 @@
     "closePanel": "Close task details",
     "taskPanelLabel": "Task details",
     "upcomingEmptyTitle": "Nothing coming up",
-    "upcomingEmpty": "Tasks with a due date in the next 7 days, or that start later, show up here."
+    "upcomingEmpty": "Tasks with a due date in the next 7 days, or that start later, show up here.",
+    "dueChipsLabel": "Quick due dates",
+    "dueChipToday": "Today",
+    "dueChipTomorrow": "Tomorrow",
+    "dueChipNextWeek": "Next week"
   },
   "TaskReminders": {
     "heading": "Reminder",
@@ -4558,7 +4565,7 @@
     "announceChecked": "{name} checked off.",
     "announceUnchecked": "{name} is back on the list.",
     "announceAlreadyDone": "{name} was already checked off.",
-    "completedHeading": "Completed ({count})",
+    "completedHeading": "In the cart ({count})",
     "completedBy": "Completed by {person} · {time}",
     "doneLabel": "Done",
     "progress": "{remaining} of {total} left to buy",
@@ -4745,7 +4752,8 @@
     "failureAlreadyRepeating": "This item already repeats.",
     "failureCompleted": "Put the item back on the list first.",
     "failureNetwork": "No connection. Nothing was saved.",
-    "failureFailed": "Something went wrong. Try again in a moment."
+    "failureFailed": "Something went wrong. Try again in a moment.",
+    "reorder": "Change order"
   },
   "ShoppingWidget": {
     "chooseLists": "Choose lists in the widget settings.",
@@ -6556,6 +6564,7 @@
     "failureInvalidScope": "This occurrence is no longer part of the series. Reload the page.",
     "failureNetwork": "No connection. Check your network and try again.",
     "failureFailed": "Something went wrong. Try again.",
+    "filtersButton": "Show on calendar ({count})",
     "overlaysLegend": "Show on this calendar",
     "showTasks": "Show tasks",
     "showChores": "Show chores",
@@ -8381,7 +8390,9 @@
     "loadFailedTitle": "Displays could not be loaded",
     "loadFailed": "Something went wrong while loading this Home's displays. Try again in a moment.",
     "pairTitle": "Pair a display",
-    "pairStep1": "On the tablet, open {address}. It shows a pairing code.",
+    "pairStep1": "On the tablet, open the address below. It shows a pairing code.",
+    "pairAddressLabel": "Address to open on the tablet",
+    "copyAddress": "Copy address",
     "pairStep2": "Type that code here and check which device asked for it.",
     "pairStep3": "Give the display a name and approve it. The tablet becomes this Home's display by itself.",
     "codeLabel": "Pairing code",

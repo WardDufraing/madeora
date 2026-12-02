@@ -6,15 +6,19 @@ import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { ErrorState } from "@/components/ui/states";
 import { AbsencesPage } from "@/components/vacations/absences-page";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomeAbsencesPageProps {
   readonly params: Promise<{ readonly homeId: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Vacations");
-  return { title: await pageTitle(t("absencesTitle")) };
+  return { title: await homePageTitle(t("absencesTitle"), (await params).homeId) };
 }
 
 /** Temporary chore absences (S22): a member's own, and everyone's for chore managers. */

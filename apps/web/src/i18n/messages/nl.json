@@ -558,6 +558,7 @@
     "toneError": "Fout"
   },
   "Auth": {
+    "brandTagline": "Jullie huishouden, op één rustige plek.",
     "emailLabel": "E-mailadres",
     "passwordLabel": "Wachtwoord",
     "newPasswordLabel": "Nieuw wachtwoord",
@@ -1274,6 +1275,8 @@
     "loadFailed": "Je meldingen konden niet worden geladen. Probeer het zo opnieuw.",
     "markRead": "Markeer als gelezen",
     "markReadFor": "Markeer als gelezen: {text}",
+    "groupToday": "Vandaag",
+    "groupEarlier": "Eerder",
     "markAllRead": "Alles markeren als gelezen",
     "unread": "Ongelezen",
     "open": "Openen",
@@ -2188,7 +2191,11 @@
     "closePanel": "Taakdetails sluiten",
     "taskPanelLabel": "Taakdetails",
     "upcomingEmptyTitle": "Niets op komst",
-    "upcomingEmpty": "Taken met een deadline in de komende 7 dagen, of die later starten, verschijnen hier."
+    "upcomingEmpty": "Taken met een deadline in de komende 7 dagen, of die later starten, verschijnen hier.",
+    "dueChipsLabel": "Snelle vervaldatums",
+    "dueChipToday": "Vandaag",
+    "dueChipTomorrow": "Morgen",
+    "dueChipNextWeek": "Volgende week"
   },
   "TaskReminders": {
     "heading": "Herinnering",
@@ -4558,7 +4565,7 @@
     "announceChecked": "{name} afgevinkt.",
     "announceUnchecked": "{name} staat weer op de lijst.",
     "announceAlreadyDone": "{name} was al afgevinkt.",
-    "completedHeading": "Afgevinkt ({count})",
+    "completedHeading": "In de kar ({count})",
     "completedBy": "Afgevinkt door {person} · {time}",
     "doneLabel": "Klaar",
     "progress": "Nog {remaining} van {total} te kopen",
@@ -4745,7 +4752,8 @@
     "failureAlreadyRepeating": "Dit item herhaalt al.",
     "failureCompleted": "Zet het item eerst weer op de lijst.",
     "failureNetwork": "Geen verbinding. Er is niets opgeslagen.",
-    "failureFailed": "Er ging iets mis. Probeer het zo opnieuw."
+    "failureFailed": "Er ging iets mis. Probeer het zo opnieuw.",
+    "reorder": "Volgorde aanpassen"
   },
   "ShoppingWidget": {
     "chooseLists": "Kies lijsten in de widgetinstellingen.",
@@ -6556,6 +6564,7 @@
     "failureInvalidScope": "Deze afspraak hoort niet meer bij de reeks. Laad de pagina opnieuw.",
     "failureNetwork": "Geen verbinding. Controleer je netwerk en probeer het opnieuw.",
     "failureFailed": "Er ging iets mis. Probeer het opnieuw.",
+    "filtersButton": "Tonen in agenda ({count})",
     "overlaysLegend": "Tonen in deze kalender",
     "showTasks": "Taken tonen",
     "showChores": "Klusjes tonen",
@@ -8381,7 +8390,9 @@
     "loadFailedTitle": "Schermen konden niet worden geladen",
     "loadFailed": "Er ging iets mis bij het laden van de schermen van dit Home. Probeer het zo opnieuw.",
     "pairTitle": "Een scherm koppelen",
-    "pairStep1": "Open op de tablet {address}. Die toont een koppelcode.",
+    "pairStep1": "Open op de tablet het adres hieronder. Het toont een koppelcode.",
+    "pairAddressLabel": "Adres om op de tablet te openen",
+    "copyAddress": "Adres kopiëren",
     "pairStep2": "Typ die code hier en controleer welk apparaat erom vroeg.",
     "pairStep3": "Geef het scherm een naam en keur het goed. De tablet wordt vanzelf het scherm van dit Home.",
     "codeLabel": "Koppelcode",

@@ -6,16 +6,20 @@ import { requireIdentity } from "@/auth/identity";
 import { loadHomeForPage } from "@/components/homes/home-page";
 import { AddSeveralPage } from "@/components/shopping/add-several-page";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 import { pathId } from "@/shopping/route-helpers";
 
 interface HomeAddSeveralProps {
   readonly params: Promise<{ readonly homeId: string; readonly listId: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Shopping");
-  return { title: await pageTitle(t("addSeveralTitle")) };
+  return { title: await homePageTitle(t("addSeveralTitle"), (await params).homeId) };
 }
 
 /** Add several items to a Home's list (S26). */

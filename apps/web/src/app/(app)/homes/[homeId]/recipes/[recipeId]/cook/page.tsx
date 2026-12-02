@@ -6,16 +6,20 @@ import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { CookRecipePage } from "@/components/recipes/recipe-pages";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomeRecipeCookPageProps {
   readonly params: Promise<{ readonly homeId: string; readonly recipeId: string }>;
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Recipes");
-  return { title: await pageTitle(t("cookingPageTitle")) };
+  return { title: await homePageTitle(t("cookingPageTitle"), (await params).homeId) };
 }
 
 /** Cooking mode of a Home recipe (S24). */

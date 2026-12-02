@@ -97,14 +97,14 @@ export function AdaptiveSwitcher({
                 onChange(item.id);
               }}
               className={cx(
-                "press-feedback inline-flex min-h-10 max-w-48 items-center gap-1.5 rounded-control border px-3 text-body",
+                "press-feedback inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-control border px-3 py-1.5 text-start text-body",
                 active
                   ? "border-accent-edge bg-accent-subtle font-semibold text-fg shadow-selected"
                   : "border-line-control bg-surface text-fg hover:bg-accent-subtle",
               )}
             >
               {active ? <CheckIcon size="sm" className="shrink-0" /> : null}
-              <span className="truncate">{item.label}</span>
+              <span className="break-words [overflow-wrap:anywhere]">{item.label}</span>
             </button>
           );
         })}
@@ -119,7 +119,9 @@ export function AdaptiveSwitcher({
         label={pickerLabel}
         {...(selected && { triggerName: `${pickerLabel}: ${selected.label}` })}
         trigger={
-          <span className="max-w-48 truncate font-semibold">{selected?.label ?? label}</span>
+          <span className="max-w-full break-words text-start font-semibold [overflow-wrap:anywhere]">
+            {selected?.label ?? label}
+          </span>
         }
         triggerClassName="border border-line-control bg-surface shadow-raised"
         panelClassName="w-72"
@@ -210,7 +212,7 @@ function Picker({
                   <span className="flex size-4 shrink-0 items-center">
                     {active ? <CheckIcon size="sm" /> : null}
                   </span>
-                  <span className="truncate">{item.label}</span>
+                  <span className="break-words [overflow-wrap:anywhere]">{item.label}</span>
                 </button>
               </li>
             );

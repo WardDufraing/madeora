@@ -8,7 +8,7 @@ import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { LeaderboardPage } from "@/components/points/leaderboard-page";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 import { z } from "zod";
 
 interface HomeLeaderboardPageProps {
@@ -16,9 +16,13 @@ interface HomeLeaderboardPageProps {
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Points");
-  return { title: await pageTitle(t("leaderboardTitle")) };
+  return { title: await homePageTitle(t("leaderboardTitle"), (await params).homeId) };
 }
 
 /** A Home's leaderboard (S23), when the Home turned it on; its settings for rewards managers. */

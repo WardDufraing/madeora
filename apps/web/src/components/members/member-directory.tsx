@@ -183,7 +183,17 @@ export async function MemberDirectory({
                     ) : null}
                   </span>
                   <span className="text-helper text-fg-muted">
-                    {member.isChild === true ? t("child") : tHomes(roleKey[member.role])}
+                    {/* The role as a badge: the owner's in the accent tint, others quiet. */}
+                    <span
+                      className={
+                        member.role === "owner" && member.isChild !== true
+                          ? "me-1 rounded-full bg-accent-subtle px-2 py-0.5 font-medium text-accent-fg"
+                          : "me-1 rounded-full bg-surface-sunken px-2 py-0.5 font-medium text-fg-muted"
+                      }
+                      data-testid="member-role"
+                    >
+                      {member.isChild === true ? t("child") : tHomes(roleKey[member.role])}
+                    </span>
                     {member.isInactive ? (
                       <span data-testid="member-inactive">
                         {" \u{00B7} "}
