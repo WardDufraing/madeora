@@ -99,6 +99,7 @@ export async function TasksOverview({ userId, home, searchParams, notice }: Task
     members: canManage ? memberOptions : [],
     dateFormat: formats.dateFormat,
     canCreateList: canManage,
+    today,
   };
 
   // The parameters a row keeps when it opens the side panel.

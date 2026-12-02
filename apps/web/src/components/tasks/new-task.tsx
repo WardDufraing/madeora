@@ -46,6 +46,8 @@ export interface NewTaskProps {
   readonly placement?: "dialog" | "inline";
   /** A due date to start from (the Today group presets today). */
   readonly defaultDueDate?: string;
+  /** Today in the context's timezone, for the due-date chips (Today, Tomorrow, Next week). */
+  readonly today?: string;
   /** Whether the viewer may create a list, which a first task needs when there is none (UX4a). */
   readonly canCreateList?: boolean;
   /** The inline trigger's text; default "Add a task". */
@@ -62,6 +64,7 @@ export type TaskCreation = Pick<
   | "dateFormat"
   | "canCreateList"
   | "defaultDueDate"
+  | "today"
 >;
 
 /**
@@ -81,6 +84,7 @@ export function NewTask({
   templates = [],
   placement = "dialog",
   defaultDueDate = "",
+  today,
   canCreateList = true,
   triggerLabel,
 }: NewTaskProps) {
@@ -207,6 +211,7 @@ export function NewTask({
         focusTitle
         repeatable
         quick
+        {...(today ? { today } : {})}
         dateFormat={dateFormat}
         extraField={
           needsList ? (

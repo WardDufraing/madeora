@@ -529,6 +529,48 @@ describe("NewTask", () => {
       listId: LIST,
     });
   });
+
+  it("offers no due-date chips without today", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(
+      <NewTask
+        homeId={null}
+        lists={[{ id: LIST, name: "House" }]}
+        defaultListId={null}
+        labels={[]}
+        members={[]}
+        dateFormat="ymd-dash"
+        placement="inline"
+      />,
+    );
+    await user.click(screen.getByTestId("inline-add-open"));
+    expect(screen.queryByTestId("due-chips")).not.toBeInTheDocument();
+  });
+
+  it("fills the due date from the Today, Tomorrow and Next week chips, and clears it again", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(
+      <NewTask
+        homeId={null}
+        lists={[{ id: LIST, name: "House" }]}
+        defaultListId={null}
+        labels={[]}
+        members={[]}
+        dateFormat="ymd-dash"
+        placement="inline"
+        today="2026-10-30"
+      />,
+    );
+    await user.click(screen.getByTestId("inline-add-open"));
+    const chips = within(screen.getByRole("group", { name: "Quick due dates" }));
+    await user.click(chips.getByRole("button", { name: "Tomorrow" }));
+    expect(screen.getByLabelText("Due date")).toHaveValue("2026-10-31");
+    expect(chips.getByRole("button", { name: "Tomorrow" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(chips.getByRole("button", { name: "Next week" }));
+    expect(screen.getByLabelText("Due date")).toHaveValue("2026-11-06");
+    await user.click(chips.getByRole("button", { name: "Next week" }));
+    expect(screen.getByLabelText("Due date")).toHaveValue("");
+  });
 });
 
 describe("TaskCompletion", () => {

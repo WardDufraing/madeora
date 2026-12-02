@@ -54,6 +54,8 @@ export function ShoppingListView({ list, homeId, members, formats, today }: Shop
   const rights = shoppingRights(list);
   const { announce, region } = useAnnouncer();
   const [editing, setEditing] = useState<string | null>(null);
+  // Up/down buttons only show while ordering, so rows stay short on a phone.
+  const [reordering, setReordering] = useState(false);
   // Checked or unchecked here and not yet re-read: shown in its new place meanwhile. Kept with
   // the list it was made on, so a fresh read (a new `list`) drops it.
   const [pendingState, setPendingState] = useState<{
@@ -160,7 +162,7 @@ export function ShoppingListView({ list, homeId, members, formats, today }: Shop
                 announce(t("announceAdded", { name }));
               }}
             />
-            <p className="flex flex-wrap gap-3">
+            <p className="flex flex-wrap items-center gap-3">
               <Link
                 href={shoppingListPath(homeId, list.id, "add-several")}
                 className="text-body link-action"
@@ -168,6 +170,19 @@ export function ShoppingListView({ list, homeId, members, formats, today }: Shop
               >
                 {t("addSeveral")}
               </Link>
+              {list.items.length > 1 ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={reordering}
+                  onClick={() => {
+                    setReordering((value) => !value);
+                  }}
+                  data-testid="shopping-reorder-toggle"
+                >
+                  {t("reorder")}
+                </Button>
+              ) : null}
             </p>
           </div>
         ) : null}
@@ -191,7 +206,7 @@ export function ShoppingListView({ list, homeId, members, formats, today }: Shop
                 className="flex flex-col gap-2 rounded-card border border-line bg-surface p-widget-padding shadow-raised"
               >
                 {list.categories.length > 0 ? (
-                  <h3 className="text-body font-semibold text-fg-muted">
+                  <h3 className="sticky top-0 z-10 -mx-1 bg-surface px-1 py-1 text-body font-semibold text-fg-muted">
                     <bdi>{group.name}</bdi>
                   </h3>
                 ) : null}
@@ -205,6 +220,7 @@ export function ShoppingListView({ list, homeId, members, formats, today }: Shop
                       item={item}
                       done={isCompleted(item)}
                       rights={rights}
+                      reordering={reordering}
                       first={index === 0}
                       last={index === group.items.length - 1}
                       repeats={item.recurrenceId !== null && rules.has(item.recurrenceId)}
@@ -260,6 +276,7 @@ function ItemRow({
   item,
   done,
   rights,
+  reordering,
   first,
   last,
   repeats,
@@ -274,6 +291,8 @@ function ItemRow({
   /** Checked a moment ago: shown as done in place until it moves to Completed. */
   readonly done: boolean;
   readonly rights: ShoppingRights;
+  /** Show the move up/down buttons (the list is being ordered). */
+  readonly reordering: boolean;
   readonly first: boolean;
   readonly last: boolean;
   readonly repeats: boolean;
@@ -353,7 +372,7 @@ function ItemRow({
         </Button>
       ) : null}
       <div className="flex flex-wrap gap-1">
-        {rights.edit ? (
+        {rights.edit && reordering ? (
           <>
             <Button
               variant="ghost"

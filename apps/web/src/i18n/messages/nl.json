@@ -2188,7 +2188,11 @@
     "closePanel": "Taakdetails sluiten",
     "taskPanelLabel": "Taakdetails",
     "upcomingEmptyTitle": "Niets op komst",
-    "upcomingEmpty": "Taken met een deadline in de komende 7 dagen, of die later starten, verschijnen hier."
+    "upcomingEmpty": "Taken met een deadline in de komende 7 dagen, of die later starten, verschijnen hier.",
+    "dueChipsLabel": "Snelle vervaldatums",
+    "dueChipToday": "Vandaag",
+    "dueChipTomorrow": "Morgen",
+    "dueChipNextWeek": "Volgende week"
   },
   "TaskReminders": {
     "heading": "Herinnering",
@@ -4558,7 +4562,7 @@
     "announceChecked": "{name} afgevinkt.",
     "announceUnchecked": "{name} staat weer op de lijst.",
     "announceAlreadyDone": "{name} was al afgevinkt.",
-    "completedHeading": "Afgevinkt ({count})",
+    "completedHeading": "In de kar ({count})",
     "completedBy": "Afgevinkt door {person} · {time}",
     "doneLabel": "Klaar",
     "progress": "Nog {remaining} van {total} te kopen",
@@ -4745,7 +4749,8 @@
     "failureAlreadyRepeating": "Dit item herhaalt al.",
     "failureCompleted": "Zet het item eerst weer op de lijst.",
     "failureNetwork": "Geen verbinding. Er is niets opgeslagen.",
-    "failureFailed": "Er ging iets mis. Probeer het zo opnieuw."
+    "failureFailed": "Er ging iets mis. Probeer het zo opnieuw.",
+    "reorder": "Volgorde aanpassen"
   },
   "ShoppingWidget": {
     "chooseLists": "Kies lijsten in de widgetinstellingen.",
