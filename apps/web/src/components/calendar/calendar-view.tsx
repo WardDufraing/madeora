@@ -48,7 +48,7 @@ export interface CalendarViewProps {
 const MONTH_CELL_ENTRIES = 3;
 
 /** Previous / Today / Next: compact so they fit beside the view switch on a phone. */
-const navClass = "link-action !min-h-9 !px-2 text-helper sm:!px-4 sm:text-body";
+const navClass = "link-action !min-h-9 !min-w-9 !px-2 text-helper sm:!px-4 sm:text-body";
 
 /** Names of a Home's members by membership id, for "Shared by". */
 export type MemberNames = ReadonlyMap<string, string | null>;
