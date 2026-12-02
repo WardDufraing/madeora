@@ -101,7 +101,7 @@ test("a shared rotating chore: complete for the turn of another, history, scopes
 
   // Bea, a plain member, completes Ward's turn: she ticks the required step and says she did it.
   await bea.page.goto(base);
-  await expect(bea.page.getByText("Manage chores and categories")).toHaveCount(0);
+  await expect(bea.page.getByRole("link", { name: "Manage", exact: true })).toHaveCount(0);
   const today = bea.page.getByTestId("chores-group-today").getByTestId("chore-row");
   await expect(today).toContainText("Ward");
   // A required step is open, so there is no one-click completion.

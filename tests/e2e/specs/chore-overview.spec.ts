@@ -3,6 +3,7 @@ import type { Browser, Page } from "@playwright/test";
 import { registerConfirmed, signIn, type Account } from "../support/accounts";
 import { axeViolations, expect, test } from "../support/browser";
 import { addMember, createHomeFor, removeMember, setGlobalProfile } from "../support/database";
+import { openChoreMenuItem } from "../support/chore-menu";
 
 // S21: a member proposes a chore and a chore manager approves it; a chore that needs reassignment
 // gets a volunteer. Then the overview: the Chores calendar with moving by button and by drag, a
@@ -69,7 +70,7 @@ test("proposals and volunteers", async ({ page, browser, baseURL }) => {
 
   // Bea, a member, proposes a chore; it waits for a chore manager.
   await bea.page.goto(base);
-  await bea.page.getByTestId("chores-proposals-link").click();
+  await openChoreMenuItem(bea.page, /^(Proposals|Suggest a chore|All proposals)/);
   await bea.page.getByTestId("propose-open").click();
   await bea.page.getByLabel("Title").fill("Clean the windows");
   await bea.page.getByTestId("propose-form-submit").click();
@@ -189,7 +190,7 @@ test("the Chores calendar, moving, reminders, the daily summary and the schedule
   await bea.page.goto(`${base}/summary`);
   await expect(bea.page.getByTestId("chore-summary-not-manager")).toBeVisible();
   await page.goto(base);
-  await page.getByTestId("chores-summary-link").click();
+  await openChoreMenuItem(page, "Daily summary");
   await expect(page.getByRole("heading", { name: "Daily summary", level: 1 })).toBeVisible();
   await page.getByLabel("Send me this summary once a day").check();
   await page.getByTestId("chore-summary-hour").selectOption("7");

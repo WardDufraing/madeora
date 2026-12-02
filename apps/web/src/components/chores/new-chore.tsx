@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { FormAlert } from "@/components/auth/form-alert";
 import { HydrationGate } from "@/components/tasks/hydration-gate";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { SelectField } from "@/components/ui/select-field";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import {
@@ -56,6 +57,8 @@ export function NewChore({
   const router = useRouter();
   const texts = useChoreTexts(memberNames(members));
   const [open, setOpen] = useState(false);
+  // Any typing or choice in the form marks it as holding unsaved input.
+  const [dirty, setDirty] = useState(false);
   const [draftId, setDraftId] = useState(() => crypto.randomUUID());
   const [formKey, setFormKey] = useState(0);
   const [created, setCreated] = useState<string | null>(null);
@@ -74,6 +77,7 @@ export function NewChore({
       setFormKey((key) => key + 1);
       setTemplateId("");
       setDefaults(emptyChore(today));
+      setDirty(false);
       setOpen(false);
       requestAnimationFrame(() => opener.current?.focus());
     },
@@ -84,101 +88,125 @@ export function NewChore({
   }
 
   return (
-    <section aria-labelledby="new-chore-heading" className="flex flex-col gap-3">
+    <section aria-label={t("newChoreHeading")} className="flex flex-col gap-3">
       <HydrationGate>
         {region}
-        <h2 id="new-chore-heading" className="sr-only">
-          {t("newChoreHeading")}
-        </h2>
-        {!open ? (
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            ref={opener}
+            onClick={() => {
+              setOpen(true);
+              setCreated(null);
+            }}
+            data-testid="new-chore-open"
+          >
+            {t("newChore")}
+          </Button>
+          {created ? (
             <Button
-              ref={opener}
+              variant="ghost"
               onClick={() => {
-                setOpen(true);
-                setCreated(null);
+                router.push(`${choresPath(homeId)}/${created}`);
               }}
-              data-testid="new-chore-open"
+              data-testid="new-chore-view"
             >
-              {t("newChore")}
+              {t("openCreated")}
             </Button>
-            {created ? (
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  router.push(`${choresPath(homeId)}/${created}`);
-                }}
-                data-testid="new-chore-view"
-              >
-                {t("openCreated")}
-              </Button>
-            ) : null}
-          </div>
-        ) : (
-          <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-widget-padding shadow-raised">
-            {templates.length > 0 ? (
-              <div className="flex flex-wrap items-end gap-3">
-                <SelectField
-                  label={t("fromTemplate")}
-                  description={t("fromTemplateHelp")}
-                  value={templateId}
-                  options={[
-                    { value: "", label: t("noTemplate") },
-                    ...templates.map((template) => ({ value: template.id, label: template.title })),
-                  ]}
-                  onChange={(event) => {
-                    setTemplateId(event.target.value);
-                  }}
-                  className="max-w-md"
-                  data-testid="new-chore-template"
-                />
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    // Copying replaces what the form holds and starts it again at the title.
-                    const chosen = templates.find((template) => template.id === templateId);
-                    setDefaults(
-                      chosen
-                        ? {
-                            ...emptyChore(today),
-                            ...templateDraft(chosen, (id) =>
-                              categories.some((category) => category.id === id),
-                            ),
-                          }
-                        : emptyChore(today),
-                    );
-                    setFormKey((key) => key + 1);
-                    announce(chosen ? t("announceTemplateCopied") : t("announceFormCleared"));
-                  }}
-                  data-testid="new-chore-template-apply"
-                >
-                  {templateId === "" ? t("clearForm") : t("useTemplate")}
-                </Button>
-              </div>
-            ) : null}
-            <ChoreForm
-              key={formKey}
-              defaults={defaults}
-              categories={categories}
-              members={members}
-              today={today}
-              busy={mutation.busy}
-              onSubmit={submit}
-              onCancel={() => {
-                setOpen(false);
-                mutation.reset();
-                requestAnimationFrame(() => opener.current?.focus());
+          ) : null}
+        </div>
+        <Dialog
+          open={open}
+          onClose={() => {
+            setDirty(false);
+            setOpen(false);
+            mutation.reset();
+          }}
+          dirty={dirty}
+          discardPrompt={{
+            title: t("discardChoreTitle"),
+            message: t("discardChoreMessage"),
+            discard: t("discardChore"),
+            keep: t("keepEditingChore"),
+          }}
+          title={t("newChoreHeading")}
+          closeLabel={t("close")}
+          size="side"
+        >
+          {open ? (
+            <div
+              className="flex flex-col gap-4"
+              onChange={() => {
+                setDirty(true);
               }}
-              submitLabel={t("addChore")}
-              dateFormat={dateFormat}
-            />
-            {mutation.error ? (
-              <FormAlert tone="error" announce>
-                {texts.failure(mutation.error.failure, mutation.error.detail)}
-              </FormAlert>
-            ) : null}
-          </div>
-        )}
+            >
+              {templates.length > 0 ? (
+                <div className="flex flex-wrap items-end gap-3">
+                  <SelectField
+                    label={t("fromTemplate")}
+                    description={t("fromTemplateHelp")}
+                    value={templateId}
+                    options={[
+                      { value: "", label: t("noTemplate") },
+                      ...templates.map((template) => ({
+                        value: template.id,
+                        label: template.title,
+                      })),
+                    ]}
+                    onChange={(event) => {
+                      setTemplateId(event.target.value);
+                    }}
+                    className="max-w-md"
+                    data-testid="new-chore-template"
+                  />
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      // Copying replaces what the form holds and starts it again at the title.
+                      const chosen = templates.find((template) => template.id === templateId);
+                      setDefaults(
+                        chosen
+                          ? {
+                              ...emptyChore(today),
+                              ...templateDraft(chosen, (id) =>
+                                categories.some((category) => category.id === id),
+                              ),
+                            }
+                          : emptyChore(today),
+                      );
+                      setFormKey((key) => key + 1);
+                      announce(chosen ? t("announceTemplateCopied") : t("announceFormCleared"));
+                    }}
+                    data-testid="new-chore-template-apply"
+                  >
+                    {templateId === "" ? t("clearForm") : t("useTemplate")}
+                  </Button>
+                </div>
+              ) : null}
+              <ChoreForm
+                key={formKey}
+                defaults={defaults}
+                categories={categories}
+                members={members}
+                today={today}
+                busy={mutation.busy}
+                onSubmit={submit}
+                onCancel={() => {
+                  setDirty(false);
+                  setOpen(false);
+                  mutation.reset();
+                  requestAnimationFrame(() => opener.current?.focus());
+                }}
+                submitLabel={t("addChore")}
+                dateFormat={dateFormat}
+              />
+              {mutation.error ? (
+                <FormAlert tone="error" announce>
+                  {texts.failure(mutation.error.failure, mutation.error.detail)}
+                </FormAlert>
+              ) : null}
+            </div>
+          ) : null}
+        </Dialog>
       </HydrationGate>
     </section>
   );

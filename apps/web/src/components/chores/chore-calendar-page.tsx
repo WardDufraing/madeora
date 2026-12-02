@@ -27,6 +27,7 @@ import { listTaskMembers } from "@/tasks/data";
 import { formatTaskDate } from "@/tasks/format";
 
 import { ChoreCalendarBoard } from "./chore-calendar-board";
+import { ChoreNav } from "./chore-nav";
 
 export interface ChoreCalendarPageProps {
   readonly home: { readonly id: string; readonly name: string };
@@ -86,16 +87,11 @@ export async function ChoreCalendarPage({ home, searchParams }: ChoreCalendarPag
 
   return (
     <>
-      <PageHeader title={t("calendarTitle")} />
-      <p className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-body text-fg-muted">
-        <bdi className="font-semibold text-fg">{home.name}</bdi>
-        <span aria-hidden="true" className="max-sm:hidden">
-          {"\u{00B7}"}
-        </span>
-        <Link href={choresPath(home.id)} className="link-action">
-          {t("backToChores")}
-        </Link>
-      </p>
+      <PageHeader
+        title={t("calendarTitle")}
+        subtitle={<bdi className="font-semibold text-fg">{home.name}</bdi>}
+        tabs={<ChoreNav homeId={home.id} current="calendar" canManage={context.value.canManage} />}
+      />
 
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

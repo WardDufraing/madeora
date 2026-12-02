@@ -1,6 +1,6 @@
 "use client";
 
-import { RepeatIcon, WarningIcon } from "@madeora/icons";
+import { PlusIcon, RepeatIcon, WarningIcon } from "@madeora/icons";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
@@ -161,14 +161,6 @@ export function MealPlanner({
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {editable ? (
           <>
-            {/* The longest label takes a whole row on a phone, so none of them breaks over lines. */}
-            <Link
-              href={`${mealsPath(homeId, "shopping")}?date=${date}`}
-              className={cx(secondaryLinkClass, "col-span-2")}
-              data-testid="meal-transfer-link"
-            >
-              {t("addToShopping")}
-            </Link>
             <Link
               href={`${mealsPath(homeId, "copy")}?date=${date}`}
               className={secondaryLinkClass}
@@ -194,7 +186,7 @@ export function MealPlanner({
         </Link>
       </div>
       <div
-        className={cx("grid gap-4", view === "week" && "md:grid-cols-2 xl:grid-cols-3")}
+        className={cx("grid gap-4", view === "week" && "md:grid-cols-2 xl:grid-cols-7")}
         data-testid="meal-days"
       >
         {days.map((day) => {
@@ -336,12 +328,12 @@ function SlotRow({
           <Button
             variant="ghost"
             size="sm"
-            className="self-start"
+            className="self-start text-fg-muted"
             aria-label={t("addMealTo", { slot: name, date: formatMealDate(date, locale) })}
             onClick={onAdd}
             data-testid="meal-add"
           >
-            {t("addMeal")}
+            <PlusIcon aria-hidden="true" className="size-4" />
           </Button>
         ) : (
           <span className="text-helper text-fg-muted">{t("nothingPlanned")}</span>
