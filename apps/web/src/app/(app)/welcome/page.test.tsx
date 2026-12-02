@@ -39,4 +39,10 @@ describe("welcome page", () => {
     mocks.homes.mockResolvedValue({ status: "ok", homes: [{ id: "h1", name: "Home" }] });
     await expect(WelcomePage()).rejects.toThrow("redirect:/");
   });
+
+  it("fails closed when the Homes cannot be read", async () => {
+    mocks.prefs.mockResolvedValue({ displayName: null, accentColor: null });
+    mocks.homes.mockResolvedValue({ status: "unavailable" });
+    await expect(WelcomePage()).rejects.toThrow("redirect:/");
+  });
 });

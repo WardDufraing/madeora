@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 
 import { DEFAULT_ACCENT, type AccentColor } from "@/accent/accent";
 import { AccentPicker } from "@/components/accent/accent-picker";
@@ -90,6 +90,25 @@ export function WelcomeWizard({
   };
 
   const index = STEPS.indexOf(step);
+  // The clicked button leaves the page with its step: focus moves to the new step's card instead.
+  const stepRef = useRef<HTMLDivElement>(null);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    const heading = stepRef.current?.querySelector<HTMLElement>("h2");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus();
+    }
+  }, [step]);
+  // The account layout (accent, name) is rendered once per visit, so leaving takes a full page load.
+  const leave = (path: string) => (event: SyntheticEvent) => {
+    event.preventDefault();
+    window.location.assign(new URL(path, window.location.origin));
+  };
   const skip = (
     <Button variant="ghost" disabled={!hydrated || save.isPending} onClick={next}>
       {t("skip")}
@@ -97,7 +116,7 @@ export function WelcomeWizard({
   );
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-6">
+    <div ref={stepRef} className="mx-auto flex max-w-xl flex-col gap-6">
       <div className="flex items-center gap-4">
         <div className="w-20 shrink-0">
           <OraCharacter motion="none" />
@@ -158,12 +177,22 @@ export function WelcomeWizard({
       {step === "home" ? (
         <Card title={t("homeTitle")} description={t("homeDescription")}>
           <div className="flex flex-col gap-5">
-            <CreateHomeForm defaultTimeZone={defaultTimeZone} timeZoneChoices={timeZoneChoices} />
+            <CreateHomeForm
+              defaultTimeZone={defaultTimeZone}
+              timeZoneChoices={timeZoneChoices}
+              onCreated={(id) => {
+                window.location.assign(new URL(`/homes/${id}`, window.location.origin));
+              }}
+            />
             <div className="flex flex-wrap gap-3">
-              <Link href="/homes/join" className="text-body link-action">
+              <Link
+                href="/homes/join"
+                onClick={leave("/homes/join")}
+                className="text-body link-action"
+              >
                 {t("joinHome")}
               </Link>
-              <Link href="/" className="text-body link-action">
+              <Link href="/" onClick={leave("/")} className="text-body link-action">
                 {t("later")}
               </Link>
             </div>

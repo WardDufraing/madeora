@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { classifyAuthError } from "@/auth/auth-errors";
+import { isNewAccount } from "@/auth/new-account";
 import { DEFAULT_SIGNED_IN_PATH, WELCOME_PATH, safeNextPath } from "@/auth/redirects";
 import {
   LINK_STARTED_BY_KEY,
@@ -30,15 +31,6 @@ function readStartedBy(): string | null {
   } catch {
     return null;
   }
-}
-
-/** True when this sign-in created the account: Supabase sets both timestamps in the same moment. */
-export function isNewAccount(
-  user: { created_at?: string; last_sign_in_at?: string } | null | undefined,
-): boolean {
-  if (!user?.created_at || !user.last_sign_in_at) return false;
-  const gap = Date.parse(user.last_sign_in_at) - Date.parse(user.created_at);
-  return Number.isFinite(gap) && Math.abs(gap) < 15_000;
 }
 
 async function finish(): Promise<Outcome | null> {

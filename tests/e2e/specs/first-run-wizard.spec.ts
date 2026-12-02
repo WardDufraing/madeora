@@ -36,7 +36,6 @@ test("a new account saves a name, an accent and a Home in the wizard", async ({
   await expect(page).toHaveURL(/\/homes\/[0-9a-f-]+$/);
 
   // Saved on the account: the dashboard greets by name and the wizard no longer opens.
-  await page.goto("/");
   await page.goto("/?context=personal");
   await expect(dashboardHeading(page)).toContainText("Wizard Sam");
   await page.goto("/welcome");
@@ -58,4 +57,18 @@ test("an existing account with a name is sent straight to the dashboard, with no
 test("the wizard needs an account", async ({ page }) => {
   await page.goto("/welcome");
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fwelcome$/);
+});
+
+test("leaving the wizard applies the saved name and accent at once", async ({ page, baseURL }) => {
+  const account = await registerConfirmed(baseURL ?? "");
+  await signIn(page, account, "/welcome");
+  await page.getByRole("textbox", { name: /Display name/ }).fill("Later Sam");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("radio", { name: "Teal" }).check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("link", { name: "Do this later" }).click();
+  await expect(dashboardHeading(page)).toContainText("Later Sam");
+  await expect(page.getByRole("main").getByRole("region", { name: "Getting started" })).toHaveCount(
+    1,
+  );
 });

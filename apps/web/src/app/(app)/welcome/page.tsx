@@ -29,7 +29,8 @@ export default async function WelcomePage() {
     listMyHomes(),
     getEffectiveTimeZone(),
   ]);
-  const hasHome = myHomes.status === "ok" && myHomes.homes.length > 0;
+  // Fails closed: if Homes cannot be read, the person is not walked through first-run steps.
+  const hasHome = myHomes.status !== "ok" || myHomes.homes.length > 0;
   if (stored.displayName?.trim() || hasHome) redirect("/");
   return (
     <WelcomeWizard

@@ -22,3 +22,7 @@ Split sign-in on desktop (U12, PR 190). Getting-started card on the dashboard (U
 ## Tests
 
 Unit: wizard (save name + accent, skip, failure), welcome page (shows / redirects), Google callback destination. e2e: new `first-run-wizard.spec.ts`; `auth.spec.ts` and `google/google-sign-in.spec.ts` updated for the new landing. Local: prettier, eslint, tsc, related unit tests. Full suite on CI.
+
+## Review
+
+One independent review: `reviews/steps/U18-review.md`, CHANGES_REQUIRED (0 BLOCKER, 1 HIGH, 2 MEDIUM, 3 LOW). Fixed after verifying myself: HIGH (leaving the wizard is a full page load, so accent and name apply at once; Home creation uses `onCreated` full load), focus moves to each new step heading, welcome page fails closed when Homes cannot be read, `isNewAccount` moved to `auth/new-account.ts` with boundary tests, redundant e2e `goto` removed, new e2e for "leaving applies name and accent". Accepted: reloading mid-wizard after the name is saved goes to the dashboard (getting-started card is the fallback).

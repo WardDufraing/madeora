@@ -40,6 +40,7 @@ describe("WelcomeWizard", () => {
     await user.type(screen.getByRole("textbox", { name: /Display name/ }), "  Sam  ");
     await user.click(screen.getByRole("button", { name: "Continue" }));
     expect(await screen.findByText("Pick your accent colour")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Pick your accent colour" })).toHaveFocus();
     expect(bodyOf(fetchMock.mock.calls[0]?.[1])).toEqual({ displayName: "Sam" });
 
     await user.click(screen.getByRole("radio", { name: "Teal" }));
