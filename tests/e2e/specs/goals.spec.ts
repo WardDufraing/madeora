@@ -29,6 +29,7 @@ async function createGoal(
   options: { readonly kind?: "measurable" | "completion"; readonly target?: string } = {},
 ) {
   await page.getByTestId("goal-new").click();
+  await page.getByTestId("goal-example-custom").click();
   const form = page.getByTestId("goal-form");
   await form.getByTestId("goal-title").fill(title);
   if (options.kind === "completion") {

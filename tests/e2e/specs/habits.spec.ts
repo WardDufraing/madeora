@@ -39,6 +39,7 @@ async function createHabit(
   schedule: { kind: "daily" } | { kind: "weekly"; target: number },
 ) {
   await page.getByTestId("habit-new").click();
+  await page.getByTestId("habit-template-custom").click();
   const form = page.getByTestId("habit-form");
   await form.getByTestId("habit-name").fill(name);
   await form.getByTestId(`habit-kind-${schedule.kind}`).check();
@@ -49,7 +50,8 @@ async function createHabit(
   await form.getByTestId("habit-more-options").click();
   await form.getByTestId("habit-starts-on").fill(startsOn);
   await form.getByTestId("habit-save").click();
-  // A new habit opens on its own page.
+  // The list stays; the confirmation opens the new habit.
+  await page.getByRole("button", { name: "Open habit" }).click();
   await expect(page.getByTestId("habit-detail")).toBeVisible();
 }
 
@@ -168,11 +170,17 @@ for (const scheme of ["light", "dark"] as const) {
     expect(await axeViolations(page)).toEqual([]);
     await page.getByTestId("habit-new").focus();
     await page.keyboard.press("Enter");
-    // The dialog opens with focus in the name field, so typing works at once.
+    // The examples open first; choosing "Custom habit" with the keyboard (Space) and continuing
+    // moves focus to the name field, so typing works at once.
+    await page.getByTestId("habit-template-custom").focus();
+    await page.keyboard.press("Space");
+    await page.getByTestId("habit-template-continue").focus();
+    await page.keyboard.press("Enter");
     await expect(page.getByTestId("habit-name")).toBeFocused();
     await page.keyboard.type("Read");
     await page.getByTestId("habit-save").focus();
     await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "Open habit" }).click();
     await expect(page.getByTestId("habit-detail")).toBeVisible();
     await page.goto("/habits");
     const read = card(page, "Read");

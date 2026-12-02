@@ -38,10 +38,12 @@ import {
   type GoalSeriesCreateResult,
   type GoalSummary,
 } from "@/goals/api";
+import type { GoalExample } from "@/goals/examples";
 import { goalSeriesPath, goalsPath, newId } from "@/goals/format";
 import { createGoalSchema, createSeriesSchema, updateGoalSchema } from "@/goals/schema";
 import { CUSTOM_UNIT, draftUnit, localizedDecimal } from "@/habits/tracking-draft";
 
+import { GoalExamplePicker } from "./goal-example-picker";
 import { useGoalMutation } from "./use-goal-mutation";
 import { useGoalTexts } from "./use-goal-texts";
 
@@ -138,6 +140,8 @@ export function GoalFormDialog({
     sourceTarget === null ? "" : localizedDecimal(toThousandths(sourceTarget), texts.locale),
   );
   const [initial, setInitial] = useState("");
+  // A new goal starts on the examples; an edit or a renewal opens straight on the form.
+  const [picked, setPicked] = useState(mode.kind !== "create");
   const [targetError, setTargetError] = useState<string | undefined>(undefined);
   const [initialError, setInitialError] = useState<string | undefined>(undefined);
   const form = useForm<FormValues>({
@@ -339,6 +343,34 @@ export function GoalFormDialog({
     save.mutate(parsed.data);
   };
 
+  // An example only fills the form; nothing is saved until the person creates the goal.
+  const applyExample = (example: GoalExample | null, title: string, unitLabel: string) => {
+    setPicked(true);
+    // The form replaces the cards, so focus moves to the title.
+    window.setTimeout(() => {
+      form.setFocus("title");
+    }, 0);
+    if (!example) return;
+    form.setValue("title", title, { shouldDirty: true });
+    form.clearErrors();
+    form.setValue("kind", example.measure ? "measurable" : "completion");
+    if (example.measure) {
+      const custom = example.measure.unit === "custom";
+      form.setValue("unit", custom ? CUSTOM_UNIT : example.measure.unit);
+      form.setValue("custom", custom ? unitLabel : "");
+      setTarget(localizedDecimal(toThousandths(example.measure.target), texts.locale));
+    }
+    setTargetError(undefined);
+  };
+  const backToExamples = () => {
+    form.reset();
+    setTarget("");
+    setInitial("");
+    setTargetError(undefined);
+    setInitialError(undefined);
+    setPicked(false);
+  };
+
   const formError = save.error ?? createSeries.error;
   const title =
     mode.kind === "edit" ? t("editTitle") : mode.kind === "renew" ? t("renewTitle") : t("newTitle");
@@ -360,244 +392,263 @@ export function GoalFormDialog({
         : {})}
       closeLabel={t("close")}
     >
-      <form
-        noValidate
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          void form.handleSubmit(submit)(event);
-        }}
-        data-testid="goal-form"
-      >
-        {mode.kind === "renew" && contexts.length > 1 ? (
-          <SelectField
-            label={t("fieldContext")}
-            description={t("fieldContextHint")}
-            options={contexts.map((option) => ({
-              value: option.homeId ?? PERSONAL,
-              label: option.name,
-            }))}
-            data-testid="goal-context"
-            {...form.register("context")}
-          />
-        ) : null}
-        <TextField
-          label={t("fieldTitle")}
-          description={t("fieldTitleHint", { max: GOAL_LIMITS.title })}
-          autoComplete="off"
-          error={errors.title ? texts.field(errors.title.message) : undefined}
-          data-testid="goal-title"
-          {...form.register("title")}
-        />
-        {editing ? null : (
-          <>
+      {!picked ? (
+        <GoalExamplePicker onPick={applyExample} />
+      ) : (
+        <form
+          noValidate
+          className="flex flex-col gap-4"
+          onSubmit={(event) => {
+            void form.handleSubmit(submit)(event);
+          }}
+          data-testid="goal-form"
+        >
+          {mode.kind === "create" ? (
+            <div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={backToExamples}
+                data-testid="goal-example-back"
+              >
+                {t("exampleBack")}
+              </Button>
+            </div>
+          ) : null}
+          {mode.kind === "renew" && contexts.length > 1 ? (
             <SelectField
-              label={t("fieldKind")}
-              description={t("fieldKindHint")}
-              options={[
-                { value: "measurable", label: t("kindMeasurable") },
-                { value: "completion", label: t("kindCompletion") },
-              ]}
-              data-testid="goal-kind"
-              {...form.register("kind")}
+              label={t("fieldContext")}
+              description={t("fieldContextHint")}
+              options={contexts.map((option) => ({
+                value: option.homeId ?? PERSONAL,
+                label: option.name,
+              }))}
+              data-testid="goal-context"
+              {...form.register("context")}
             />
-            {kind === "measurable" ? (
-              <>
-                <SelectField
-                  label={t("fieldUnit")}
-                  options={unitOptions}
-                  error={errors.unit ? t("fieldUnitChoose") : undefined}
-                  data-testid="goal-unit"
-                  {...form.register("unit")}
-                />
-                {unitCode === CUSTOM_UNIT ? (
-                  <TextField
-                    label={t("fieldCustomUnit")}
-                    description={t("fieldCustomUnitHint", {
-                      max: HABIT_QUANTITY.customUnitLength,
-                    })}
-                    maxLength={HABIT_QUANTITY.customUnitLength * 2}
-                    autoComplete="off"
-                    error={errors.custom ? t("fieldUnitRequired") : undefined}
-                    data-testid="goal-custom-unit"
-                    {...form.register("custom")}
-                  />
-                ) : null}
-                <QuantityField
-                  label={t("fieldTarget")}
-                  description={t("fieldTargetHint")}
-                  value={target}
-                  unit={unit}
-                  limits={{ max: GOAL_LIMITS.max }}
-                  error={targetError}
-                  onChange={setTarget}
-                  testId="goal-target"
-                />
-                {mode.kind === "create" && !recurring ? (
-                  <QuantityField
-                    label={t("fieldInitial")}
-                    description={t("fieldInitialHint")}
-                    value={initial}
-                    unit={unit}
-                    limits={{ max: GOAL_LIMITS.max, zero: true }}
-                    error={initialError}
-                    onChange={setInitial}
-                    testId="goal-initial"
-                  />
-                ) : null}
-              </>
-            ) : null}
-          </>
-        )}
-        {mode.kind === "create" ? (
-          <SelectField
-            label={t("fieldRepeat")}
-            description={t("fieldRepeatHint")}
-            options={[
-              { value: "none", label: t("repeatNone") },
-              ...goalFrequencies
-                .filter((frequency) => isGoalFrequencyAllowed(kind, frequency))
-                .map((frequency) => ({ value: frequency, label: texts.frequency(frequency) })),
-            ]}
-            error={
-              repeat !== "none" && !isGoalFrequencyAllowed(kind, repeat)
-                ? t("fieldRepeatWeeklyMeasurable")
-                : undefined
-            }
-            data-testid="goal-repeat"
-            {...form.register("repeat")}
-          />
-        ) : null}
-        {recurring ? (
-          <>
-            {repeat === "weekly" ? (
-              <SelectField
-                label={t("fieldWeekStart")}
-                options={goalWeekStarts.map((day) => ({ value: day, label: texts.weekStart(day) }))}
-                data-testid="goal-week-start"
-                {...form.register("weekStart")}
-              />
-            ) : null}
-            <TextField
-              label={t("fieldFirstPeriod")}
-              description={t("fieldFirstPeriodHint")}
-              type="date"
-              min={today}
-              error={errors.firstPeriod ? texts.field(errors.firstPeriod.message) : undefined}
-              data-testid="goal-first-period"
-              {...form.register("firstPeriod")}
-            />
-            <TextField
-              label={t("fieldEndsOn")}
-              description={t("fieldEndsOnHint")}
-              type="date"
-              min={today}
-              error={errors.endsOn ? texts.field(errors.endsOn.message) : undefined}
-              data-testid="goal-ends-on"
-              {...form.register("endsOn")}
-            />
-            <TextField
-              label={t("fieldSeriesLead")}
-              description={t("fieldSeriesLeadHint", { max: leadMax })}
-              type="number"
-              min={1}
-              max={leadMax}
-              error={errors.leadDays ? t("fieldSeriesLeadInvalid") : undefined}
-              data-testid="goal-series-lead"
-              {...form.register("leadDays")}
-            />
-            <TextField
-              label={t("remindersAt")}
-              type="time"
-              data-testid="goal-series-lead-time"
-              {...form.register("leadTime")}
-            />
-          </>
-        ) : period ? (
-          <p className="text-helper text-fg-muted">{t("periodDeadlineFixed")}</p>
-        ) : (
+          ) : null}
           <TextField
-            label={t("fieldDeadline")}
-            description={t("fieldDeadlineHint")}
-            type="date"
-            min={today}
-            error={errors.deadline ? texts.field(errors.deadline.message) : undefined}
-            data-testid="goal-deadline"
-            {...form.register("deadline")}
+            label={t("fieldTitle")}
+            description={t("fieldTitleHint", { max: GOAL_LIMITS.title })}
+            autoComplete="off"
+            error={errors.title ? texts.field(errors.title.message) : undefined}
+            data-testid="goal-title"
+            {...form.register("title")}
           />
-        )}
-        <TextArea
-          label={t("fieldDescription")}
-          description={t("fieldOptional")}
-          rows={3}
-          error={errors.description ? texts.field(errors.description.message) : undefined}
-          data-testid="goal-description"
-          {...form.register("description")}
-        />
-        {personal && !period ? (
-          <SelectField
-            label={t("fieldTimeZone")}
-            description={t("fieldTimeZoneHint")}
-            options={timeZones.map((zone) => ({ value: zone, label: zone }))}
-            error={errors.timeZone ? texts.field(errors.timeZone.message) : undefined}
-            data-testid="goal-time-zone"
-            {...form.register("timeZone")}
+          {editing ? null : (
+            <>
+              <SelectField
+                label={t("fieldKind")}
+                description={t("fieldKindHint")}
+                options={[
+                  { value: "measurable", label: t("kindMeasurable") },
+                  { value: "completion", label: t("kindCompletion") },
+                ]}
+                data-testid="goal-kind"
+                {...form.register("kind")}
+              />
+              {kind === "measurable" ? (
+                <>
+                  <SelectField
+                    label={t("fieldUnit")}
+                    options={unitOptions}
+                    error={errors.unit ? t("fieldUnitChoose") : undefined}
+                    data-testid="goal-unit"
+                    {...form.register("unit")}
+                  />
+                  {unitCode === CUSTOM_UNIT ? (
+                    <TextField
+                      label={t("fieldCustomUnit")}
+                      description={t("fieldCustomUnitHint", {
+                        max: HABIT_QUANTITY.customUnitLength,
+                      })}
+                      maxLength={HABIT_QUANTITY.customUnitLength * 2}
+                      autoComplete="off"
+                      error={errors.custom ? t("fieldUnitRequired") : undefined}
+                      data-testid="goal-custom-unit"
+                      {...form.register("custom")}
+                    />
+                  ) : null}
+                  <QuantityField
+                    label={t("fieldTarget")}
+                    description={t("fieldTargetHint")}
+                    value={target}
+                    unit={unit}
+                    limits={{ max: GOAL_LIMITS.max }}
+                    error={targetError}
+                    onChange={setTarget}
+                    testId="goal-target"
+                  />
+                  {mode.kind === "create" && !recurring ? (
+                    <QuantityField
+                      label={t("fieldInitial")}
+                      description={t("fieldInitialHint")}
+                      value={initial}
+                      unit={unit}
+                      limits={{ max: GOAL_LIMITS.max, zero: true }}
+                      error={initialError}
+                      onChange={setInitial}
+                      testId="goal-initial"
+                    />
+                  ) : null}
+                </>
+              ) : null}
+            </>
+          )}
+          {mode.kind === "create" ? (
+            <SelectField
+              label={t("fieldRepeat")}
+              description={t("fieldRepeatHint")}
+              options={[
+                { value: "none", label: t("repeatNone") },
+                ...goalFrequencies
+                  .filter((frequency) => isGoalFrequencyAllowed(kind, frequency))
+                  .map((frequency) => ({ value: frequency, label: texts.frequency(frequency) })),
+              ]}
+              error={
+                repeat !== "none" && !isGoalFrequencyAllowed(kind, repeat)
+                  ? t("fieldRepeatWeeklyMeasurable")
+                  : undefined
+              }
+              data-testid="goal-repeat"
+              {...form.register("repeat")}
+            />
+          ) : null}
+          {recurring ? (
+            <>
+              {repeat === "weekly" ? (
+                <SelectField
+                  label={t("fieldWeekStart")}
+                  options={goalWeekStarts.map((day) => ({
+                    value: day,
+                    label: texts.weekStart(day),
+                  }))}
+                  data-testid="goal-week-start"
+                  {...form.register("weekStart")}
+                />
+              ) : null}
+              <TextField
+                label={t("fieldFirstPeriod")}
+                description={t("fieldFirstPeriodHint")}
+                type="date"
+                min={today}
+                error={errors.firstPeriod ? texts.field(errors.firstPeriod.message) : undefined}
+                data-testid="goal-first-period"
+                {...form.register("firstPeriod")}
+              />
+              <TextField
+                label={t("fieldEndsOn")}
+                description={t("fieldEndsOnHint")}
+                type="date"
+                min={today}
+                error={errors.endsOn ? texts.field(errors.endsOn.message) : undefined}
+                data-testid="goal-ends-on"
+                {...form.register("endsOn")}
+              />
+              <TextField
+                label={t("fieldSeriesLead")}
+                description={t("fieldSeriesLeadHint", { max: leadMax })}
+                type="number"
+                min={1}
+                max={leadMax}
+                error={errors.leadDays ? t("fieldSeriesLeadInvalid") : undefined}
+                data-testid="goal-series-lead"
+                {...form.register("leadDays")}
+              />
+              <TextField
+                label={t("remindersAt")}
+                type="time"
+                data-testid="goal-series-lead-time"
+                {...form.register("leadTime")}
+              />
+            </>
+          ) : period ? (
+            <p className="text-helper text-fg-muted">{t("periodDeadlineFixed")}</p>
+          ) : (
+            <TextField
+              label={t("fieldDeadline")}
+              description={t("fieldDeadlineHint")}
+              type="date"
+              min={today}
+              error={errors.deadline ? texts.field(errors.deadline.message) : undefined}
+              data-testid="goal-deadline"
+              {...form.register("deadline")}
+            />
+          )}
+          <TextArea
+            label={t("fieldDescription")}
+            description={t("fieldOptional")}
+            rows={3}
+            error={errors.description ? texts.field(errors.description.message) : undefined}
+            data-testid="goal-description"
+            {...form.register("description")}
           />
-        ) : null}
-        {recurring && preview?.periods ? (
-          <div
-            className="flex flex-col gap-1 rounded-card border border-line bg-surface-sunken p-3 text-body text-fg"
-            role="status"
-            data-testid="goal-series-preview"
-          >
-            <p className="font-medium">
-              {preview.startsNow ? t("seriesPreviewStartsNow") : t("seriesPreviewStartsLater")}
-            </p>
-            <p>
-              {t("seriesPreviewFirst", {
-                period: texts.period(preview.periods.first.start, preview.periods.first.end),
-              })}
-            </p>
-            {preview.periods.next ? (
+          {personal && !period ? (
+            <SelectField
+              label={t("fieldTimeZone")}
+              description={t("fieldTimeZoneHint")}
+              options={timeZones.map((zone) => ({ value: zone, label: zone }))}
+              error={errors.timeZone ? texts.field(errors.timeZone.message) : undefined}
+              data-testid="goal-time-zone"
+              {...form.register("timeZone")}
+            />
+          ) : null}
+          {recurring && preview?.periods ? (
+            <div
+              className="flex flex-col gap-1 rounded-card border border-line bg-surface-sunken p-3 text-body text-fg"
+              role="status"
+              data-testid="goal-series-preview"
+            >
+              <p className="font-medium">
+                {preview.startsNow ? t("seriesPreviewStartsNow") : t("seriesPreviewStartsLater")}
+              </p>
               <p>
-                {t("seriesPreviewNext", {
-                  period: texts.period(preview.periods.next.start, preview.periods.next.end),
+                {t("seriesPreviewFirst", {
+                  period: texts.period(preview.periods.first.start, preview.periods.first.end),
                 })}
               </p>
-            ) : (
-              <p>{t("seriesPreviewOnlyOne")}</p>
-            )}
-            {previewTarget !== null ? (
-              <p>{t("seriesPreviewTarget", { amount: previewTarget })}</p>
-            ) : null}
-            <p>
-              {personal
-                ? t("seriesPreviewZonePersonal", { zone: form.getValues("timeZone") })
-                : t("seriesPreviewZoneHome")}
-            </p>
-            <p className="text-helper text-fg-muted">{t("seriesPreviewRules")}</p>
-            <p className="text-helper text-fg-muted">{t("seriesPreviewControls")}</p>
+              {preview.periods.next ? (
+                <p>
+                  {t("seriesPreviewNext", {
+                    period: texts.period(preview.periods.next.start, preview.periods.next.end),
+                  })}
+                </p>
+              ) : (
+                <p>{t("seriesPreviewOnlyOne")}</p>
+              )}
+              {previewTarget !== null ? (
+                <p>{t("seriesPreviewTarget", { amount: previewTarget })}</p>
+              ) : null}
+              <p>
+                {personal
+                  ? t("seriesPreviewZonePersonal", { zone: form.getValues("timeZone") })
+                  : t("seriesPreviewZoneHome")}
+              </p>
+              <p className="text-helper text-fg-muted">{t("seriesPreviewRules")}</p>
+              <p className="text-helper text-fg-muted">{t("seriesPreviewControls")}</p>
+            </div>
+          ) : null}
+          {formError ? (
+            <FormAlert tone="error" announce>
+              {texts.failure(formError.failure)}
+            </FormAlert>
+          ) : null}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="secondary" onClick={onClose}>
+              {t("cancel")}
+            </Button>
+            <Button type="submit" loading={save.busy || createSeries.busy} data-testid="goal-save">
+              {editing
+                ? t("save")
+                : recurring
+                  ? preview
+                    ? t("createSeries")
+                    : t("previewSeries")
+                  : t("create")}
+            </Button>
           </div>
-        ) : null}
-        {formError ? (
-          <FormAlert tone="error" announce>
-            {texts.failure(formError.failure)}
-          </FormAlert>
-        ) : null}
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>
-            {t("cancel")}
-          </Button>
-          <Button type="submit" loading={save.busy || createSeries.busy} data-testid="goal-save">
-            {editing
-              ? t("save")
-              : recurring
-                ? preview
-                  ? t("createSeries")
-                  : t("previewSeries")
-                : t("create")}
-          </Button>
-        </div>
-      </form>
+        </form>
+      )}
     </Dialog>
   );
 }

@@ -37,6 +37,7 @@ test("habit to goal: link with a preview, a correction recalculates, unlink keep
   // A daily running habit counted in km, with 3 km today.
   await page.goto("/habits");
   await page.getByTestId("habit-new").click();
+  await page.getByTestId("habit-template-custom").click();
   const habitForm = page.getByTestId("habit-form");
   await habitForm.getByTestId("habit-name").fill("Run");
   await habitForm.getByTestId("habit-kind-daily").check();
@@ -44,6 +45,7 @@ test("habit to goal: link with a preview, a correction recalculates, unlink keep
   await habitForm.getByTestId("tracking-unit").selectOption("km");
   await habitForm.getByTestId("tracking-target").fill("5");
   await habitForm.getByTestId("habit-save").click();
+  await page.getByRole("button", { name: "Open habit" }).click();
   await expect(page.getByTestId("habit-detail")).toBeVisible();
   await addToHabit(page, "3");
   await expect(habitProgress(page)).toHaveText("3 / 5 km");
@@ -52,6 +54,7 @@ test("habit to goal: link with a preview, a correction recalculates, unlink keep
   // A measurable goal in the same unit.
   await page.goto("/goals");
   await page.getByTestId("goal-new").click();
+  await page.getByTestId("goal-example-custom").click();
   const goalForm = page.getByTestId("goal-form");
   await goalForm.getByTestId("goal-title").fill("Run 100 km");
   await goalForm.getByTestId("goal-unit").selectOption("km");

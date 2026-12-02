@@ -314,6 +314,7 @@ describe("the progressive editor", () => {
     );
     renderList(list());
     await user.click(screen.getByTestId("habit-new"));
+    await user.click(await screen.findByTestId("habit-template-custom"));
     const form = await screen.findByTestId("habit-form");
     expect(within(form).getByTestId("habit-name")).toBeVisible();
     expect(within(form).getByTestId("habit-more-fields")).not.toBeVisible();
@@ -330,20 +331,25 @@ describe("the progressive editor", () => {
     });
   });
 
-  it("fills in a water template as a daily amount and creates it, without saving earlier", async () => {
+  it("opens on example cards, and a template fills the form without creating anything", async () => {
     const user = userEvent.setup();
     fetchMock.mockImplementation((_, init) =>
       init?.method === "POST" ? reply({ habit: habitSummary() }) : reply({ list: list() }),
     );
     renderList(list());
     await user.click(screen.getByTestId("habit-new"));
-    const form = await screen.findByTestId("habit-form");
-    await user.click(within(form).getByTestId("habit-template-water"));
-    expect(within(form).getByTestId("habit-name")).toHaveValue("Drink water");
-    expect(within(form).getByTestId("habit-template-water")).toHaveAttribute(
-      "aria-pressed",
-      "true",
+    const picker = await screen.findByTestId("habit-template");
+    expect(await axeViolations(picker)).toEqual([]);
+    // Each card says what it creates.
+    expect(within(picker).getByTestId("habit-template-water").closest("label")).toHaveTextContent(
+      "2,000 mL a day",
     );
+    expect(
+      within(picker).getByTestId("habit-template-exercise").closest("label"),
+    ).toHaveTextContent("3 times a week");
+    await user.click(within(picker).getByTestId("habit-template-water"));
+    const form = await screen.findByTestId("habit-form");
+    expect(within(form).getByTestId("habit-name")).toHaveValue("Drink water");
     expect(within(form).getByTestId("habit-template-applied")).toHaveTextContent("Drink water");
     // Choosing a template saves nothing.
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
@@ -357,68 +363,62 @@ describe("the progressive editor", () => {
       schedule: { kind: "daily" },
       tracking: { target: 2000, unit: "ml", unitKind: "preset" },
     });
+    // The list stays in place, with a confirmation that links to the new habit.
+    expect(await screen.findByRole("button", { name: "Open habit" })).toBeInTheDocument();
+    expect((await screen.findAllByText("“Drink water” created")).length).toBeGreaterThan(0);
   });
 
-  it("a weekly template sets the target and drops an earlier quantity", async () => {
+  it("a weekly template carries its schedule, and Back returns to the examples", async () => {
     const user = userEvent.setup();
     renderList(list());
     await user.click(screen.getByTestId("habit-new"));
+    await user.click(await screen.findByTestId("habit-template-water"));
+    await user.click(screen.getByTestId("habit-template-back"));
+    await user.click(await screen.findByTestId("habit-template-exercise"));
     const form = await screen.findByTestId("habit-form");
-    await user.click(within(form).getByTestId("habit-template-water"));
-    await user.click(within(form).getByTestId("habit-template-exercise"));
     expect(within(form).getByTestId("habit-name")).toHaveValue("Exercise 3 times a week");
-    expect(within(form).getByTestId("habit-template-exercise")).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(within(form).getByTestId("habit-template-water")).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
     expect(within(form).getByTestId("habit-target")).toHaveValue("3");
   });
 
-  it("keeps the templates to one tab stop and moves between them with the arrow keys", async () => {
+  it("filters the examples by category and search, and shows more on request", async () => {
     const user = userEvent.setup();
     renderList(list());
     await user.click(screen.getByTestId("habit-new"));
-    const form = await screen.findByTestId("habit-form");
-    const templates = within(form).getByTestId("habit-templates");
-    const buttons = within(templates).getAllByRole("button");
-    expect(buttons.filter((button) => button.tabIndex === 0)).toHaveLength(1);
-    await user.click(within(form).getByTestId("habit-name"));
-    await user.tab();
-    expect(buttons[0]).toHaveFocus();
-    await user.keyboard("{ArrowRight}");
-    expect(buttons[1]).toHaveFocus();
-    await user.keyboard("{End}");
-    expect(buttons.at(-1)).toHaveFocus();
-    await user.keyboard("{ArrowRight}");
-    expect(buttons[0]).toHaveFocus();
-    await user.keyboard("{ArrowLeft}");
-    expect(buttons.at(-1)).toHaveFocus();
-    await user.keyboard("{Home}");
-    expect(buttons[0]).toHaveFocus();
-    // Tab leaves the set in one step, to the next field of the form.
-    await user.tab();
-    expect(templates.contains(document.activeElement)).toBe(false);
-    // Enter chooses; the chosen template is then the set's tab stop.
-    await user.click(within(form).getByTestId("habit-template-read"));
-    expect(within(form).getByTestId("habit-template-read")).toHaveAttribute("tabindex", "0");
-    expect(buttons.filter((button) => button.tabIndex === 0)).toHaveLength(1);
+    const picker = await screen.findByTestId("habit-template");
+    // Six common examples and "your own"; the rest waits behind "More examples".
+    expect(within(picker).getAllByRole("radio")).toHaveLength(7);
+    expect(within(picker).queryByTestId("habit-template-budget")).not.toBeInTheDocument();
+    await user.click(within(picker).getByTestId("habit-template-more"));
+    expect(within(picker).getByTestId("habit-template-budget")).toBeInTheDocument();
+    await user.click(within(picker).getByRole("tab", { name: "Mind" }));
+    expect(within(picker).queryByTestId("habit-template-water")).not.toBeInTheDocument();
+    expect(within(picker).getByTestId("habit-template-read")).toBeInTheDocument();
+    await user.click(within(picker).getByRole("tab", { name: "All" }));
+    await user.type(within(picker).getByRole("searchbox"), "zzz");
+    expect(within(picker).getByRole("status")).toHaveTextContent("No examples match “zzz”.");
   });
 
-  it("offers the templates in the new-habit editor", async () => {
+  it("moves the choice with the arrow keys and continues with the button", async () => {
     const user = userEvent.setup();
     renderList(list());
     await user.click(screen.getByTestId("habit-new"));
-    expect(await screen.findByTestId("habit-templates")).toBeInTheDocument();
+    const picker = await screen.findByTestId("habit-template");
+    const next = within(picker).getByTestId("habit-template-continue");
+    expect(next).toBeDisabled();
+    within(picker).getAllByRole("radio")[0]?.focus();
+    await user.keyboard("{ArrowDown}");
+    // Arrowing only moves the choice; the form has not opened.
+    expect(screen.queryByTestId("habit-form")).not.toBeInTheDocument();
+    expect(next).toBeEnabled();
+    await user.click(next);
+    expect(await screen.findByTestId("habit-form")).toBeInTheDocument();
   });
 
   it("opens More options on demand and with it a field that is wrong", async () => {
     const user = userEvent.setup();
     renderList(list());
     await user.click(screen.getByTestId("habit-new"));
+    await user.click(await screen.findByTestId("habit-template-custom"));
     const form = await screen.findByTestId("habit-form");
     await user.click(within(form).getByTestId("habit-more-options"));
     expect(within(form).getByTestId("habit-more-fields")).toBeVisible();
@@ -434,6 +434,7 @@ describe("the progressive editor", () => {
     const user = userEvent.setup();
     renderList(list());
     await user.click(screen.getByTestId("habit-new"));
+    await user.click(await screen.findByTestId("habit-template-custom"));
     await user.type(await screen.findByTestId("habit-name"), "Stretch");
     await user.click(screen.getByRole("button", { name: "Close" }));
     expect(await screen.findByRole("alertdialog")).toHaveTextContent("Discard this habit?");

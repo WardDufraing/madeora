@@ -100,6 +100,9 @@ test("habits with content do not scroll sideways at 320 px", async ({ page, base
     await page.getByTestId("habits-view-trends").click();
     await check(`${path} trends`);
     await page.getByTestId("habit-new").first().click();
+    await expect(page.getByTestId("habit-template")).toBeVisible();
+    await check(`${path} new habit examples`);
+    await page.getByTestId("habit-template-custom").click();
     await expect(page.getByTestId("habit-form")).toBeVisible();
     await check(`${path} new habit form`);
     await page.keyboard.press("Escape");
@@ -147,11 +150,12 @@ test("a habit template fills the new-habit form on a phone and opens its section
   await signIn(page, account);
   await page.goto("/habits");
   await page.getByTestId("habit-new").first().click();
+  await page.getByTestId("habit-template-water").click();
   const form = page.getByTestId("habit-form");
-  await form.getByTestId("habit-template-water").click();
   await expect(form.getByTestId("habit-name")).toHaveValue("Drink water");
   expect(await axeViolations(page)).toEqual([]);
   await form.getByTestId("habit-save").click();
+  await page.getByRole("button", { name: "Open habit" }).click();
   await expect(page.getByTestId("habit-detail")).toBeVisible();
   const insights = page.locator("details:has(#habit-insights-heading)");
   await expect(insights).not.toHaveAttribute("open", "");
