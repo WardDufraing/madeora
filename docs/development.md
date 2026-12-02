@@ -48,25 +48,26 @@ On a Vercel preview (`VERCEL_ENV=preview`, see `docs/vercel-setup.md`), a missin
 
 CI (`.github/workflows/ci.yml`) runs these on every pull request into `main` or `production` and on every push to them. Each row names the CI check it belongs to.
 
-| Check                                       | CI check                                   | Command                                                                          |
-| ------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------- |
-| Install from the lockfile                   | every job that builds or audits            | `pnpm install --frozen-lockfile`                                                 |
-| Formatting                                  | Format, lint, typecheck, unit tests, build | `pnpm format:check` (fix with `pnpm format`)                                     |
-| Lint (warnings fail)                        | Format, lint, typecheck, unit tests, build | `pnpm lint`                                                                      |
-| Type check                                  | Format, lint, typecheck, unit tests, build | `pnpm typecheck`                                                                 |
-| Unit and component tests                    | Format, lint, typecheck, unit tests, build | `pnpm test`                                                                      |
-| Production build                            | Format, lint, typecheck, unit tests, build | `pnpm build`                                                                     |
-| Client code cannot import server settings   | Format, lint, typecheck, unit tests, build | `pnpm test:boundary` (two real `next build` runs on small fixture apps)          |
-| Browser tests (incl. axe in both themes)    | E2E smoke tests                            | `pnpm db:start`, then `pnpm test:e2e` (builds the web app first; see "Accounts") |
-| Google sign-in, linking and unlinking       | E2E Google sign-in (built Supabase Auth)   | `pnpm test:e2e:fallback -- --project=google` (see "Google sign-in tests")        |
-| Fresh database, migrations, seed, RLS tests | Database and RLS tests                     | `pnpm db:start`, then `pnpm test:db` (see "Database" below)                      |
-| Database types match the migrations         | Database and RLS tests                     | `pnpm db:types --check`                                                          |
-| Reset rebuilds the same database            | Database and RLS tests                     | `pnpm db:reset --yes`, then `pnpm test:db`                                       |
-| Product specification unchanged             | Spec guard                                 | `pnpm check:spec` (add `--base origin/main` to also check your branch's diff)    |
-| Same, using the target branch's guard       | Spec guard (trusted)                       | (CI only: runs `main`'s copy of the guard against the pull request)              |
-| High or critical dependency advisories      | Dependency audit                           | `pnpm audit:deps`                                                                |
-| Secrets in Git history                      | Secret scan                                | `gitleaks git --redact .` (gitleaks 8.30.1, installed separately)                |
-| Pull requests into `production` from `main` | Release source                             | (CI only)                                                                        |
+| Check                                       | CI check                                   | Command                                                                                        |
+| ------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Install from the lockfile                   | every job that builds or audits            | `pnpm install --frozen-lockfile`                                                               |
+| Formatting                                  | Format, lint, typecheck, unit tests, build | `pnpm format:check` (fix with `pnpm format`)                                                   |
+| Lint (warnings fail)                        | Format, lint, typecheck, unit tests, build | `pnpm lint`                                                                                    |
+| Type check                                  | Format, lint, typecheck, unit tests, build | `pnpm typecheck`                                                                               |
+| Unit and component tests                    | Format, lint, typecheck, unit tests, build | `pnpm test`                                                                                    |
+| Production build                            | Format, lint, typecheck, unit tests, build | `pnpm build`                                                                                   |
+| Client code cannot import server settings   | Format, lint, typecheck, unit tests, build | `pnpm test:boundary` (two real `next build` runs on small fixture apps)                        |
+| Browser tests (incl. axe in both themes)    | E2E smoke tests                            | `pnpm db:start`, then `pnpm test:e2e` (builds the web app first; see "Accounts")               |
+| Google sign-in, linking and unlinking       | E2E Google sign-in (built Supabase Auth)   | `pnpm test:e2e:fallback -- --project=google` (see "Google sign-in tests")                      |
+| Screenshots of the main screens             | Visual regression                          | `PLAYWRIGHT_VISUAL=1 pnpm test:e2e:fallback -- --project=visual` (`docs/visual-regression.md`) |
+| Fresh database, migrations, seed, RLS tests | Database and RLS tests                     | `pnpm db:start`, then `pnpm test:db` (see "Database" below)                                    |
+| Database types match the migrations         | Database and RLS tests                     | `pnpm db:types --check`                                                                        |
+| Reset rebuilds the same database            | Database and RLS tests                     | `pnpm db:reset --yes`, then `pnpm test:db`                                                     |
+| Product specification unchanged             | Spec guard                                 | `pnpm check:spec` (add `--base origin/main` to also check your branch's diff)                  |
+| Same, using the target branch's guard       | Spec guard (trusted)                       | (CI only: runs `main`'s copy of the guard against the pull request)                            |
+| High or critical dependency advisories      | Dependency audit                           | `pnpm audit:deps`                                                                              |
+| Secrets in Git history                      | Secret scan                                | `gitleaks git --redact .` (gitleaks 8.30.1, installed separately)                              |
+| Pull requests into `production` from `main` | Release source                             | (CI only)                                                                                      |
 
 In CI the browser tests run as four shards (`E2E shard 1/4` to `4/4`, each with its own Supabase stack) and the job `E2E smoke tests` passes only when all four pass. To run one slice locally, set `PLAYWRIGHT_SHARD=2/4` (any `i/n`).
 
