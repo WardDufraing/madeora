@@ -6518,7 +6518,7 @@
     "failureInvalidScope": "This occurrence is no longer part of the series. Reload the page.",
     "failureNetwork": "No connection. Check your network and try again.",
     "failureFailed": "Something went wrong. Try again.",
-    "filtersButton": "Show on calendar",
+    "filtersButton": "Show on calendar ({count})",
     "overlaysLegend": "Show on this calendar",
     "showTasks": "Show tasks",
     "showChores": "Show chores",

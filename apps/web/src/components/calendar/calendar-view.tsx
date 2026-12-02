@@ -248,9 +248,9 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
           {/* The view switch and Previous/Today/Next share one row, also on a phone. */}
           <nav
             aria-label={t("navigation")}
-            className="flex flex-nowrap items-center justify-between gap-2 sm:justify-end"
+            className="flex flex-wrap items-center justify-between gap-2 sm:justify-end"
           >
-            <ul className="segmented !flex-nowrap" aria-label={t("viewChoice")}>
+            <ul className="segmented" aria-label={t("viewChoice")}>
               {calendarViews.map((view) => (
                 <li key={view}>
                   <Link
@@ -266,13 +266,19 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
             </ul>
             <div className="flex shrink-0 items-center gap-1">
               <Link href={href(window.view, window.previous)} className={navClass}>
-                {t("previous")}
+                <span aria-hidden className="sm:hidden">
+                  ‹
+                </span>
+                <span className="sr-only sm:not-sr-only">{t("previous")}</span>
               </Link>
               <Link href={href(window.view)} className={navClass}>
                 {t("today")}
               </Link>
               <Link href={href(window.view, window.next)} className={navClass}>
-                {t("next")}
+                <span aria-hidden className="sm:hidden">
+                  ›
+                </span>
+                <span className="sr-only sm:not-sr-only">{t("next")}</span>
               </Link>
             </div>
           </nav>
@@ -538,8 +544,7 @@ async function OccurrenceItem({
     );
   }
   if (compact) {
-    // Month cell: one line (time if any, then the title), ellipsis when long; the full text is the
-    // link's title and the preview shows the rest. An all-day event shows no "All day" text.
+    // Month cell: one line (time if any, then the title), ellipsis when long; the preview shows the rest. An all-day event shows no "All day" text.
     const label = occurrence.title || t("untitledGoogle");
     const short = times?.start ?? "";
     return (
@@ -734,7 +739,7 @@ async function MonthGrid({
                       // the filled number, so it never relies on colour alone.
                       className={cx(
                         "group rounded-card border p-1.5 align-top",
-                        window.view === "month" ? "h-32" : "h-48",
+                        window.view === "month" ? "h-36" : "h-48",
                         date === today
                           ? "border-accent-edge bg-surface ring-1 ring-accent-edge"
                           : cx(
@@ -772,7 +777,7 @@ async function MonthGrid({
                         ) : null}
                       </div>
                       {shown.length > 0 ? (
-                        <ul className="mt-1 flex flex-col gap-0.5 text-helper">
+                        <ul className="mt-1 flex max-h-24 flex-col gap-0.5 overflow-hidden text-helper">
                           {shown}
                           {entries.length > shown.length ? (
                             <li>

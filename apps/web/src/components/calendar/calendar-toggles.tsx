@@ -68,6 +68,11 @@ export function CalendarToggles({
   // On a phone the three choices sit behind one "Show" button; from `sm` up they stay in view.
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const activeCount = [
+    shown("showTasks", showTasks),
+    homeId ? shown("showChores", showChores) : false,
+    homeId ? shown("showVacations", showVacations) : false,
+  ].filter(Boolean).length;
   return (
     <div className="flex flex-col gap-2">
       <button
@@ -80,7 +85,7 @@ export function CalendarToggles({
         }}
         data-testid="calendar-filters-button"
       >
-        {t("filtersButton")}
+        {t("filtersButton", { count: activeCount })}
       </button>
       <fieldset
         id={panelId}

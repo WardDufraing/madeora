@@ -405,7 +405,7 @@ describe("sharing, levels and vacations", () => {
     renderWithQuery(
       <CalendarToggles homeId={HOME} showTasks showChores={false} showVacations={false} />,
     );
-    const button = screen.getByRole("button", { name: "Show on calendar" });
+    const button = screen.getByRole("button", { name: "Show on calendar (1)" });
     expect(button).toHaveAttribute("aria-expanded", "false");
     await user.click(button);
     expect(button).toHaveAttribute("aria-expanded", "true");
