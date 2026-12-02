@@ -6526,6 +6526,7 @@
     "failureInvalidScope": "Deze afspraak hoort niet meer bij de reeks. Laad de pagina opnieuw.",
     "failureNetwork": "Geen verbinding. Controleer je netwerk en probeer het opnieuw.",
     "failureFailed": "Er ging iets mis. Probeer het opnieuw.",
+    "filtersButton": "Tonen in agenda ({count})",
     "overlaysLegend": "Tonen in deze kalender",
     "showTasks": "Taken tonen",
     "showChores": "Klusjes tonen",

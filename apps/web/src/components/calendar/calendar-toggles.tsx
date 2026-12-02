@@ -1,11 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { CALENDAR_PREFERENCES_ENDPOINT, sendCalendarRequest } from "@/calendar/api";
 import type { CalendarPreferences } from "@/calendar/schema";
 import { Checkbox } from "@/components/ui/checkbox";
+import { cx } from "@/components/ui/cx";
 
 import { CalendarFailureAlert } from "./calendar-failure";
 import { useCalendarMutation } from "./use-calendar-mutation";
@@ -64,9 +65,32 @@ export function CalendarToggles({
       data-testid={testId}
     />
   );
+  // On a phone the three choices sit behind one "Show" button; from `sm` up they stay in view.
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const activeCount = [
+    shown("showTasks", showTasks),
+    homeId ? shown("showChores", showChores) : false,
+    homeId ? shown("showVacations", showVacations) : false,
+  ].filter(Boolean).length;
   return (
     <div className="flex flex-col gap-2">
-      <fieldset className="flex flex-wrap gap-x-6 gap-y-2">
+      <button
+        type="button"
+        className="inline-flex min-h-10 items-center self-start rounded-control border border-line px-3 text-body font-medium text-fg sm:hidden"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => {
+          setOpen((current) => !current);
+        }}
+        data-testid="calendar-filters-button"
+      >
+        {t("filtersButton", { count: activeCount })}
+      </button>
+      <fieldset
+        id={panelId}
+        className={cx("flex-wrap gap-x-6 gap-y-2", open ? "flex" : "hidden sm:flex")}
+      >
         <legend className="sr-only">{t("overlaysLegend")}</legend>
         {toggle("showTasks", t("showTasks"), showTasks, "calendar-show-tasks")}
         {homeId ? toggle("showChores", t("showChores"), showChores, "calendar-show-chores") : null}
