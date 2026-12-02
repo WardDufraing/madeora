@@ -13,7 +13,7 @@ describe("isNewAccount", () => {
     ).toBe(true);
   });
   it("is false at and beyond the window", () => {
-    expect(isNewAccount({ created_at: created, last_sign_in_at: "2026-12-02T10:00:15.000Z" })).toBe(
+    expect(isNewAccount({ created_at: created, last_sign_in_at: "2026-12-02T10:00:02.000Z" })).toBe(
       false,
     );
     expect(isNewAccount({ created_at: created, last_sign_in_at: "2026-12-03T10:00:00Z" })).toBe(

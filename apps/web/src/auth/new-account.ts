@@ -20,5 +20,5 @@ export function isNewAccount(
     return false;
   }
   const gap = Date.parse(user.last_sign_in_at) - Date.parse(user.created_at);
-  return Number.isFinite(gap) && Math.abs(gap) < 15_000;
+  return Number.isFinite(gap) && Math.abs(gap) < 2_000;
 }
