@@ -33,8 +33,6 @@ export interface EventPreviewProps {
   /** What the trigger shows. */
   readonly children: ReactNode;
   readonly className?: string;
-  /** Inline layout of the trigger (a time-grid block places itself by its start and end). */
-  readonly style?: React.CSSProperties;
 }
 
 function plainClick(event: {
@@ -70,7 +68,6 @@ export function EventPreview(props: EventPreviewProps) {
         aria-haspopup="dialog"
         aria-expanded={open}
         className={props.className}
-        style={props.style}
         onClick={(event) => {
           if (!plainClick(event)) return;
           event.preventDefault();

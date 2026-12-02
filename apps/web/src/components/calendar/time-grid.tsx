@@ -5,7 +5,6 @@ import type { CSSProperties, ReactNode } from "react";
 import { calendarHref } from "@/calendar/format";
 import type { Occurrence } from "@/calendar/shapes";
 import {
-  DAY_MINUTES,
   daySpan,
   gridHours,
   placeSpans,
@@ -66,7 +65,10 @@ export async function TimeGrid(props: TimeGridProps) {
       return span ? [{ occurrence, span }] : [];
     });
     const work = all.filter((entry) => entry.occurrence.workPeriod);
-    const events = all.filter((entry) => !entry.occurrence.workPeriod);
+    // Chronological, so the reading and focus order match what is drawn.
+    const events = all
+      .filter((entry) => !entry.occurrence.workPeriod)
+      .sort((a, b) => a.span.start - b.span.start || b.span.end - a.span.end);
     const placed: PlacedSpan[] = placeSpans(events.map((entry) => entry.span));
     return { date, work, events, placed };
   });
@@ -96,31 +98,36 @@ export async function TimeGrid(props: TimeGridProps) {
       : "border-line bg-surface forced-colors:border-[CanvasText]";
 
   return (
-    <div className="hidden overflow-x-auto sm:block" data-testid="calendar-time-grid">
-      <div
-        role="group"
-        aria-label={t("gridLabel", { range: props.title })}
-        className={cx("min-w-[42rem]", dates.length === 1 && "min-w-0")}
-      >
+    <div
+      className="hidden overflow-x-auto sm:block"
+      role="region"
+      aria-label={t("gridLabel", { range: props.title })}
+      data-testid="calendar-time-grid"
+    >
+      <div className={cx("min-w-[42rem]", dates.length === 1 && "min-w-0")}>
         {/* Day headings. */}
         <div className="grid gap-1" style={template}>
           <div aria-hidden />
           {columns.map(({ date }) => (
             <div key={date} className="flex items-center justify-between px-1 pb-1">
-              <Link
-                href={calendarHref(homeId, "day", date, hideWork)}
-                aria-current={date === today ? "date" : undefined}
-                aria-label={props.dateText(date)}
-                className={cx(
-                  "inline-flex min-h-8 items-center gap-1.5 rounded-control px-2 text-body font-medium",
-                  date === today ? "bg-accent text-on-accent" : "text-fg hover:bg-accent-subtle",
-                )}
-                data-testid="calendar-grid-day"
-                data-date={date}
-              >
-                <span className="text-helper">{weekday(date)}</span>
-                <span>{Number(date.slice(8, 10))}</span>
-              </Link>
+              <h3 className="m-0 text-body font-medium">
+                <Link
+                  href={calendarHref(homeId, "day", date, hideWork)}
+                  aria-current={date === today ? "date" : undefined}
+                  className={cx(
+                    "inline-flex min-h-8 items-center gap-1.5 rounded-control px-2 text-body font-medium",
+                    date === today ? "bg-accent text-on-accent" : "text-fg hover:bg-accent-subtle",
+                  )}
+                  data-testid="calendar-grid-day"
+                  data-date={date}
+                >
+                  <span className="sr-only">{props.dateText(date)}</span>
+                  <span aria-hidden className="text-helper">
+                    {weekday(date)}
+                  </span>
+                  <span aria-hidden>{Number(date.slice(8, 10))}</span>
+                </Link>
+              </h3>
               {canCreate ? (
                 <AddOnDayButton
                   homeId={homeId}
@@ -144,7 +151,14 @@ export async function TimeGrid(props: TimeGridProps) {
                 data-testid="calendar-allday-row"
                 data-date={date}
               >
-                {entries.length > 0 ? <ul className="flex flex-col gap-0.5">{entries}</ul> : null}
+                {entries.length > 0 ? (
+                  <ul
+                    className="flex flex-col gap-0.5"
+                    aria-label={`${props.dateText(date)}, ${t("allDay")}`}
+                  >
+                    {entries}
+                  </ul>
+                ) : null}
               </div>
             );
           })}
@@ -182,15 +196,22 @@ export async function TimeGrid(props: TimeGridProps) {
                   style={{ top: rem((hour - startHour) * 60) }}
                 />
               ))}
-              <ul className="absolute inset-0 m-0 list-none p-0">
-                {work.map(({ occurrence, span }) =>
-                  props.block(occurrence, date, {
-                    top: rem(span.start - origin),
-                    height: rem(Math.min(span.end, DAY_MINUTES) - span.start),
-                    insetInlineStart: 0,
-                    width: "100%",
-                  }),
-                )}
+              <ul className="absolute inset-0 m-0 list-none p-0" aria-label={props.dateText(date)}>
+                {work.flatMap(({ occurrence, span }) => {
+                  // Clipped to the shown hours: a night shift never stretches the grid.
+                  const start = Math.max(span.start, origin);
+                  const end = Math.min(span.end, endHour * 60);
+                  return end > start
+                    ? [
+                        props.block(occurrence, date, {
+                          top: rem(start - origin),
+                          height: rem(end - start),
+                          insetInlineStart: 0,
+                          width: "100%",
+                        }),
+                      ]
+                    : [];
+                })}
                 {events.map(({ occurrence, span }, index) => {
                   const slot = placed[index] ?? { column: 0, columns: 1 };
                   return props.block(occurrence, date, {

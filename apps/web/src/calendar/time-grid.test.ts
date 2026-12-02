@@ -61,6 +61,28 @@ describe("daySpan", () => {
     expect(daySpan(span, "2026-11-19", "UTC")).toEqual({ start: 0, end: 6 * 60 });
   });
 
+  it("reads an end at midnight as the end of the day, also from a start at midnight", () => {
+    const whole = occurrence({ startsAt: "2026-11-17T00:00:00Z", endsAt: "2026-11-18T00:00:00Z" });
+    expect(daySpan(whole, "2026-11-17", "UTC")).toEqual({ start: 0, end: DAY_MINUTES });
+    const multi = occurrence({
+      from: "2026-11-17",
+      to: "2026-11-18",
+      startsAt: "2026-11-17T20:00:00Z",
+      endsAt: "2026-11-19T00:00:00Z",
+    });
+    expect(daySpan(multi, "2026-11-18", "UTC")).toEqual({ start: 0, end: DAY_MINUTES });
+  });
+
+  it("draws a daylight-saving day by its clock times", () => {
+    const dst = occurrence({
+      from: "2026-03-29",
+      to: "2026-03-29",
+      startsAt: "2026-03-29T00:30:00Z",
+      endsAt: "2026-03-29T01:30:00Z",
+    });
+    expect(daySpan(dst, "2026-03-29", "Europe/Brussels")).toEqual({ start: 90, end: 210 });
+  });
+
   it("gives a very short event a readable minimum height", () => {
     const short = occurrence({ endsAt: "2026-11-17T08:05:00Z" });
     const span = daySpan(short, "2026-11-17", "UTC");

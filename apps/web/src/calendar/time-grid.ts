@@ -9,13 +9,24 @@ export const DEFAULT_END_HOUR = 21;
 export const MIN_BLOCK_MINUTES = 30;
 
 /** Minutes since local midnight of `instant` in `timeZone` (DST-safe: read from the zone's own clock). */
+const clocks = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * Positions are wall-clock minutes on a fixed 24-hour scale, so on a daylight-saving day (23 or 25
+ * hours) an event across the change is drawn by its clock times, not by elapsed time.
+ */
 export function zonedMinutes(instant: string, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    hour: "numeric",
-    minute: "numeric",
-    hourCycle: "h23",
-    timeZone,
-  }).formatToParts(new Date(instant));
+  let clock = clocks.get(timeZone);
+  if (!clock) {
+    clock = new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      minute: "numeric",
+      hourCycle: "h23",
+      timeZone,
+    });
+    clocks.set(timeZone, clock);
+  }
+  const parts = clock.formatToParts(new Date(instant));
   const read = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? 0);
   return (read("hour") % 24) * 60 + read("minute");
 }
@@ -35,8 +46,11 @@ export function daySpan(occurrence: Occurrence, date: string, timeZone: string):
   if (occurrence.allDay || !occurrence.startsAt || !occurrence.endsAt) return null;
   const start = occurrence.from === date ? zonedMinutes(occurrence.startsAt, timeZone) : 0;
   const rawEnd = occurrence.to === date ? zonedMinutes(occurrence.endsAt, timeZone) : DAY_MINUTES;
-  // An event ending exactly at midnight on its last day belongs to that day's end.
-  const end = occurrence.to === date && rawEnd === 0 && start > 0 ? DAY_MINUTES : rawEnd;
+  // The database ends a day one microsecond early, so an event that ends exactly at midnight reads
+  // 00:00 on its last day: that is the end of the day, not its start.
+  const endsAtMidnight =
+    occurrence.to === date && rawEnd === 0 && occurrence.endsAt > occurrence.startsAt;
+  const end = endsAtMidnight ? DAY_MINUTES : rawEnd;
   return { start, end: Math.min(DAY_MINUTES, Math.max(end, start + MIN_BLOCK_MINUTES)) };
 }
 
