@@ -6,15 +6,19 @@ import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { ShareRecipePage } from "@/components/recipes/recipe-pages";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomeRecipeSharePageProps {
   readonly params: Promise<{ readonly homeId: string; readonly recipeId: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Recipes");
-  return { title: await pageTitle(t("sharePageTitle")) };
+  return { title: await homePageTitle(t("sharePageTitle"), (await params).homeId) };
 }
 
 /** Where a Home's recipe is shared (S25): for its recipe managers. */

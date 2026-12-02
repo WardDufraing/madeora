@@ -6,15 +6,19 @@ import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { EditRecipePage } from "@/components/recipes/recipe-pages";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomeRecipeEditPageProps {
   readonly params: Promise<{ readonly homeId: string; readonly recipeId: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Recipes");
-  return { title: await pageTitle(t("editPageTitle")) };
+  return { title: await homePageTitle(t("editPageTitle"), (await params).homeId) };
 }
 
 /** Editing a Home recipe under its exclusive lock (S24). */

@@ -23,7 +23,7 @@ export function RecipeCard({ recipe, homeId }: RecipeCardProps) {
       className="card-lift relative flex h-full flex-col gap-3 rounded-card border border-line bg-surface p-3"
       data-testid="recipe-card"
     >
-      <RecipeCover fileId={recipe.coverFileId} size="card" />
+      <RecipeCover fileId={recipe.coverFileId} size="card" name={recipe.name} />
       <div className="flex flex-col gap-1">
         <h2 className="text-body font-semibold text-fg">
           {/* The whole card is clickable through the link's stretched hit area. */}

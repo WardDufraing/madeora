@@ -160,7 +160,7 @@ describe("HouseholdDisplaysManager", () => {
     expect(router.refresh).toHaveBeenCalled();
   });
 
-  it("names this deployment's address in the first step (S43-L5)", () => {
+  it("shows this deployment's address in its own copyable field (S43-L5, UI review #30)", () => {
     renderWithQuery(
       <HouseholdDisplaysManager
         homeId={HOME_ID}
@@ -169,9 +169,10 @@ describe("HouseholdDisplaysManager", () => {
         displayAddress="preview.example.app/display"
       />,
     );
-    expect(
-      screen.getByText("On the tablet, open preview.example.app/display. It shows a pairing code."),
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Address to open on the tablet")).toHaveValue(
+      "preview.example.app/display",
+    );
+    expect(screen.getByRole("button", { name: "Copy address" })).toBeInTheDocument();
   });
 
   it("keeps the dialog open and says so when revoking fails", async () => {

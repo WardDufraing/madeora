@@ -301,104 +301,127 @@ export async function NotificationList({
     );
   }
   const unread = items.some((item) => item.readAt === null);
+  const renderItem = (item: NotificationView) => {
+    const text = t(messageKeyFor(item), {
+      home: item.homeName ? isolate(item.homeName) : t("homeFallback"),
+      date: item.objectionEndsAt
+        ? formatDateTime(item.objectionEndsAt, formats)
+        : item.purgeAt
+          ? formatDateTime(item.purgeAt, formats)
+          : item.dueDate
+            ? formatTaskDate(item.dueDate, formats)
+            : item.kind === "habit.paused" && item.resumesOn
+              ? formatTaskDate(item.resumesOn, formats)
+              : item.kind === "goal.reminder" && item.deadline
+                ? formatTaskDate(item.deadline, formats)
+                : item.onDate
+                  ? formatTaskDate(item.onDate, formats)
+                  : "",
+      task: item.taskTitle ? isolate(item.taskTitle) : t("taskFallback"),
+      habit: item.habitName ? isolate(item.habitName) : t("habitFallback"),
+      goal: item.goalName ? isolate(item.goalName) : t("goalFallback"),
+      progress: item.progress ? progressText(item.progress) : "",
+      pet: item.petName ? isolate(item.petName) : t("petFallback"),
+      care: careName(item),
+      event: item.eventTitle ? isolate(item.eventTitle) : t("eventFallback"),
+      count: item.petCare,
+      unassigned: item.petCareUnassigned,
+    });
+    const href = notificationPath(
+      item.kind,
+      item.homeId,
+      item.kind === "pet_care.reminder"
+        ? { petId: item.petId, activityId: item.careActivityId }
+        : item.kind === "calendar.reminder"
+          ? { eventId: item.eventId, on: item.eventOn }
+          : item.taskId
+            ? { taskId: item.taskId }
+            : item.habitId
+              ? { habitId: item.habitId }
+              : item.goalId
+                ? { goalId: item.goalId }
+                : item.occurrenceId
+                  ? { occurrenceId: item.occurrenceId }
+                  : {},
+    );
+    const isUnread = item.readAt === null;
+    return (
+      <li
+        key={item.id}
+        id={`notification-${item.id}`}
+        tabIndex={-1}
+        data-testid="notification"
+        data-unread={isUnread ? "true" : "false"}
+        className={
+          isUnread
+            ? "flex flex-col gap-2 rounded-card border border-accent-edge bg-accent-subtle p-4"
+            : "flex flex-col gap-2 rounded-card border border-line bg-surface p-4"
+        }
+      >
+        <p className="text-body text-fg">
+          {isUnread ? (
+            <span className="me-2 font-semibold text-accent-fg">{t("unread")}.</span>
+          ) : null}
+          {text}
+        </p>
+        <p className={isUnread ? "text-helper text-fg" : "text-helper text-fg-muted"}>
+          {item.homeName ? `${t("fromHome", { home: isolate(item.homeName) })} · ` : ""}
+          <time dateTime={item.createdAt}>{formatDateTime(item.createdAt, formats)}</time>
+          {item.duringQuietHours ? ` · ${t("quietMarker")}` : ""}
+        </p>
+        {item.kind === "habit.reminder" &&
+        item.habitId &&
+        item.habitName &&
+        reminderCurrent(item) ? (
+          <HabitReminderActions
+            notificationId={item.id}
+            habitId={item.habitId}
+            habitName={item.habitName}
+            onDate={item.weekly ? null : item.onDate}
+            numeric={item.progress !== null}
+            href={href}
+          />
+        ) : null}
+        <div className="flex flex-wrap items-start gap-3">
+          <Link href={href} className="text-body link-action">
+            {t("open")}
+          </Link>
+          {isUnread ? (
+            <MarkReadButton id={item.id} text={text} rowId={`notification-${item.id}`} />
+          ) : null}
+        </div>
+      </li>
+    );
+  };
+
+  // Grouped by the reader's local day: today's first, everything earlier after it (UI review).
+  const todays = items.filter(
+    (item) => localDay(new Date(item.createdAt), formats.timeZone) === today,
+  );
+  const earlier = items.filter(
+    (item) => localDay(new Date(item.createdAt), formats.timeZone) !== today,
+  );
+  const groups = [
+    { id: "today", title: t("groupToday"), items: todays },
+    { id: "earlier", title: t("groupEarlier"), items: earlier },
+  ].filter((group) => group.items.length > 0);
 
   return (
     <div className="flex max-w-reading flex-col gap-4">
       {unread ? <MarkAllReadButton /> : null}
-      <ol className="flex flex-col gap-3">
-        {items.map((item) => {
-          const text = t(messageKeyFor(item), {
-            home: item.homeName ? isolate(item.homeName) : t("homeFallback"),
-            date: item.objectionEndsAt
-              ? formatDateTime(item.objectionEndsAt, formats)
-              : item.purgeAt
-                ? formatDateTime(item.purgeAt, formats)
-                : item.dueDate
-                  ? formatTaskDate(item.dueDate, formats)
-                  : item.kind === "habit.paused" && item.resumesOn
-                    ? formatTaskDate(item.resumesOn, formats)
-                    : item.kind === "goal.reminder" && item.deadline
-                      ? formatTaskDate(item.deadline, formats)
-                      : item.onDate
-                        ? formatTaskDate(item.onDate, formats)
-                        : "",
-            task: item.taskTitle ? isolate(item.taskTitle) : t("taskFallback"),
-            habit: item.habitName ? isolate(item.habitName) : t("habitFallback"),
-            goal: item.goalName ? isolate(item.goalName) : t("goalFallback"),
-            progress: item.progress ? progressText(item.progress) : "",
-            pet: item.petName ? isolate(item.petName) : t("petFallback"),
-            care: careName(item),
-            event: item.eventTitle ? isolate(item.eventTitle) : t("eventFallback"),
-            count: item.petCare,
-            unassigned: item.petCareUnassigned,
-          });
-          const href = notificationPath(
-            item.kind,
-            item.homeId,
-            item.kind === "pet_care.reminder"
-              ? { petId: item.petId, activityId: item.careActivityId }
-              : item.kind === "calendar.reminder"
-                ? { eventId: item.eventId, on: item.eventOn }
-                : item.taskId
-                  ? { taskId: item.taskId }
-                  : item.habitId
-                    ? { habitId: item.habitId }
-                    : item.goalId
-                      ? { goalId: item.goalId }
-                      : item.occurrenceId
-                        ? { occurrenceId: item.occurrenceId }
-                        : {},
-          );
-          const isUnread = item.readAt === null;
-          return (
-            <li
-              key={item.id}
-              id={`notification-${item.id}`}
-              tabIndex={-1}
-              data-testid="notification"
-              data-unread={isUnread ? "true" : "false"}
-              className={
-                isUnread
-                  ? "flex flex-col gap-2 rounded-card border border-accent-edge bg-accent-subtle p-4"
-                  : "flex flex-col gap-2 rounded-card border border-line bg-surface p-4"
-              }
-            >
-              <p className="text-body text-fg">
-                {isUnread ? (
-                  <span className="me-2 font-semibold text-accent-fg">{t("unread")}.</span>
-                ) : null}
-                {text}
-              </p>
-              <p className={isUnread ? "text-helper text-fg" : "text-helper text-fg-muted"}>
-                {item.homeName ? `${t("fromHome", { home: isolate(item.homeName) })} · ` : ""}
-                <time dateTime={item.createdAt}>{formatDateTime(item.createdAt, formats)}</time>
-                {item.duringQuietHours ? ` · ${t("quietMarker")}` : ""}
-              </p>
-              {item.kind === "habit.reminder" &&
-              item.habitId &&
-              item.habitName &&
-              reminderCurrent(item) ? (
-                <HabitReminderActions
-                  notificationId={item.id}
-                  habitId={item.habitId}
-                  habitName={item.habitName}
-                  onDate={item.weekly ? null : item.onDate}
-                  numeric={item.progress !== null}
-                  href={href}
-                />
-              ) : null}
-              <div className="flex flex-wrap items-start gap-3">
-                <Link href={href} className="text-body link-action">
-                  {t("open")}
-                </Link>
-                {isUnread ? (
-                  <MarkReadButton id={item.id} text={text} rowId={`notification-${item.id}`} />
-                ) : null}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+      {groups.map((group) => (
+        <section
+          key={group.id}
+          aria-labelledby={`notifications-${group.id}`}
+          data-testid={`notifications-group-${group.id}`}
+          className="flex flex-col gap-3"
+        >
+          <h2 id={`notifications-${group.id}`} className="text-section-title font-semibold text-fg">
+            {group.title}
+          </h2>
+          <ol className="flex flex-col gap-3">{group.items.map(renderItem)}</ol>
+        </section>
+      ))}
     </div>
   );
 }

@@ -6,16 +6,20 @@ import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { RecipeDetailPage } from "@/components/recipes/recipe-detail";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomeRecipePageProps {
   readonly params: Promise<{ readonly homeId: string; readonly recipeId: string }>;
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Recipes");
-  return { title: await pageTitle(t("recipePageTitle")) };
+  return { title: await homePageTitle(t("recipePageTitle"), (await params).homeId) };
 }
 
 /** One recipe of a Home (S24). The Home is checked first; a recipe of another context is not found. */
