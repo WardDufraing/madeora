@@ -95,9 +95,11 @@ export async function seedDemoHabits(
   page: Page,
   baseURL: string,
   homeId: string | null = null,
+  /** Leave out content whose appearance depends on the weekday or month (visual tests). */
+  stable = false,
 ): Promise<string[]> {
   const ids: string[] = [];
-  for (const habit of demoHabits) {
+  for (const habit of demoHabits.filter((h) => !stable || h.schedule.kind === "daily")) {
     const id = randomUUID();
     await post(page, baseURL, "/api/v1/habits", {
       id,
@@ -190,6 +192,8 @@ export async function seedDemoGoals(
   page: Page,
   baseURL: string,
   homeId: string | null = null,
+  /** Leave out content whose appearance depends on the weekday or month (visual tests). */
+  stable = false,
 ): Promise<string[]> {
   const ids: string[] = [];
   for (const goal of demoGoals) {
@@ -215,7 +219,7 @@ export async function seedDemoGoals(
       });
     }
   }
-  for (const series of demoSeries) {
+  for (const series of stable ? [] : demoSeries) {
     await post(page, baseURL, "/api/v1/goal-series", {
       id: randomUUID(),
       homeId,
@@ -286,6 +290,8 @@ export async function seedDemoTasks(
   page: Page,
   baseURL: string,
   homeId: string | null = null,
+  /** Leave out content whose appearance depends on the weekday or month (visual tests). */
+  stable = false,
 ): Promise<string[]> {
   const lists = new Map<string, string>();
   for (const name of demoTaskLists) {
@@ -305,7 +311,11 @@ export async function seedDemoTasks(
     labels.set(label.name, id);
   }
   const ids: string[] = [];
-  for (const task of demoTasks) {
+  for (const task of demoTasks.filter(
+    // Stable: nothing recurring and nothing due further out than two days either way, so no
+    // week group or relative label depends on the weekday.
+    (t) => !stable || (!t.weekly && Math.abs(t.dueInDays ?? 0) <= 2),
+  )) {
     const id = randomUUID();
     const dueDate = task.dueInDays === undefined ? null : demoDay(task.dueInDays);
     await post(page, baseURL, "/api/v1/tasks", {
@@ -375,6 +385,8 @@ export async function seedDemoChores(
   page: Page,
   baseURL: string,
   homeId: string,
+  /** Leave out content whose appearance depends on the weekday or month (visual tests). */
+  stable = false,
 ): Promise<string[]> {
   const categoryId = randomUUID();
   await post(page, baseURL, "/api/v1/chore-categories", {
@@ -384,7 +396,8 @@ export async function seedDemoChores(
     color: "sky",
   });
   const ids: string[] = [];
-  for (const chore of demoChores) {
+  // Stable: only chores due today, so the week groups never depend on the weekday.
+  for (const chore of demoChores.filter((c) => !stable || (!c.recurrence && !c.dueInDays))) {
     const id = randomUUID();
     await post(page, baseURL, "/api/v1/chores", {
       id,
