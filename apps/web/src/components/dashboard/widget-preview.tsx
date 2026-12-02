@@ -29,6 +29,7 @@ export const widgetPreviewShape = {
   "goal-progress": "progress",
   "progress-overview": "progress",
   "mini-ring": "ring",
+  "multi-ring": "ring",
   "pet-care": "list",
   "upcoming-events": "calendar",
   photos: "tiles",
