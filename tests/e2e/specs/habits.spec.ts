@@ -39,6 +39,7 @@ async function createHabit(
   schedule: { kind: "daily" } | { kind: "weekly"; target: number },
 ) {
   await page.getByTestId("habit-new").click();
+  await page.getByTestId("habit-template-custom").click();
   const form = page.getByTestId("habit-form");
   await form.getByTestId("habit-name").fill(name);
   await form.getByTestId(`habit-kind-${schedule.kind}`).check();
