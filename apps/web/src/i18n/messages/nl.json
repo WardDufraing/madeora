@@ -1264,6 +1264,7 @@
     "title": "Meldingen",
     "settingsLink": "Meldingsinstellingen",
     "empty": "Je hebt nog geen meldingen.",
+    "emptyHint": "Herinneringen, verzoeken en updates uit je Homes verschijnen hier. Kies in de meldingsinstellingen welke je wilt ontvangen.",
     "loadFailed": "Je meldingen konden niet worden geladen. Probeer het zo opnieuw.",
     "markRead": "Markeer als gelezen",
     "markReadFor": "Markeer als gelezen: {text}",

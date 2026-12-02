@@ -31,11 +31,13 @@ export default async function NotificationsPage() {
     <>
       <PageHeader title={t("title")} />
       <div className="flex max-w-reading flex-col gap-4">
-        <p>
-          <Link href="/settings/notifications" className="text-body link-action">
-            {t("settingsLink")}
-          </Link>
-        </p>
+        {notifications.status === "ok" && notifications.value.length === 0 ? null : (
+          <p>
+            <Link href="/settings/notifications" className="text-body link-action">
+              {t("settingsLink")}
+            </Link>
+          </p>
+        )}
         {notifications.status === "unavailable" ? (
           <FormAlert tone="error">{t("loadFailed")}</FormAlert>
         ) : (

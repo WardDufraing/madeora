@@ -1,9 +1,10 @@
+import { BellIcon } from "@madeora/icons";
 import { habitWeekOf } from "@madeora/domain/habits";
 import { notificationPath } from "@madeora/domain/notifications";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 
-import { FormAlert } from "@/components/auth/form-alert";
+import { EmptyState } from "@/components/ui/states";
 import { HabitReminderActions } from "@/components/habits/habit-reminder-actions";
 import { formatDateTime, isolate, type DateTimeFormats } from "@/invitations/format";
 import type { NotificationView } from "@/notifications/types";
@@ -285,9 +286,18 @@ export async function NotificationList({
     });
   if (items.length === 0) {
     return (
-      <FormAlert tone="info">
-        <p data-testid="notifications-empty">{t("empty")}</p>
-      </FormAlert>
+      <div data-testid="notifications-empty">
+        <EmptyState
+          icon={<BellIcon size="lg" />}
+          title={t("empty")}
+          description={t("emptyHint")}
+          action={
+            <Link href="/settings/notifications" className="text-body link-action">
+              {t("settingsLink")}
+            </Link>
+          }
+        />
+      </div>
     );
   }
   const unread = items.some((item) => item.readAt === null);
