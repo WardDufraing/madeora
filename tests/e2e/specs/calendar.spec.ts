@@ -163,11 +163,11 @@ test("Calendar: sharing a personal event, privacy of unshared ones, and calendar
   // A click on an event opens its preview; Escape closes it; "Open full page" goes to the event.
   const dentist = agenda.getByRole("link", { name: /Dentist/ });
   await dentist.click();
-  await expect(bea.page.getByTestId("event-peek-panel")).toBeVisible();
+  await expect(bea.page.getByTestId("event-peek")).toBeVisible();
   await bea.page.keyboard.press("Escape");
-  await expect(bea.page.getByTestId("event-peek-panel")).toHaveCount(0);
+  await expect(bea.page.getByTestId("event-peek")).toHaveCount(0);
   await dentist.click();
-  await bea.page.getByTestId("event-peek-more").click();
+  // The event sheet opens with its details showing.
   await expect(bea.page.getByTestId("event-more")).toBeVisible();
   // Shared events are read-only for Bea: no Edit in the preview.
   await expect(bea.page.getByTestId("event-peek-edit")).toHaveCount(0);

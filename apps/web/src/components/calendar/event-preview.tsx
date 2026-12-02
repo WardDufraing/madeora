@@ -3,14 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { useState, type ReactNode } from "react";
 
 import { calendarKeys, editEventPath } from "@/calendar/format";
 import { eventEndpoint } from "@/calendar/api";
@@ -42,16 +35,6 @@ export interface EventPreviewProps {
   readonly className?: string;
 }
 
-const NARROW = "(max-width: 40rem)";
-
-function subscribeNarrow(callback: () => void) {
-  const query = window.matchMedia(NARROW);
-  query.addEventListener("change", callback);
-  return () => {
-    query.removeEventListener("change", callback);
-  };
-}
-
 function plainClick(event: {
   metaKey: boolean;
   ctrlKey: boolean;
@@ -62,22 +45,16 @@ function plainClick(event: {
 }
 
 /**
- * An event in the calendar that opens a compact preview (redesign decision 45). On a wide screen
- * the preview sits next to the event; on a phone it is a bottom sheet. It shows what the list
- * already knows at once, and "More details" reads the event itself (the person's own session, the
- * same read as its page) for the description, repeat, participants and the actions the person may
- * use. Without JavaScript, or with a modified click, the trigger is an ordinary link to the page.
- * The calendar underneath keeps its view, date, filters and scroll position.
+ * An event in the calendar that opens the event sheet: a side sheet on a wide screen and a bottom
+ * sheet on a phone (the Dialog's `side` size does both). It shows what the list already knows at
+ * once and reads the event itself (the person's own session, the same read as its page) for the
+ * description, repeat, participants and the actions the person may use. Without JavaScript, or
+ * with a modified click, the trigger is an ordinary link to the page. The calendar underneath
+ * keeps its view, date, filters and scroll position, and focus returns to the event on close.
  */
 export function EventPreview(props: EventPreviewProps) {
   const t = useTranslations("Calendar");
   const [open, setOpen] = useState(false);
-  const anchor = useRef<HTMLAnchorElement>(null);
-  const narrow = useSyncExternalStore(
-    subscribeNarrow,
-    () => window.matchMedia(NARROW).matches,
-    () => false,
-  );
   const close = () => {
     setOpen(false);
   };
@@ -87,7 +64,6 @@ export function EventPreview(props: EventPreviewProps) {
   return (
     <>
       <Link
-        ref={anchor}
         href={props.href}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -95,163 +71,24 @@ export function EventPreview(props: EventPreviewProps) {
         onClick={(event) => {
           if (!plainClick(event)) return;
           event.preventDefault();
-          setOpen((value) => !value);
+          setOpen(true);
         }}
       >
         {props.children}
       </Link>
-      {open && narrow ? (
+      {open ? (
         <Dialog
           open
           onClose={close}
           title={title}
           description={whenLine}
           closeLabel={t("closeDialog")}
-          size="sheet"
+          size="side"
         >
           <PreviewBody {...props} onNavigate={close} />
         </Dialog>
       ) : null}
-      {open && !narrow ? (
-        <AnchoredPanel anchor={anchor} label={title} onClose={close}>
-          <h3 className="text-body font-semibold text-fg">
-            <bdi>{title}</bdi>
-          </h3>
-          <p className="text-body text-fg-muted">{whenLine}</p>
-          <PreviewBody {...props} onNavigate={close} />
-        </AnchoredPanel>
-      ) : null}
     </>
-  );
-}
-
-/** A non-modal panel beside its trigger, kept inside the screen. */
-function AnchoredPanel({
-  anchor,
-  label,
-  onClose,
-  children,
-}: {
-  readonly anchor: React.RefObject<HTMLElement | null>;
-  readonly label: string;
-  readonly onClose: () => void;
-  readonly children: ReactNode;
-}) {
-  const t = useTranslations("Calendar");
-  const ref = useRef<HTMLDivElement>(null);
-  const closeRef = useRef(onClose);
-  useEffect(() => {
-    closeRef.current = onClose;
-  });
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
-
-  // Positions the panel beside its trigger, and again whenever its size changes (the body grows
-  // when "More details" opens or the event has loaded).
-  useLayoutEffect(() => {
-    const trigger = anchor.current;
-    const panel = ref.current;
-    if (!trigger || !panel) return;
-    const place = () => {
-      const rect = trigger.getBoundingClientRect();
-      const width = panel.offsetWidth;
-      const height = panel.offsetHeight;
-      const margin = 8;
-      const rtl = getComputedStyle(trigger).direction === "rtl";
-      const wanted = rtl ? rect.right - width : rect.left;
-      const left = Math.max(margin, Math.min(wanted, window.innerWidth - width - margin));
-      const below = rect.bottom + 6;
-      const top =
-        below + height <= window.innerHeight - margin
-          ? below
-          : Math.max(margin, rect.top - height - 6);
-      setPosition((current) =>
-        current && current.top === top && current.left === left ? current : { top, left },
-      );
-    };
-    place();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(place);
-    observer.observe(panel);
-    return () => {
-      observer.disconnect();
-    };
-  }, [anchor]);
-
-  // Focus moves in once the panel is visible (a hidden element cannot take focus).
-  const placed = position !== null;
-  useEffect(() => {
-    if (placed) ref.current?.focus();
-  }, [placed]);
-
-  useEffect(() => {
-    const panel = ref.current;
-    const trigger = anchor.current;
-    const onClose = () => {
-      closeRef.current();
-    };
-    function onPointerDown(event: PointerEvent) {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      if (panel?.contains(target) || trigger?.contains(target)) return;
-      onClose();
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      event.stopPropagation();
-      onClose();
-      trigger?.focus();
-    }
-    // The page moved under a fixed panel: close it rather than leave it behind.
-    const onScroll = (event: Event) => {
-      if (event.target instanceof Node && panel?.contains(event.target)) return;
-      onClose();
-    };
-    // Tabbing out of the panel closes it, so it never hides other events' controls.
-    const onFocusOut = (event: FocusEvent) => {
-      const next = event.relatedTarget;
-      if (next instanceof Node && !panel?.contains(next)) onClose();
-    };
-    panel?.addEventListener("focusout", onFocusOut);
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    window.addEventListener("scroll", onScroll, true);
-    window.addEventListener("resize", onClose);
-    return () => {
-      panel?.removeEventListener("focusout", onFocusOut);
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("resize", onClose);
-    };
-  }, [anchor]);
-
-  return (
-    <div
-      ref={ref}
-      role="dialog"
-      aria-label={label}
-      tabIndex={-1}
-      data-testid="event-peek-panel"
-      style={{
-        position: "fixed",
-        top: position?.top ?? 0,
-        left: position?.left ?? 0,
-        visibility: position ? "visible" : "hidden",
-      }}
-      className="z-40 flex w-80 max-w-[calc(100vw-1rem)] animate-enter flex-col gap-2 rounded-card border border-line bg-surface-elevated p-4 text-fg shadow-overlay outline-none"
-    >
-      {children}
-      <button
-        type="button"
-        onClick={() => {
-          onClose();
-          anchor.current?.focus();
-        }}
-        className="sr-only focus:not-sr-only focus:self-end focus:rounded-control focus:px-3 focus:py-2 focus:text-body"
-      >
-        {t("closeDialog")}
-      </button>
-    </div>
   );
 }
 
@@ -267,7 +104,7 @@ function PreviewBody({
 }: EventPreviewProps & { readonly onNavigate: () => void }) {
   const t = useTranslations("Calendar");
   const client = useCalendarClient();
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const readable = source === "madeora";
   const homeId = client?.homeId ?? null;
   const detail = useQuery({
@@ -308,9 +145,9 @@ function PreviewBody({
       ) : null}
       {notes.length > 0 ? <p className="text-helper text-fg-muted">{notes.join(" · ")}</p> : null}
 
-      {expanded ? (
+      {expanded && readable ? (
         <div className="flex flex-col gap-2 border-t border-line pt-2" data-testid="event-more">
-          {detail.isPending && readable ? (
+          {detail.isPending ? (
             <p className="text-helper text-fg-muted" role="status">
               {t("peekLoading")}
             </p>
