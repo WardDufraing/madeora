@@ -159,6 +159,7 @@ describe("generated CSS", () => {
     const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(reduced).toContain("--md-motion-shift-sm: 0rem;");
     expect(reduced).toContain("--md-motion-press-scale: 1;");
+    expect(reduced).toContain("--md-motion-pop-scale: 1;");
   });
 
   it("shrinks the roomy spacing tokens on narrow viewports only", () => {

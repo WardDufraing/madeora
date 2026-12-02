@@ -69,8 +69,8 @@ export function HabitCheckControl({ habit }: { readonly habit: HabitSummary }) {
         <CheckIcon
           aria-hidden="true"
           className={cx(
-            "size-5 motion-safe:transition-transform motion-safe:duration-200",
-            done ? "scale-100" : "scale-75",
+            "size-5",
+            done ? "scale-100 animate-pop" : "scale-75",
           )}
         />
       </button>

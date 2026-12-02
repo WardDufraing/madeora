@@ -243,7 +243,7 @@ async function HabitsBlock({ home, count }: { readonly home: WidgetHome; readonl
               className="h-1.5 w-full overflow-hidden rounded-full bg-line"
             >
               <div
-                className="h-full rounded-full bg-accent ring-1 ring-inset ring-accent-edge"
+                className="bar-fill h-full rounded-full bg-accent ring-1 ring-inset ring-accent-edge"
                 style={{ width: `${String(Math.round(fraction * 100))}%` }}
               />
             </div>

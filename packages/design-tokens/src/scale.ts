@@ -137,6 +137,7 @@ export const motion = {
   "shift-sm": "0.25rem",
   "shift-md": "0.75rem",
   "press-scale": "0.98",
+  "pop-scale": "0.6",
 } as const;
 
 /** What `motion` becomes under reduced motion: no travel, no scale. */
@@ -144,6 +145,7 @@ export const motionReduced: Readonly<Record<keyof typeof motion, string>> = {
   "shift-sm": "0rem",
   "shift-md": "0rem",
   "press-scale": "1",
+  "pop-scale": "1",
 };
 
 /** How much of the user's accent the dark glow takes, as a percentage of the blend. */

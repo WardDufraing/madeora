@@ -34,6 +34,7 @@
   --md-motion-shift-sm: 0.25rem;
   --md-motion-shift-md: 0.75rem;
   --md-motion-press-scale: 0.98;
+  --md-motion-pop-scale: 0.6;
   --md-shell-sidebar-expanded: 15rem;
   --md-shell-sidebar-collapsed: 4.5rem;
   --md-icon-sm: 16px;
@@ -222,6 +223,7 @@
     --md-motion-shift-sm: 0rem;
     --md-motion-shift-md: 0rem;
     --md-motion-press-scale: 1;
+    --md-motion-pop-scale: 1;
   }
 }
 

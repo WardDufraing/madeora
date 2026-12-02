@@ -48,7 +48,7 @@ export function Checkbox({ label, description, error, className, ref, ...rest }:
           />
           <CheckIcon
             size="sm"
-            className="pointer-events-none absolute inset-0.5 hidden text-on-accent peer-checked:block forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none"
+            className="pointer-events-none absolute inset-0.5 hidden text-on-accent peer-checked:block peer-checked:animate-pop forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none"
           />
         </span>
         <label htmlFor={id} className="cursor-pointer text-body text-fg">
