@@ -1562,7 +1562,8 @@
     "featureAvatars": "Profielfoto's",
     "featureOther": "Overige bestanden",
     "featureFiles": "{count, plural, one {# bestand} other {# bestanden}}",
-    "featureFilesDeleted": "{count, plural, one {# bestand} other {# bestanden}}, plus {deleted} onlangs verwijderd"
+    "featureFilesDeleted": "{count, plural, one {# bestand} other {# bestanden}}, plus {deleted} onlangs verwijderd",
+    "featureDeletedOnly": "{deleted} onlangs verwijderd"
   },
   "Trash": {
     "pageTitle": "Prullenbak",

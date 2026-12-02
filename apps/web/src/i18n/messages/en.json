@@ -1562,7 +1562,8 @@
     "featureAvatars": "Profile pictures",
     "featureOther": "Other files",
     "featureFiles": "{count, plural, one {# file} other {# files}}",
-    "featureFilesDeleted": "{count, plural, one {# file} other {# files}}, plus {deleted} recently deleted"
+    "featureFilesDeleted": "{count, plural, one {# file} other {# files}}, plus {deleted} recently deleted",
+    "featureDeletedOnly": "{deleted} recently deleted"
   },
   "Trash": {
     "pageTitle": "Trash",

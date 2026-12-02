@@ -112,7 +112,9 @@ returns table (feature text, used_bytes bigint, deleted_bytes bigint, file_count
   $$;
 
 -- A Home's storage per feature, for its storage managers only (42501 for anyone else, whether or not the
--- Home exists), like public.home_storage_usage.
+-- Home exists), like public.home_storage_usage. For a manager without pet medical view the "pets" file
+-- count is null: pet photos are visible to every member, so a count would reveal how many medical files
+-- there are. Only the combined size is given.
 create function public.home_storage_by_feature(p_home_id uuid)
 returns table (feature text, used_bytes bigint, deleted_bytes bigint, file_count integer)
   language plpgsql stable security definer set search_path = '' as $$
@@ -122,7 +124,10 @@ returns table (feature text, used_bytes bigint, deleted_bytes bigint, file_count
     if p_home_id is null or not private.can_view_home_storage(p_home_id, v_user_id) then
       raise exception 'not permitted' using errcode = '42501';
     end if;
-    return query select u.* from private.storage_pools p
+    return query select u.feature, u.used_bytes, u.deleted_bytes,
+        case when u.feature = 'pets' and not private.pet_medical_can_view(p_home_id, v_user_id)
+          then null else u.file_count end
+      from private.storage_pools p
       cross join lateral private.storage_usage_by_feature(p.id) u
       where p.owner_home_id = p_home_id;
   end
@@ -179,7 +184,8 @@ create function public.record_home_visit(p_home_id uuid) returns void
 
 -- The other adult members' last activity in a Home as a bucket: 'today', 'week' (the last 7 days),
 -- 'month' (the last 30 days) or 'earlier'. Only for the Home's member managers (the Owner, and
--- Administrators granted removeMembers); any other member gets no rows. 42501 for a non-member. Members
+-- Administrators granted removeMembers), and only about members they may remove (an Administrator sees
+-- Members, never the Owner or other Administrators); any other member gets no rows. 42501 for a non-member. Members
 -- without a record (never seen since U19), children, deactivated accounts and the caller are left out.
 create function public.home_member_last_active(p_home_id uuid)
 returns table (membership_id uuid, last_active text)
@@ -187,6 +193,7 @@ returns table (membership_id uuid, last_active text)
   declare
     v_user_id uuid := private.require_confirmed_caller();
     v_today date;
+    v_role text;
   begin
     if p_home_id is null or not exists (select 1 from public.home_memberships m
         where m.home_id = p_home_id and m.user_id = v_user_id) then
@@ -195,6 +202,8 @@ returns table (membership_id uuid, last_active text)
     if not private.has_home_capability(p_home_id, v_user_id, 'removeMembers') then
       return;
     end if;
+    select m.role into v_role from public.home_memberships m
+      where m.home_id = p_home_id and m.user_id = v_user_id;
     v_today := (pg_catalog.now() at time zone coalesce(
       (select h.timezone from public.homes h where h.id = p_home_id), 'UTC'))::date;
     return query
@@ -206,6 +215,8 @@ returns table (membership_id uuid, last_active text)
       from public.home_memberships m
       join private.home_member_activity a on a.membership_id = m.id
       where m.home_id = p_home_id and m.user_id <> v_user_id
+        -- Only members the caller may remove: the Owner any, an Administrator only Members.
+        and (v_role = 'owner' or m.role = 'member')
         and not private.is_child(m.user_id) and not private.is_deactivated(m.user_id);
   end
   $$;

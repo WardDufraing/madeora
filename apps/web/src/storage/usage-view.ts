@@ -91,14 +91,15 @@ export interface StorageFeatureUsage {
   readonly feature: StorageFeature;
   readonly used: number;
   readonly deleted: number;
-  readonly files: number;
+  /** Files in use; null when withheld (pets, for a Home manager without pet medical view). */
+  readonly files: number | null;
 }
 
 export interface StorageFeatureRow {
   readonly feature: string;
   readonly used_bytes: number;
   readonly deleted_bytes: number;
-  readonly file_count: number;
+  readonly file_count: number | null;
 }
 
 function isStorageFeature(value: string): value is StorageFeature {
@@ -110,14 +111,18 @@ function isStorageFeature(value: string): value is StorageFeature {
  * hold nothing left out, and an unknown feature name folded into "other".
  */
 export function toFeatureUsage(rows: readonly StorageFeatureRow[]): StorageFeatureUsage[] {
-  const totals = new Map<StorageFeature, { used: number; deleted: number; files: number }>();
+  const totals = new Map<StorageFeature, { used: number; deleted: number; files: number | null }>();
   for (const row of rows) {
     const feature = isStorageFeature(row.feature) ? row.feature : "other";
     const current = totals.get(feature) ?? { used: 0, deleted: 0, files: 0 };
     totals.set(feature, {
       used: current.used + Math.max(0, row.used_bytes),
       deleted: current.deleted + Math.max(0, row.deleted_bytes),
-      files: current.files + Math.max(0, row.file_count),
+      // A withheld count stays withheld for the whole feature.
+      files:
+        current.files === null || row.file_count === null
+          ? null
+          : current.files + Math.max(0, row.file_count),
     });
   }
   return storageFeatures

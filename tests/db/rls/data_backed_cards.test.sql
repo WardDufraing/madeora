@@ -210,6 +210,15 @@ select public.set_administrator_capabilities(tests.i('home-a'), tests.i('m-bob-a
 select tests.act_as('bob');
 select tests.assert_true(tests.features('home-a') -> 'photos' = '[1500, 300, 2]'::jsonb,
   'An Administrator granted manageHomeSettings sees them');
+select tests.assert_true(tests.features('home-a') -> 'pets' = '[270, 0, null]'::jsonb,
+  'Without medical view: the pets size but no file count, which would reveal medical files');
+select tests.act_as('alice');
+select public.set_pet_medical_access(tests.i('home-a'), tests.i('m-bob-a'), 'view');
+select tests.act_as('bob');
+select tests.assert_true(tests.features('home-a') -> 'pets' = '[270, 0, 2]'::jsonb,
+  'With medical view the count is given');
+select tests.act_as('alice');
+select public.set_pet_medical_access(tests.i('home-a'), tests.i('m-bob-a'), 'none');
 select tests.act_as('carol');
 select tests.assert_denied($$select * from public.home_storage_by_feature(tests.i('home-b'))$$,
   'Not for another Home', '42501');
@@ -284,10 +293,11 @@ select public.set_administrator_capabilities(tests.i('home-a'), tests.i('m-bob-a
 select tests.act_as('bob');
 select tests.assert_true(tests.last_active('m-carol-a') = 'today', 'An Administrator granted removeMembers does');
 select tests.assert_true(
-  (select count(*) from public.home_member_last_active(tests.i('home-a'))) = 2
-  and not exists (select 1 from public.home_member_last_active(tests.i('home-a')) l
-    where l.membership_id = tests.i('m-bob-a')),
-  'Carol and the Owner, never himself');
+  (select array_agg(l.membership_id) from public.home_member_last_active(tests.i('home-a')) l)
+    = array[tests.i('m-carol-a')],
+  'Only Members he may remove: not the Owner (recorded too), never himself');
+select tests.act_as('alice');
+select tests.assert_true(tests.last_active('m-bob-a') = 'today', 'The Owner sees Administrators too');
 select tests.act_as('alice');
 select public.set_administrator_capabilities(tests.i('home-a'), tests.i('m-bob-a'), array[]::text[]);
 select tests.act_as('bob');

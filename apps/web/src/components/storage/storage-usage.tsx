@@ -150,14 +150,22 @@ export async function StorageFeatureList({
             >
               <div className="bar-fill h-full bg-accent" style={{ width: `${String(share)}%` }} />
             </div>
-            <span className="text-helper text-fg-muted">
-              {item.deleted > 0
-                ? t("featureFilesDeleted", {
-                    count: item.files,
-                    deleted: formatBytes(item.deleted, locale),
-                  })
-                : t("featureFiles", { count: item.files })}
-            </span>
+            {item.files === null ? (
+              item.deleted > 0 ? (
+                <span className="text-helper text-fg-muted">
+                  {t("featureDeletedOnly", { deleted: formatBytes(item.deleted, locale) })}
+                </span>
+              ) : null
+            ) : (
+              <span className="text-helper text-fg-muted">
+                {item.deleted > 0
+                  ? t("featureFilesDeleted", {
+                      count: item.files,
+                      deleted: formatBytes(item.deleted, locale),
+                    })
+                  : t("featureFiles", { count: item.files })}
+              </span>
+            )}
           </li>
         );
       })}

@@ -295,6 +295,19 @@ describe("StorageFeatureList", () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
+  it("shows only the size when the file count is withheld", async () => {
+    render(
+      await StorageFeatureList({
+        features: [{ feature: "pets", used: 2048, deleted: 0, files: null }],
+        locale: "en",
+      }),
+    );
+    const row = screen.getByTestId("storage-feature");
+    expect(row).toHaveTextContent("Pets");
+    expect(row).toHaveTextContent("2 kB");
+    expect(row).not.toHaveTextContent(/file/u);
+  });
+
   it("says so when nothing is stored yet", async () => {
     render(await StorageFeatureList({ features: [], locale: "en" }));
     expect(screen.getByTestId("storage-features-empty")).toHaveTextContent("No files yet");

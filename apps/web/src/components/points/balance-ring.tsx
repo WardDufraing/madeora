@@ -30,7 +30,7 @@ export async function BalanceRing({
         size={72}
         tone={goal.kind === "ready" ? "success" : "accent"}
       >
-        <span className="tabular-nums">{available}</span>
+        <span className="tabular-nums">{Math.max(available, 0)}</span>
       </ProgressRing>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="text-body font-semibold text-fg" data-testid="points-balance-goal">

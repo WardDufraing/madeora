@@ -105,6 +105,12 @@ describe("storage per feature", () => {
     ]);
   });
 
+  it("keeps a withheld file count withheld", () => {
+    expect(
+      toFeatureUsage([{ feature: "pets", used_bytes: 10, deleted_bytes: 0, file_count: null }]),
+    ).toEqual([{ feature: "pets", used: 10, deleted: 0, files: null }]);
+  });
+
   it("gives each feature its share of what the pool holds, a small one at least a sliver", () => {
     const list = toFeatureUsage([row("photos", 9990), row("tasks", 10)]);
     expect(list.map((item) => featureShare(item, list))).toEqual([100, 1]);

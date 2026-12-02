@@ -45,4 +45,15 @@ New tests: `data_backed_cards.test.sql` (access, concealment, medical view grant
 
 ## Review
 
-(filled in after the independent review: `reviews/steps/U19-review.md`)
+Verdict CHANGES_REQUIRED (0 BLOCKER, 1 HIGH, 3 MEDIUM, 4 LOW), `reviews/steps/U19-review.md`. Fixed and re-verified locally (DB file, storage/points tests, lint, tsc, types check):
+
+- HIGH-1: the Home "pets" file count could reveal how many medical files exist (pet photos are visible to all). Now `home_storage_by_feature` returns a null pets file count for a storage manager without pet medical view; the page then shows only the size. DB and UI tests added.
+- MEDIUM-1: an Administrator with removeMembers saw the Owner's and other Administrators' last activity. Now only members the caller may remove (Owner: all adults; Administrator: Members only). DB test added.
+- LOW-3: the ring no longer shows a negative number (owed points stay in the totals below).
+
+Left open (noted for Ward):
+- MEDIUM-2: the member's own last-active day is not in their privacy export and not shown to them. Follow-up if Ward keeps the feature.
+- MEDIUM-3: the privacy rule above is a conservative default picked in this step; Ward can change it.
+- LOW-1: visits are recorded when a Home page is rendered by the server (layout), so client-side navigation inside the same Home on the same day is not counted again (harmless: day granularity).
+- LOW-2: the next-care lookup has no upper date bound; occurrences only exist up to the 7-day horizon, so it stays small.
+- LOW-4: no test for a Home pending deletion (the membership view already hides those Homes, so every function answers as for a non-member).
