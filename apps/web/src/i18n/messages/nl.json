@@ -6479,6 +6479,7 @@
     "truncated": "Deze periode heeft meer afspraken dan er tegelijk getoond kunnen worden. Kies een kortere weergave om ze allemaal te zien.",
     "more": "+{count} meer",
     "allDay": "Hele dag",
+    "gridLabel": "Tijdraster, {range}",
     "allDayContinues": "Loopt door",
     "timeRange": "{start} – {end}",
     "timeFrom": "Vanaf {start}",
