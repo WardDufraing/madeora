@@ -17,6 +17,7 @@ import { getDateTimeFormats } from "@/invitations/server";
 import { formatTaskDate } from "@/tasks/format";
 
 import { CategoryManager } from "./category-manager";
+import { ChoreNav } from "./chore-nav";
 import { ChoreSettingsForm } from "./chore-settings-form";
 import { TemplateManager } from "./template-manager";
 
@@ -43,18 +44,17 @@ export async function ChoreManagePage({
   ]);
   const base = choresPath(home.id);
   const header = (
-    <>
-      <PageHeader title={t("manageTitle")} />
-      <p className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-body text-fg-muted">
-        <bdi className="font-semibold text-fg">{home.name}</bdi>
-        <span aria-hidden="true" className="max-sm:hidden">
-          {"\u{00B7}"}
-        </span>
-        <Link href={base} className="link-action">
-          {t("backToChores")}
-        </Link>
-      </p>
-    </>
+    <PageHeader
+      title={t("manageTitle")}
+      subtitle={<bdi className="font-semibold text-fg">{home.name}</bdi>}
+      tabs={
+        <ChoreNav
+          homeId={home.id}
+          current="manage"
+          canManage={context.status === "ok" && context.value.canManage}
+        />
+      }
+    />
   );
   if (
     context.status !== "ok" ||

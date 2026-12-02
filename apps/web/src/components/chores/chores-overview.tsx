@@ -31,6 +31,8 @@ import { absencesPath, vacationsPath } from "@/vacations/format";
 
 import { ChoreBulk } from "./chore-bulk";
 import { ChoreFilters } from "./chore-filters";
+import { ChoreMoreMenu } from "./chore-more-menu";
+import { ChoreNav } from "./chore-nav";
 import { ChorePool } from "./chore-pool";
 import { ChorePoolLive } from "./chore-pool-live";
 import { ChoreRequests } from "./chore-requests";
@@ -163,107 +165,55 @@ export async function ChoresOverview({ home, searchParams, notice }: ChoresOverv
   const pointsOf = (id: string) =>
     points.status === "ok" ? (points.value.get(id)?.points ?? null) : null;
   const activeCategories = categories.value.filter((category) => !category.archived);
+  // Secondary pages in one menu; the badges are the counts waiting, in the label text.
+  const moreItems = [
+    ...(context.value.canReview
+      ? [
+          {
+            id: "approvals",
+            label: t("approvalsLink", { count: context.value.pendingCount }),
+            href: `${base}/approvals`,
+          },
+        ]
+      : []),
+    {
+      id: "proposals",
+      label:
+        proposals.status === "ok" && proposals.value.pendingCount !== null
+          ? t("proposalsLink", { count: proposals.value.pendingCount })
+          : t("proposeLink"),
+      href: `${base}/proposals`,
+    },
+    ...(context.value.canManage
+      ? [{ id: "summary", label: t("summaryLink"), href: `${base}/summary` }]
+      : []),
+    { id: "history", label: t("homeHistoryLink"), href: `${base}/history` },
+    { id: "points", label: t("pointsLink"), href: pointsPath(home.id) },
+    { id: "rewards", label: t("rewardsLink"), href: rewardsPath(home.id) },
+    { id: "vacations", label: t("vacationsLink"), href: vacationsPath(home.id) },
+    { id: "absences", label: t("absencesLink"), href: absencesPath(home.id) },
+  ];
 
   return (
     <>
-      <PageHeader title={t("title")} />
-      <p className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-body text-fg-muted">
-        <bdi className="font-semibold text-fg">{home.name}</bdi>
-        {context.value.canReview ? (
-          <>
-            <span aria-hidden="true" className="max-sm:hidden">
-              {"\u{00B7}"}
-            </span>
-            <Link
-              href={`${base}/approvals`}
-              className="link-action"
-              data-testid="chores-approvals-link"
-            >
-              {t("approvalsLink", { count: context.value.pendingCount })}
-            </Link>
-          </>
-        ) : null}
-        <span aria-hidden="true" className="max-sm:hidden">
-          {"\u{00B7}"}
-        </span>
-        <Link
-          href={`${base}/proposals`}
-          className="link-action"
-          data-testid="chores-proposals-link"
-        >
-          {proposals.status === "ok" && proposals.value.pendingCount !== null
-            ? t("proposalsLink", { count: proposals.value.pendingCount })
-            : t("proposeLink")}
-        </Link>
-        <span aria-hidden="true" className="max-sm:hidden">
-          {"\u{00B7}"}
-        </span>
-        <Link href={`${base}/calendar`} className="link-action" data-testid="chores-calendar-link">
-          {t("calendarLink")}
-        </Link>
-        {context.value.canManage ? (
-          <>
-            <span aria-hidden="true" className="max-sm:hidden">
-              {"\u{00B7}"}
-            </span>
-            <Link
-              href={`${base}/summary`}
-              className="link-action"
-              data-testid="chores-summary-link"
-            >
-              {t("summaryLink")}
-            </Link>
-          </>
-        ) : null}
-        <span aria-hidden="true" className="max-sm:hidden">
-          {"\u{00B7}"}
-        </span>
-        <Link href={`${base}/history`} className="link-action">
-          {t("homeHistoryLink")}
-        </Link>
-        <span aria-hidden="true" className="max-sm:hidden">
-          {"\u{00B7}"}
-        </span>
-        <Link href={pointsPath(home.id)} className="link-action" data-testid="chores-points-link">
-          {t("pointsLink")}
-        </Link>
-        <span aria-hidden="true" className="max-sm:hidden">
-          {"\u{00B7}"}
-        </span>
-        <Link href={rewardsPath(home.id)} className="link-action" data-testid="chores-rewards-link">
-          {t("rewardsLink")}
-        </Link>
-        <span aria-hidden="true" className="max-sm:hidden">
-          {"\u{00B7}"}
-        </span>
-        <Link
-          href={vacationsPath(home.id)}
-          className="link-action"
-          data-testid="chores-vacations-link"
-        >
-          {t("vacationsLink")}
-        </Link>
-        <span aria-hidden="true" className="max-sm:hidden">
-          {"\u{00B7}"}
-        </span>
-        <Link
-          href={absencesPath(home.id)}
-          className="link-action"
-          data-testid="chores-absences-link"
-        >
-          {t("absencesLink")}
-        </Link>
-        {context.value.canManage ? (
-          <>
-            <span aria-hidden="true" className="max-sm:hidden">
-              {"\u{00B7}"}
-            </span>
-            <Link href={`${base}/manage`} className="link-action">
-              {t("manageLink")}
-            </Link>
-          </>
-        ) : null}
-      </p>
+      <PageHeader
+        title={t("title")}
+        subtitle={<bdi className="font-semibold text-fg">{home.name}</bdi>}
+        actions={
+          context.value.canManage ? (
+            <NewChore
+              homeId={home.id}
+              categories={activeCategories.map(({ id, name }) => ({ id, name }))}
+              members={members.value}
+              today={context.value.today}
+              dateFormat={formats.dateFormat}
+              templates={templates.status === "ok" ? templates.value : []}
+            />
+          ) : null
+        }
+        menu={<ChoreMoreMenu label={t("moreMenu")} items={moreItems} />}
+        tabs={<ChoreNav homeId={home.id} current="overview" canManage={context.value.canManage} />}
+      />
       {vacation.status === "ok" && vacation.value.pausedToday ? (
         <p
           role="status"
@@ -288,7 +238,7 @@ export async function ChoresOverview({ home, searchParams, notice }: ChoresOverv
         </p>
       ) : null}
       <ChorePoolLive homeId={home.id} version={version} />
-      <div className="flex max-w-reading flex-col gap-6">
+      <div className="flex flex-col gap-6">
         {offers.status === "ok" && offers.value.length > 0 ? (
           <VolunteerOffers homeId={home.id} offers={offers.value} formats={formats} />
         ) : null}
@@ -317,16 +267,6 @@ export async function ChoresOverview({ home, searchParams, notice }: ChoresOverv
           categories={categories.value.map(({ id, name }) => ({ id, name }))}
           formats={formats}
         />
-        {context.value.canManage ? (
-          <NewChore
-            homeId={home.id}
-            categories={activeCategories.map(({ id, name }) => ({ id, name }))}
-            members={members.value}
-            today={context.value.today}
-            dateFormat={formats.dateFormat}
-            templates={templates.status === "ok" ? templates.value : []}
-          />
-        ) : null}
         {context.value.canManage ? (
           <ChoreBulk
             homeId={home.id}

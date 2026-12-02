@@ -3,6 +3,7 @@ import type { Browser, Page } from "@playwright/test";
 import { registerConfirmed, signIn, type Account } from "../support/accounts";
 import { axeViolations, expect, test } from "../support/browser";
 import { addMember, createHomeFor, setGlobalProfile } from "../support/database";
+import { openChoreMenuItem } from "../support/chore-menu";
 
 // S22: Home vacations. A member records their own vacation and their rotation turn passes to the
 // next member; a chore manager records a whole-Home vacation, confirms the chore pause and decides
@@ -100,7 +101,7 @@ test("a member's own vacation passes their rotation turn on; invitations accepte
 
   // Bea is away from today: the preview says Ward takes her turn, and saving does it.
   await bea.page.goto(chores);
-  await bea.page.getByTestId("chores-vacations-link").click();
+  await openChoreMenuItem(bea.page, /^Vacations/);
   await expect(bea.page).toHaveURL(new RegExp(`${vacations}$`));
   await bea.page.getByTestId("vacation-new-open").click();
   const today = await bea.page

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { addDays, isMealDate } from "@madeora/domain/meals";
 
 import { zonedParts } from "@/chores/format";
+import { primaryLinkClass } from "@/components/recipes/link-styles";
 import { PageHeader } from "@/components/shell/page-header";
 import { ErrorState } from "@/components/ui/states";
 import { getDateTimeFormats } from "@/invitations/server";
@@ -56,6 +57,10 @@ export async function MealsPage({ home, kind, searchParams }: MealsPageProps) {
   if (plan.status !== "ok") {
     return <ErrorState title={t("loadFailedTitle")} description={t("loadFailed")} />;
   }
+  // Planned recipe meals of the shown dates, the ones whose ingredients can go to a list.
+  const recipeMeals = [...plan.value.entries, ...plan.value.occurrences].filter(
+    (meal) => meal.type === "recipe" && meal.recipe !== null,
+  ).length;
   const context = home ? home.name : t("personalSpace");
   const back =
     kind === "planner" ? null : (
@@ -76,7 +81,22 @@ export async function MealsPage({ home, kind, searchParams }: MealsPageProps) {
     <>
       {back}
       <div className="print:hidden">
-        <PageHeader title={titles[kind]} />
+        <PageHeader
+          title={titles[kind]}
+          {...(kind === "planner" && plan.value.access !== "view"
+            ? {
+                actions: (
+                  <Link
+                    href={`${mealsPath(homeId, "shopping")}?date=${date}${day ? "&view=day" : ""}`}
+                    className={primaryLinkClass}
+                    data-testid="meal-transfer-link"
+                  >
+                    {t("transferWithCount", { count: recipeMeals })}
+                  </Link>
+                ),
+              }
+            : {})}
+        />
       </div>
       {kind === "planner" ? (
         <MealPlanner
