@@ -559,7 +559,12 @@
     "toneInfo": "Informatie",
     "toneSuccess": "Gelukt",
     "toneWarning": "Waarschuwing",
-    "toneError": "Fout"
+    "toneError": "Fout",
+    "creationReward": {
+      "home": "Je Home is klaar",
+      "goal": "Doel aangemaakt",
+      "recipe": "Recept opgeslagen"
+    }
   },
   "Auth": {
     "brandTagline": "Jullie huishouden, op één rustige plek.",
