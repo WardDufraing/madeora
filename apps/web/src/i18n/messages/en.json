@@ -2188,7 +2188,11 @@
     "closePanel": "Close task details",
     "taskPanelLabel": "Task details",
     "upcomingEmptyTitle": "Nothing coming up",
-    "upcomingEmpty": "Tasks with a due date in the next 7 days, or that start later, show up here."
+    "upcomingEmpty": "Tasks with a due date in the next 7 days, or that start later, show up here.",
+    "dueChipsLabel": "Quick due dates",
+    "dueChipToday": "Today",
+    "dueChipTomorrow": "Tomorrow",
+    "dueChipNextWeek": "Next week"
   },
   "TaskReminders": {
     "heading": "Reminder",
@@ -4558,7 +4562,7 @@
     "announceChecked": "{name} checked off.",
     "announceUnchecked": "{name} is back on the list.",
     "announceAlreadyDone": "{name} was already checked off.",
-    "completedHeading": "Completed ({count})",
+    "completedHeading": "In the cart ({count})",
     "completedBy": "Completed by {person} · {time}",
     "doneLabel": "Done",
     "progress": "{remaining} of {total} left to buy",
@@ -4745,7 +4749,9 @@
     "failureAlreadyRepeating": "This item already repeats.",
     "failureCompleted": "Put the item back on the list first.",
     "failureNetwork": "No connection. Nothing was saved.",
-    "failureFailed": "Something went wrong. Try again in a moment."
+    "failureFailed": "Something went wrong. Try again in a moment.",
+    "reorder": "Change order",
+    "reorderDone": "Done ordering"
   },
   "ShoppingWidget": {
     "chooseLists": "Choose lists in the widget settings.",

@@ -385,6 +385,26 @@ describe("a shopping list", () => {
     expect(screen.queryByRole("button", { name: "Move Bread up" })).not.toBeInTheDocument();
   });
 
+  it("hides the move buttons until the list is being ordered", async () => {
+    const user = userEvent.setup();
+    render(
+      <ShoppingListView
+        list={list({ access: "manage" })}
+        homeId={HOME}
+        members={members}
+        formats={formats}
+        today="2026-10-28"
+      />,
+    );
+    expect(screen.queryByRole("button", { name: /^Move .* down$/ })).not.toBeInTheDocument();
+    const toggle = await screen.findByTestId("shopping-reorder-toggle");
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByRole("button", { name: /^Move .* down$/ }).length).toBeGreaterThan(0);
+    await user.click(toggle);
+    expect(screen.queryByRole("button", { name: /^Move .* down$/ })).not.toBeInTheDocument();
+  });
+
   it("treats an archived list as read only, even for its managers' items", () => {
     render(
       <ShoppingListView
