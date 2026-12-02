@@ -11,9 +11,9 @@ import { habitsPath } from "@/habits/format";
 
 import { ProgressRing } from "./progress-ring";
 
-type WidgetHome = { readonly id: string; readonly name: string } | null;
+export type WidgetHome = { readonly id: string; readonly name: string } | null;
 
-type Reading =
+export type Reading =
   | {
       readonly status: "ok";
       readonly name: string;
@@ -110,6 +110,60 @@ async function readHabitRing(
   };
 }
 
+/** Reads one goal or habit as a ring, with the viewer's own session. */
+export function readRing(
+  source: "goal" | "habit",
+  targetId: string,
+  home: WidgetHome,
+  percentOf: (percent: number) => string,
+): Promise<Reading> {
+  return source === "goal"
+    ? readGoalRing(targetId, home, percentOf)
+    : readHabitRing(targetId, home, percentOf);
+}
+
+type OkReading = Extract<Reading, { status: "ok" }>;
+
+/** One ring with its number and its name. `size` and `titleLines` let a card pack several. */
+export function RingView({
+  reading,
+  size,
+  labels,
+}: {
+  readonly reading: OkReading;
+  readonly size: number;
+  readonly labels: { readonly done: string; readonly notDone: string };
+}) {
+  return (
+    <div className="flex flex-col items-center gap-1 text-center" data-testid="mini-ring">
+      <ProgressRing
+        size={size}
+        fraction={reading.fraction}
+        tone={reading.reached ? "success" : "accent"}
+      >
+        <span
+          className="text-body"
+          {...(reading.text === CHECK || reading.text === DASH
+            ? {
+                role: "img",
+                "aria-label": reading.text === CHECK ? labels.done : labels.notDone,
+              }
+            : {})}
+        >
+          {reading.text}
+        </span>
+      </ProgressRing>
+      <Link
+        title={reading.name}
+        href={reading.href}
+        className="line-clamp-2 text-helper text-fg underline-offset-4 hover:underline"
+      >
+        <bdi>{reading.name}</bdi>
+      </Link>
+    </div>
+  );
+}
+
 /**
  * The Mini ring widget: one chosen goal or habit as a ring with its number and its name, small
  * enough to sit next to others (two to a row on a phone). It shows only what the Goal progress and
@@ -128,10 +182,7 @@ export async function MiniRingWidget({
     return <p className="text-helper text-fg-muted">{t("miniRingChoose")}</p>;
   }
   const percentOf = (percent: number) => t("progressPercent", { percent });
-  const reading =
-    config.source === "goal"
-      ? await readGoalRing(config.targetId, home, percentOf)
-      : await readHabitRing(config.targetId, home, percentOf);
+  const reading = await readRing(config.source, config.targetId, home, percentOf);
   if (reading.status === "unavailable") {
     return <p className="text-helper text-fg-muted">{t("miniRingUnavailable")}</p>;
   }
@@ -139,31 +190,10 @@ export async function MiniRingWidget({
     return <p className="text-helper text-fg-muted">{t("progressSectionFailed")}</p>;
   }
   return (
-    <div className="flex flex-col items-center gap-1 text-center" data-testid="mini-ring">
-      <ProgressRing
-        size={56}
-        fraction={reading.fraction}
-        tone={reading.reached ? "success" : "accent"}
-      >
-        <span
-          className="text-body"
-          {...(reading.text === CHECK || reading.text === DASH
-            ? {
-                role: "img",
-                "aria-label": reading.text === CHECK ? t("miniRingDone") : t("miniRingNotDone"),
-              }
-            : {})}
-        >
-          {reading.text}
-        </span>
-      </ProgressRing>
-      <Link
-        title={reading.name}
-        href={reading.href}
-        className="line-clamp-2 text-helper text-fg underline-offset-4 hover:underline"
-      >
-        <bdi>{reading.name}</bdi>
-      </Link>
-    </div>
+    <RingView
+      reading={reading}
+      size={56}
+      labels={{ done: t("miniRingDone"), notDone: t("miniRingNotDone") }}
+    />
   );
 }

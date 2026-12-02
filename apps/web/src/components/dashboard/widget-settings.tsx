@@ -37,6 +37,7 @@ import { ShoppingWidgetSettings } from "@/components/shopping/shopping-widget-se
 
 import { ChoreWidgetSettings } from "./chore-widget-settings";
 import { MiniRingWidgetSettings } from "./mini-ring-settings";
+import { MultiRingWidgetSettings } from "./multi-ring-settings";
 import { TaskWidgetSettings } from "./task-widget-settings";
 
 /**
@@ -443,6 +444,16 @@ function TypeSettings({
       return (
         <MiniRingWidgetSettings
           config={parsed.success ? parsed.data : widgetRegistry["mini-ring"].config.parse({})}
+          homeId={contextHomeId}
+          onChange={onChange}
+        />
+      );
+    }
+    case "multi-ring": {
+      const parsed = widgetRegistry["multi-ring"].config.safeParse(widget.config);
+      return (
+        <MultiRingWidgetSettings
+          config={parsed.success ? parsed.data : widgetRegistry["multi-ring"].config.parse({})}
           homeId={contextHomeId}
           onChange={onChange}
         />
