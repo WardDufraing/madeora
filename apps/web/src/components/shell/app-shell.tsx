@@ -9,6 +9,7 @@ import { ContextSwitcher } from "./context-switcher";
 import { FavoritesProvider } from "./favorites";
 import { MobileNav } from "./mobile-nav";
 import { NotificationBell } from "./notification-bell";
+import { OfflineBanner } from "./offline-banner";
 import { Sidebar } from "./sidebar";
 
 export interface AppShellProps {
@@ -46,6 +47,7 @@ export function AppShell({
       >
         {t("skipToContent")}
       </a>
+      <OfflineBanner />
       <div className="flex min-h-dvh">
         <Sidebar initialState={sidebar} />
         <div className="flex min-w-0 flex-1 flex-col">

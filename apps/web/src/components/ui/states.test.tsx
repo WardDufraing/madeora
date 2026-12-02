@@ -25,6 +25,12 @@ describe("state components", () => {
     expect(screen.getByRole("button", { name: "Add task" })).toBeInTheDocument();
   });
 
+  it("EmptyState shows an illustration instead of the icon medallion", () => {
+    render(<EmptyState title="Nothing yet" illustration={<svg data-testid="art" aria-hidden />} />);
+    expect(screen.getByTestId("art")).toBeInTheDocument();
+    expect(screen.getByText("Nothing yet")).toBeInTheDocument();
+  });
+
   it("EmptyState is a soft solid card, not a dashed outline", () => {
     render(<EmptyState title="No tasks yet" />);
     const card = screen.getByText("No tasks yet").parentElement;

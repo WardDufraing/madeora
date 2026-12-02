@@ -85,7 +85,7 @@ test("a new adult gets a starter dashboard, customizes it by keyboard, and it pe
     widget(page, "Quick actions").getByRole("link", { name: "Create a Home" }),
   ).toBeVisible();
   await expect(widget(page, "Notifications").getByText("No notifications")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Homes" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Getting started" })).toBeVisible();
   expect(storedLayout(account.email)).toBeNull();
 
   await customize(page);

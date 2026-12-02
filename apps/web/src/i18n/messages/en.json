@@ -65,7 +65,6 @@
     "greetingNamed": "Welcome, {name}",
     "today": "{weekday} {date}",
     "todayFallbackZone": "(in {zone}, until this device reports its timezone)",
-    "homesTitle": "Homes",
     "homesDescription": "You're using Madeora on your own, and that's fine. A Home lets you share calendars, chores and lists with your household. Create or join one whenever you like; your personal things stay personal.",
     "createHome": "Create a Home",
     "joinHome": "Join a Home",
@@ -429,7 +428,12 @@
     "layoutCompact": "Compact",
     "layoutChores": "Focus on chores",
     "layoutPlanner": "Planner",
-    "layoutGrowth": "Habits and goals"
+    "layoutGrowth": "Habits and goals",
+    "startTitle": "Getting started",
+    "startDescription": "A few optional steps to make Madeora yours. Skip any of them and come back whenever you like.",
+    "startName": "Add your name",
+    "startAccent": "Pick your accent colour",
+    "startDone": "done"
   },
   "Placeholder": {
     "title": "Not built yet",
@@ -9074,5 +9078,11 @@
     "resultCount": "{count, plural, one {# module} other {# modules}}",
     "pinToggle": "Pin {module} to shortcuts",
     "shortcut": "Shortcut"
+  },
+  "States": {
+    "errorTitle": "Something went wrong",
+    "errorDescription": "This page could not be loaded. Try again, or come back in a moment.",
+    "retry": "Try again",
+    "offline": "You're offline. Some things may not work until your connection is back."
   }
 }

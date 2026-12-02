@@ -6,7 +6,8 @@ import { requireIdentity } from "@/auth/identity";
 import { FormAlert } from "@/components/auth/form-alert";
 import { greetingPeriod } from "@/components/dashboard/greeting";
 import { DashboardSection } from "@/components/dashboard/dashboard-section";
-import { HomeSetupCard } from "@/components/dashboard/home-setup-card";
+import { GettingStartedCard } from "@/components/dashboard/getting-started-card";
+import { OraCharacter } from "@/components/ora/ora-character";
 import { RememberContext } from "@/components/homes/remember-context";
 import { RecoveredHomesNotice } from "@/components/recovery/recovered-homes-notice";
 import { PageHeader } from "@/components/shell/page-header";
@@ -108,8 +109,12 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       ) : null}
       <RecoveredHomesNotice now={now} />
       <div className="flex flex-col gap-6">
-        {/* Outside the widgets, so it is never part of a layout and goes away once there is a Home. */}
-        {hasHomes ? null : <HomeSetupCard />}
+        {/* Outside the widgets, so it is never part of a layout and goes away once every step is done. */}
+        <GettingStartedCard
+          hasName={Boolean(name)}
+          hasAccent={Boolean(stored.accentColor)}
+          hasHome={hasHomes}
+        />
         <DashboardSection
           scope={{
             kind: "personal",
@@ -118,7 +123,13 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
             timeZoneIsFallback: source === "fallback",
             homes,
           }}
-          emptyState={<EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />}
+          emptyState={
+            <EmptyState
+              illustration={<OraCharacter motion="none" />}
+              title={t("emptyTitle")}
+              description={t("emptyDescription")}
+            />
+          }
         />
       </div>
     </>
