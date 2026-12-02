@@ -24,14 +24,17 @@ export function OfflineBanner() {
     () => !navigator.onLine,
     () => false,
   );
-  if (!offline) return null;
+  // The live region stays mounted, so the message is announced when it appears.
   return (
-    <div
-      role="status"
-      data-testid="offline-banner"
-      className="border-b border-line bg-warning-subtle px-4 py-2 text-center text-helper text-fg"
-    >
-      {t("offline")}
+    <div role="status" data-testid="offline-banner-region">
+      {offline ? (
+        <p
+          data-testid="offline-banner"
+          className="border-b border-line bg-warning-subtle px-4 py-2 text-center text-helper text-fg"
+        >
+          {t("offline")}
+        </p>
+      ) : null}
     </div>
   );
 }

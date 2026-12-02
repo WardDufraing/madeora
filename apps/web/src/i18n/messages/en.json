@@ -9082,8 +9082,8 @@
   "States": {
     "loading": "Loading…",
     "errorTitle": "Something went wrong",
-    "errorDescription": "This page could not be loaded. Your data is safe. Try again, or come back in a moment.",
+    "errorDescription": "This page could not be loaded. Try again, or come back in a moment.",
     "retry": "Try again",
-    "offline": "You're offline. Changes can't be saved until your connection is back."
+    "offline": "You're offline. Some things may not work until your connection is back."
   }
 }

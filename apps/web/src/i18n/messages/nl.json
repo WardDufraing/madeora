@@ -9082,8 +9082,8 @@
   "States": {
     "loading": "Laden…",
     "errorTitle": "Er ging iets mis",
-    "errorDescription": "Deze pagina kon niet worden geladen. Je gegevens zijn veilig. Probeer het opnieuw of kom zo terug.",
+    "errorDescription": "Deze pagina kon niet worden geladen. Probeer het opnieuw of kom zo terug.",
     "retry": "Opnieuw proberen",
-    "offline": "Je bent offline. Wijzigingen kunnen pas worden opgeslagen als je weer verbinding hebt."
+    "offline": "Je bent offline. Sommige dingen werken mogelijk pas weer als je verbinding terug is."
   }
 }

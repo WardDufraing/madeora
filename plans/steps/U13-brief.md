@@ -21,3 +21,6 @@ Split-screen sign-in with brand side and a forced first-run wizard redirect (cha
 
 ## Tests
 Unit: skeleton, route-error, offline-banner, getting-started-card, states illustration, dashboard page. Local: prettier, eslint, tsc, 51+ related unit tests pass. e2e preferences spec updated to the "Getting started" region. Full suite and e2e on CI.
+
+## Review
+One independent review: PASS (0 BLOCKER, 0 HIGH). Fixed 2 MEDIUM copy items and the live-region LOW; layout-level error boundary and listMyHomes non-ok case noted as out of scope (pre-existing).
