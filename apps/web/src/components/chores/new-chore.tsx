@@ -57,6 +57,8 @@ export function NewChore({
   const router = useRouter();
   const texts = useChoreTexts(memberNames(members));
   const [open, setOpen] = useState(false);
+  // Any typing or choice in the form marks it as holding unsaved input.
+  const [dirty, setDirty] = useState(false);
   const [draftId, setDraftId] = useState(() => crypto.randomUUID());
   const [formKey, setFormKey] = useState(0);
   const [created, setCreated] = useState<string | null>(null);
@@ -75,6 +77,7 @@ export function NewChore({
       setFormKey((key) => key + 1);
       setTemplateId("");
       setDefaults(emptyChore(today));
+      setDirty(false);
       setOpen(false);
       requestAnimationFrame(() => opener.current?.focus());
     },
@@ -114,15 +117,28 @@ export function NewChore({
         <Dialog
           open={open}
           onClose={() => {
+            setDirty(false);
             setOpen(false);
             mutation.reset();
+          }}
+          dirty={dirty}
+          discardPrompt={{
+            title: t("discardChoreTitle"),
+            message: t("discardChoreMessage"),
+            discard: t("discardChore"),
+            keep: t("keepEditingChore"),
           }}
           title={t("newChoreHeading")}
           closeLabel={t("close")}
           size="side"
         >
           {open ? (
-            <div className="flex flex-col gap-4">
+            <div
+              className="flex flex-col gap-4"
+              onChange={() => {
+                setDirty(true);
+              }}
+            >
               {templates.length > 0 ? (
                 <div className="flex flex-wrap items-end gap-3">
                   <SelectField
@@ -175,6 +191,7 @@ export function NewChore({
                 busy={mutation.busy}
                 onSubmit={submit}
                 onCancel={() => {
+                  setDirty(false);
                   setOpen(false);
                   mutation.reset();
                   requestAnimationFrame(() => opener.current?.focus());

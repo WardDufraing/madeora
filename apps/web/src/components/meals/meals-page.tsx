@@ -48,7 +48,7 @@ export async function MealsPage({ home, kind, searchParams }: MealsPageProps) {
   // "Today" where the plan lives: the Home's timezone, or the person's (the database agrees).
   const today = zonedParts(new Date().toISOString(), home?.timeZone ?? formats.timeZone).date;
   const date = param(searchParams.date) ?? today;
-  const day = kind === "planner" && searchParams.view === "day";
+  const day = (kind === "planner" || kind === "shopping") && searchParams.view === "day";
   const week = weekOf(date, weekStart);
   const from = day ? date : (week[0] ?? date);
   const to = day ? date : (week[6] ?? date);
