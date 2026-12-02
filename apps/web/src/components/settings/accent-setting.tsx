@@ -28,9 +28,12 @@ export function AccentSetting({ initialColor }: AccentSettingProps) {
   // `null` is the default accent (the spec's purple, in each theme's own shade). Picking the
   // palette's purple means the default, so it follows the theme like the default does.
   const [draft, setDraft] = useState<AccentColor | null>(initialColor);
+  // The picker keeps its own "custom colour" choice; a reset starts it afresh so it shows the default.
+  const [pickerKey, setPickerKey] = useState(0);
   const [saved, setSaved] = useState<"saved" | "reset" | null>(null);
   const { mutation, saving, failure } = useSavePreferences((preferences) => {
     setDraft(preferences.accentColor);
+    if (preferences.accentColor === null) setPickerKey((key) => key + 1);
     setSaved(preferences.accentColor === null ? "reset" : "saved");
   });
 
@@ -46,6 +49,7 @@ export function AccentSetting({ initialColor }: AccentSettingProps) {
       className="flex flex-col gap-4"
     >
       <AccentPicker
+        key={pickerKey}
         legend={t("accentChoice")}
         value={draft ?? DEFAULT_ACCENT}
         previewColor={draft}

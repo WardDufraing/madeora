@@ -29,7 +29,7 @@ test("review privacy settings and history, then export permitted data", async ({
   await signIn(page, ann);
 
   // The privacy dashboard: scoped summaries linked to their own settings.
-  await page.goto("/settings");
+  await page.goto("/settings#security");
   await page.getByTestId("privacy-link").click();
   await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible();
   // The Homes section names each Home (the context switcher names it too).

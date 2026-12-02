@@ -271,7 +271,7 @@ test.describe("theme", () => {
 
   test("switches light, dark and system at once and after a reload", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
-    await page.goto("/settings");
+    await page.goto("/settings#appearance");
     const html = page.locator("html");
     const pageColour = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const light = await pageColour();
@@ -307,7 +307,7 @@ test.describe("theme", () => {
   test("after changing the theme, Back shows the new choice and every option still works", async ({
     page,
   }) => {
-    await page.goto("/settings");
+    await page.goto("/settings#appearance");
     await page.getByRole("radio", { name: "Dark" }).check();
     await mainNav(page).getByRole("link", { name: "Calendar" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Calendar" })).toBeVisible();
@@ -360,7 +360,7 @@ test.describe("language", () => {
       await signIn(page, await registerConfirmed(baseURL ?? ""));
       // The labels are asserted as link text, which a collapsed sidebar doubles with its tooltip.
       await setCookies(context, { "md-sidebar": "expanded" }, page);
-      await page.goto("/settings");
+      await page.goto("/settings#language");
       await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
       await markPage(page);

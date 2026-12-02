@@ -478,7 +478,7 @@
   },
   "Settings": {
     "sectionsLabel": "Settings sections",
-    "jumpTo": "Jump to section",
+    "backToSettings": "Back to all settings",
     "groupProfile": "Account",
     "groupAppearance": "Appearance",
     "groupSecurity": "Security and privacy",
@@ -1270,6 +1270,7 @@
     "title": "Notifications",
     "settingsLink": "Notification settings",
     "empty": "You have no notifications yet.",
+    "emptyHint": "Reminders, requests and updates from your homes will show up here. Choose which ones you want in the notification settings.",
     "loadFailed": "Your notifications could not be loaded. Try again in a moment.",
     "markRead": "Mark as read",
     "markReadFor": "Mark as read: {text}",

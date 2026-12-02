@@ -10,21 +10,45 @@ export interface PageHeaderProps {
   readonly centered?: boolean;
   /** Primary actions, aligned to the end of the title row; they wrap under the title on narrow screens. */
   readonly actions?: ReactNode;
+  /** Secondary actions in one overflow menu (use `OverflowMenu`), after the primary actions. */
+  readonly menu?: ReactNode;
+  /** View tabs under the header (use `Tabs`). */
+  readonly tabs?: ReactNode;
 }
 
 /** The page's single top-level heading. */
-export function PageHeader({ title, subtitle, centered = false, actions }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  subtitle,
+  centered = false,
+  actions,
+  menu,
+  tabs,
+}: PageHeaderProps) {
   const heading = (
     <div className={cx("flex flex-col gap-1", centered && "items-center text-center")}>
       <h1 className={cx("font-bold", centered ? "text-4xl" : "text-page-title")}>{title}</h1>
       {subtitle ? <p className="text-body text-fg-muted">{subtitle}</p> : null}
     </div>
   );
-  if (!actions) return <div className="mb-8">{heading}</div>;
+  const trailing =
+    actions || menu ? (
+      <div className="flex flex-wrap items-center gap-2">
+        {actions}
+        {menu}
+      </div>
+    ) : null;
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-      {heading}
-      <div className="flex flex-wrap items-center gap-2">{actions}</div>
+    <div className="mb-8">
+      {trailing ? (
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+          {heading}
+          {trailing}
+        </div>
+      ) : (
+        heading
+      )}
+      {tabs ? <div className="mt-4">{tabs}</div> : null}
     </div>
   );
 }

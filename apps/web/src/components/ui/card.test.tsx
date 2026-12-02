@@ -45,4 +45,25 @@ describe("Card", () => {
     );
     expect(await axeViolations(container)).toEqual([]);
   });
+
+  it("shows an overflow menu in the header and a footer link", () => {
+    render(
+      <Card
+        title="Tasks"
+        menu={<button type="button">More</button>}
+        footer={<a href="#all">View all</a>}
+      >
+        <p>Content</p>
+      </Card>,
+    );
+    expect(screen.getByRole("button", { name: "More" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View all" })).toBeInTheDocument();
+  });
+
+  it("has a flat sunken secondary tone", () => {
+    render(<Card tone="secondary">Quiet</Card>);
+    const card = screen.getByText("Quiet");
+    expect(card).toHaveClass("bg-surface-sunken");
+    expect(card).not.toHaveClass("shadow-raised");
+  });
 });
