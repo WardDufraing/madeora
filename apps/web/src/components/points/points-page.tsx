@@ -174,7 +174,7 @@ export async function PointsPage({
                 className="h-2 w-full max-w-md overflow-hidden rounded-full border border-line-control bg-track"
               >
                 <div
-                  className="h-full rounded-full bg-accent ring-1 ring-inset ring-accent-edge"
+                  className="bar-fill h-full rounded-full bg-accent ring-1 ring-inset ring-accent-edge"
                   style={{ width: `${String(Math.round(progress.ratio * 100))}%` }}
                 />
               </div>

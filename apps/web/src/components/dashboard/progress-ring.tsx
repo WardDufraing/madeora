@@ -48,7 +48,7 @@ export function ProgressRing({
             strokeWidth="9"
             strokeLinecap="round"
             strokeDasharray={`${(safe * CIRCUMFERENCE).toFixed(2)} ${CIRCUMFERENCE.toFixed(2)}`}
-            className={tone === "success" ? "stroke-success" : "stroke-accent"}
+            className={`ring-fill ${tone === "success" ? "stroke-success" : "stroke-accent"}`}
           />
         ) : null}
       </svg>

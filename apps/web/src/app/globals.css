@@ -87,6 +87,40 @@
   animation: md-slide-up var(--md-duration-base) var(--md-ease-enter);
 }
 
+/* A check mark or success glyph pops in from a smaller size with a slight overshoot (spring-like).
+   The start scale is a token, so it is 1 under reduced motion, where the duration is 0ms and the pop is instant. */
+@keyframes md-pop {
+  0% {
+    opacity: 0;
+    transform: scale(var(--md-motion-pop-scale));
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@utility animate-pop {
+  animation: md-pop var(--md-duration-slow) var(--md-ease-enter);
+}
+
+/* A progress bar fill grows to its value; the duration is 0ms under reduced motion. */
+@utility bar-fill {
+  transition-property: width;
+  transition-duration: var(--md-duration-slow);
+  transition-timing-function: var(--md-ease-standard);
+}
+
+/* A progress ring arc fills to its value (stroke length is animatable); instant when reduced. */
+@utility ring-fill {
+  transition-property: stroke-dasharray;
+  transition-duration: var(--md-duration-slow);
+  transition-timing-function: var(--md-ease-standard);
+}
+
 /* Gentle press feedback for controls (redesign decision 23); scale is 1 under reduced motion. */
 @utility press-feedback {
   transition-property: color, background-color, border-color, box-shadow, transform;
