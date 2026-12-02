@@ -65,7 +65,7 @@ async function signOut(page: Page) {
 
 /** Links Google from Settings, confirming with `password`. */
 async function linkGoogle(page: Page, password: string, googleEmail: string) {
-  await page.goto("/settings");
+  await page.goto("/settings#security");
   await methods(page).getByRole("button", { name: "Link Google" }).click();
   await page.getByLabel(/^Your current password/).fill(password);
   await page.getByRole("button", { name: "Confirm and go to Google" }).click();
@@ -83,7 +83,7 @@ test("a first Google sign-in creates one account and opens the personal dashboar
   await expect(page).toHaveURL(/\/$/);
 
   // The account is a Google-only account: Google cannot be removed.
-  await page.goto("/settings");
+  await page.goto("/settings#security");
   await expect(methods(page).getByText(`Account email: ${googleEmail}`)).toBeVisible();
   await expect(methods(page).getByText("No password yet.")).toBeVisible();
   await expect(
@@ -114,7 +114,7 @@ test("Google is never attached to an existing account by a matching email", asyn
 
   // Nothing was linked: the password account still has only its password.
   await signIn(page, account);
-  await page.goto("/settings");
+  await page.goto("/settings#security");
   await expect(methods(page).getByText("Not linked.")).toBeVisible();
 });
 
@@ -125,7 +125,7 @@ test("a password account links Google after confirming its password, then signs 
   const account = await registerConfirmed(baseURL ?? "");
   const googleEmail = newGoogleEmail();
   await signIn(page, account);
-  await page.goto("/settings");
+  await page.goto("/settings#security");
   await methods(page).getByRole("button", { name: "Link Google" }).click();
   await expect(
     page.getByText(`Google will be linked to your Madeora account ${account.email}.`),
@@ -193,7 +193,7 @@ test("the last sign-in method cannot be unlinked, and Google needs a fresh passw
   await signInWithGoogle(page, newGoogleEmail());
   await expect(dashboardHeading(page)).toBeVisible(FIRST_LOAD);
   expect(await unlinkThroughApi(page)).toBeGreaterThanOrEqual(400);
-  await page.goto("/settings");
+  await page.goto("/settings#security");
   await expect(methods(page).getByText(/Linked to the Google account/)).toBeVisible();
   await signOut(page);
 
@@ -230,7 +230,7 @@ test("cancelling at Google changes nothing", async ({ page, baseURL }) => {
 
   const account = await registerConfirmed(baseURL ?? "");
   await signIn(page, account);
-  await page.goto("/settings");
+  await page.goto("/settings#security");
   await methods(page).getByRole("button", { name: "Link Google" }).click();
   await page.getByLabel(/^Your current password/).fill(account.password);
   await page.getByRole("button", { name: "Confirm and go to Google" }).click();
@@ -245,7 +245,7 @@ test("cancelling at Google changes nothing", async ({ page, baseURL }) => {
   await signInWithGoogle(page, account.email);
   await expect(alert(page)).toContainText("Signing in with Google didn't work.");
   await signIn(page, account);
-  await page.goto("/settings");
+  await page.goto("/settings#security");
   await expect(methods(page).getByText("Not linked.")).toBeVisible();
 });
 
@@ -256,7 +256,7 @@ test("a link that finishes after the browser switched accounts does not touch th
   const first = await registerConfirmed(baseURL ?? "");
   const second = await registerConfirmed(baseURL ?? "");
   await signIn(page, first);
-  await page.goto("/settings");
+  await page.goto("/settings#security");
   await methods(page).getByRole("button", { name: "Link Google" }).click();
   await page.getByLabel(/^Your current password/).fill(first.password);
   await page.getByRole("button", { name: "Confirm and go to Google" }).click();
@@ -273,7 +273,7 @@ test("a link that finishes after the browser switched accounts does not touch th
 
   await atGoogle(page, { email: newGoogleEmail() });
   await expect(alert(page)).toContainText("This browser is now signed in to a different account");
-  await page.goto("/settings");
+  await page.goto("/settings#security");
   await expect(methods(page).getByText(`Account email: ${second.email}`)).toBeVisible();
   await expect(methods(page).getByText("Not linked.")).toBeVisible();
 });

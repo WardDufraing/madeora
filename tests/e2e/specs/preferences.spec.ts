@@ -171,7 +171,7 @@ test("the language is saved on the account and wins over each device's language"
   baseURL,
 }) => {
   const account = await newAdult(page, baseURL);
-  await page.goto("/settings");
+  await page.goto("/settings#language");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.getByRole("radio", { name: "Nederlands" }).check();
   await expect(page.locator("html")).toHaveAttribute("lang", "nl");
@@ -200,7 +200,7 @@ test("regional formats: Custom choices persist and apply; Automatic restores the
   baseURL,
 }) => {
   const account = await newAdult(page, baseURL);
-  await page.goto("/settings");
+  await page.goto("/settings#language");
   const region = page.getByRole("region", { name: "Language and region" });
   const preview = (name: string) => region.locator(`[data-preview="${name}"]`);
   // en-GB browser: day/month/year, 24-hour clock, Monday, 1,234.5, metric.
@@ -236,13 +236,13 @@ test("regional formats: Custom choices persist and apply; Automatic restores the
 
   // The same formats on another device, even with a US browser.
   const other = await otherDevice(browser, account, { locale: "en-US" });
-  await other.page.goto("/settings");
+  await other.page.goto("/settings#language");
   await expect(other.page.locator('[data-preview="date"]')).toHaveText("2026-12-31");
   await expect(other.page.locator('[data-preview="units"]')).toHaveText("3,4 mi · 70°F · 3,3 lb");
   await other.context.close();
 
   // Automatic again: the detected en-GB formats come back.
-  await page.goto("/settings");
+  await page.goto("/settings#language");
   await region.getByRole("radio", { name: "Automatic", exact: true }).check();
   await saveForm(page, "Regional formats").click();
   await expect(
@@ -263,7 +263,7 @@ test.describe("timezone", () => {
     baseURL,
   }) => {
     const account = await newAdult(page, baseURL);
-    await page.goto("/settings");
+    await page.goto("/settings#language");
     const automatic = page.getByRole("radio", { name: /^Automatic: the timezone/ });
     await expect(automatic).toBeChecked();
     await expect(automatic).toHaveAccessibleDescription("This device reports Asia/Tokyo.");
@@ -273,7 +273,7 @@ test.describe("timezone", () => {
     const other = await otherDevice(browser, account, { timezoneId: "America/Los_Angeles" });
     await expectDashboardDateIn(other.page, "America/Los_Angeles");
 
-    await page.goto("/settings");
+    await page.goto("/settings#language");
     await page.getByRole("radio", { name: "The same timezone on every device" }).check();
     await page
       .getByRole("combobox", { name: "Timezone to use" })
@@ -290,7 +290,7 @@ test.describe("timezone", () => {
     await expectDashboardDateIn(other.page, "Pacific/Kiritimati");
 
     // Back to Automatic: each device uses its own zone again.
-    await page.goto("/settings");
+    await page.goto("/settings#language");
     await page.getByRole("radio", { name: /^Automatic: the timezone/ }).check();
     await saveForm(page, "Timezone").click();
     await expect(page.getByRole("status").filter({ hasText: "Timezone saved." })).toBeVisible();
@@ -357,7 +357,7 @@ for (const theme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: theme });
     await newAdult(page, baseURL);
     expect(await axeViolations(page)).toEqual([]);
-    await page.goto("/settings");
+    await page.goto("/settings#language");
     await page.getByRole("radio", { name: "Custom" }).check();
     await page.getByRole("radio", { name: "The same timezone on every device" }).check();
     await expect(page.getByRole("combobox", { name: "Timezone to use" })).toBeVisible();
