@@ -7,6 +7,8 @@ export interface RecipeCoverProps {
   readonly fileId: string | null;
   /** `card`: a fixed 4:3 thumbnail; `hero`: the detail page's wide image. */
   readonly size: "card" | "hero";
+  /** The recipe's name; its initial fills the placeholder when there is no photo. */
+  readonly name?: string | null;
   readonly className?: string;
 }
 
@@ -15,24 +17,32 @@ export interface RecipeCoverProps {
  * name is always beside it, so the image has empty alternative text. The file is read through the
  * authorizing content route, which answers only to whoever may see the recipe now.
  */
-export function RecipeCover({ fileId, size, className }: RecipeCoverProps) {
+export function RecipeCover({ fileId, size, name, className }: RecipeCoverProps) {
   const frame = cx(
     "overflow-hidden rounded-card bg-surface-sunken",
     size === "card" ? "aspect-[4/3] w-full" : "aspect-[16/9] w-full max-h-96",
     className,
   );
   if (!fileId) {
+    // No photo: a slim banner in the member's accent tint, with the recipe's initial when known,
+    // so the title, ingredients and primary actions stay in view (UI review #28).
+    const initial = name ? Array.from(name.trim())[0]?.toLocaleUpperCase() : undefined;
     return (
-      // Without a photo, a phone shows a low band instead of a large empty frame.
       <div
         className={cx(
-          frame,
-          "flex items-center justify-center text-fg-muted",
-          size === "card" ? "max-sm:aspect-auto max-sm:h-16" : "max-sm:aspect-auto max-sm:h-24",
+          "flex items-center justify-center overflow-hidden rounded-card bg-accent-subtle text-accent-fg",
+          "h-16 w-full",
+          className,
         )}
         data-testid="recipe-cover-placeholder"
       >
-        <MealsIcon aria-hidden="true" className={size === "card" ? "size-8" : "size-12"} />
+        {initial ? (
+          <span aria-hidden="true" className="text-section-title font-semibold">
+            {initial}
+          </span>
+        ) : (
+          <MealsIcon aria-hidden="true" className="size-7" />
+        )}
       </div>
     );
   }

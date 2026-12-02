@@ -6,15 +6,19 @@ import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { TaskDetailPage } from "@/components/tasks/task-detail";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomeTaskPageProps {
   readonly params: Promise<{ readonly homeId: string; readonly taskId: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Tasks");
-  return { title: await pageTitle(t("taskPageTitle")) };
+  return { title: await homePageTitle(t("taskPageTitle"), (await params).homeId) };
 }
 
 /**

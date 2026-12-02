@@ -6,15 +6,19 @@ import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { TaskTemplatesPage } from "@/components/tasks/task-templates-page";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomeTaskTemplatesPageProps {
   readonly params: Promise<{ readonly homeId: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("TaskTemplates");
-  return { title: await pageTitle(t("pageTitle")) };
+  return { title: await homePageTitle(t("pageTitle"), (await params).homeId) };
 }
 
 /** A Home's task templates (S19b): every member uses them, task managers manage them. */

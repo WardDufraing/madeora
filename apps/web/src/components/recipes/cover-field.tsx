@@ -72,16 +72,17 @@ export function CoverField({ value, saved, onChange, target, disabled = false }:
     <fieldset className="flex flex-col gap-2" data-testid="cover-field">
       <legend className="text-body font-medium text-fg">{t("coverLabel")}</legend>
       <p className="text-helper text-fg-muted">{t("coverHelp")}</p>
-      <div className="w-full max-w-xs">
-        {showingNew ? (
-          <div className="aspect-[4/3] w-full overflow-hidden rounded-card bg-surface-sunken">
-            {/* eslint-disable-next-line @next/next/no-img-element -- a local preview of the chosen file */}
-            <img src={preview.url} alt="" className="size-full object-cover" />
-          </div>
-        ) : (
-          <RecipeCover fileId={value === saved ? value : null} size="card" />
-        )}
-      </div>
+      {/* Without a photo there is no frame at all: the choose button follows the help text. */}
+      {showingNew ? (
+        <div className="aspect-[4/3] w-full max-w-xs overflow-hidden rounded-card bg-surface-sunken">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a local preview of the chosen file */}
+          <img src={preview.url} alt="" className="size-full object-cover" />
+        </div>
+      ) : value !== null && value === saved ? (
+        <div className="w-full max-w-xs">
+          <RecipeCover fileId={value} size="card" />
+        </div>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         <input
           ref={input}

@@ -8,16 +8,20 @@ import { RememberContext } from "@/components/homes/remember-context";
 import { PointsPage } from "@/components/points/points-page";
 import { ErrorState } from "@/components/ui/states";
 import { advanceChores } from "@/chores/data";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomePointsPageProps {
   readonly params: Promise<{ readonly homeId: string }>;
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Points");
-  return { title: await pageTitle(t("pageTitle")) };
+  return { title: await homePageTitle(t("pageTitle"), (await params).homeId) };
 }
 
 /** A Home's points (S23): every member sees their own; points managers see every account. */

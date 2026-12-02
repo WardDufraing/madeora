@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { FormAlert } from "@/components/auth/form-alert";
+import { CopyButton } from "@/components/invitations/copy-button";
 import { MemberFailureAlert } from "@/components/members/manage/member-failure-alert";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -354,10 +355,14 @@ export function HouseholdDisplaysManager({
           {t("pairTitle")}
         </h2>
         <ol className="list-decimal ps-5 text-body text-fg-muted">
-          <li>{t("pairStep1", { address: displayAddress })}</li>
+          <li>{t("pairStep1")}</li>
           <li>{t("pairStep2")}</li>
           <li>{t("pairStep3")}</li>
         </ol>
+        <div className="flex max-w-xl flex-col gap-2" data-testid="display-address">
+          <TextField label={t("pairAddressLabel")} readOnly value={displayAddress} />
+          <CopyButton text={displayAddress} label={t("copyAddress")} />
+        </div>
         <PairDisplayForm
           homeId={homeId}
           words={words}

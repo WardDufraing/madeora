@@ -8,12 +8,14 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FilterChip } from "@/components/ui/chip";
 import { SelectField } from "@/components/ui/select-field";
 import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
 import { useHydrated } from "@/components/ui/use-hydrated";
 import { normalizeName, offendingCharacters } from "@/names/visible-name";
 import type { DateFormat } from "@/preferences/schema";
+import { addDays } from "@/tasks/calendar";
 import type { MemberOption } from "@/tasks/format";
 import {
   dateOnlySchema,
@@ -89,6 +91,8 @@ export interface TaskFormProps {
    * "More options" button that reveals the rest. Values already typed are kept either way.
    */
   readonly quick?: boolean;
+  /** Today in the context's timezone: with it, the due date offers Today / Tomorrow / Next week. */
+  readonly today?: string;
   /** A field shown after the title, e.g. the name of the first list when there is none yet. */
   readonly extraField?: ReactNode;
 }
@@ -125,6 +129,7 @@ export function TaskForm({
   repeatable = false,
   dateFormat = "ymd-dash",
   quick = false,
+  today,
   extraField,
 }: TaskFormProps) {
   const t = useTranslations("Tasks");
@@ -253,13 +258,47 @@ export function TaskForm({
             {...form.register("startDate")}
           />
         ) : null}
-        <TextField
-          type="date"
-          label={t("fieldDueDate")}
-          {...(showAll ? { description: t("fieldDueDateHelp") } : {})}
-          error={message(errors.dueDate)}
-          {...form.register("dueDate")}
-        />
+        <div className="flex flex-col gap-2">
+          <TextField
+            type="date"
+            label={t("fieldDueDate")}
+            {...(showAll ? { description: t("fieldDueDateHelp") } : {})}
+            error={message(errors.dueDate)}
+            {...form.register("dueDate")}
+          />
+          {today ? (
+            <div
+              role="group"
+              aria-label={t("dueChipsLabel")}
+              className="flex flex-wrap gap-2"
+              data-testid="due-chips"
+            >
+              {(
+                [
+                  ["dueChipToday", 0],
+                  ["dueChipTomorrow", 1],
+                  ["dueChipNextWeek", 7],
+                ] as const
+              ).map(([key, offset]) => {
+                const date = addDays(today, offset);
+                return (
+                  <FilterChip
+                    key={key}
+                    selected={dueDate === date}
+                    onToggle={() => {
+                      form.setValue("dueDate", dueDate === date ? "" : date, {
+                        shouldDirty: true,
+                        shouldValidate: form.formState.isSubmitted,
+                      });
+                    }}
+                  >
+                    {t(key)}
+                  </FilterChip>
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
         {priority}
       </div>
       {!showAll ? (

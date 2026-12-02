@@ -6,15 +6,19 @@ import { ChoreSummaryPage } from "@/components/chores/chore-summary-page";
 import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomeChoreSummaryPageProps {
   readonly params: Promise<{ readonly homeId: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Chores");
-  return { title: await pageTitle(t("summaryTitle")) };
+  return { title: await homePageTitle(t("summaryTitle"), (await params).homeId) };
 }
 
 /** A chore manager's daily summary of a Home (S21), with the setting for its notification. */

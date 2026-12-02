@@ -10,15 +10,19 @@ import { PageHeader } from "@/components/shell/page-header";
 import { Card } from "@/components/ui/card";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { getHouseholdDisplayConfig, getHouseholdDisplays } from "@/displays/server";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface DisplayConfigPageProps {
   readonly params: Promise<{ readonly homeId: string; readonly displayId: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("DisplayConfig");
-  return { title: await pageTitle(t("title")) };
+  return { title: await homePageTitle(t("title"), (await params).homeId) };
 }
 
 /**

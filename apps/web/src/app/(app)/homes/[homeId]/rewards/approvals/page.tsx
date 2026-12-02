@@ -6,15 +6,19 @@ import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { RewardsPage } from "@/components/points/rewards-page";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomeRewardApprovalsPageProps {
   readonly params: Promise<{ readonly homeId: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Rewards");
-  return { title: await pageTitle(t("approvalsTitle")) };
+  return { title: await homePageTitle(t("approvalsTitle"), (await params).homeId) };
 }
 
 /** A Home's reward approval queue (S23): where a reward request notification leads. */
