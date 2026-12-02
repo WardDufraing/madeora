@@ -98,7 +98,9 @@ export function MultiRingWidgetSettings({
               const name = names.get(item.targetId);
               const label =
                 name === undefined
-                  ? t("multiRingItemUnavailable")
+                  ? goals.isPending || habits.isPending
+                    ? t("miniRingLoading")
+                    : t("multiRingItemUnavailable")
                   : item.source === "goal"
                     ? t("multiRingItemGoal", { name })
                     : t("multiRingItemHabit", { name });
@@ -120,7 +122,7 @@ export function MultiRingWidgetSettings({
                       });
                     }}
                   >
-                    {t("multiRingRemove", { name: name ?? t("multiRingItemUnavailable") })}
+                    {t("multiRingRemove", { name: `${label} (${String(index + 1)})` })}
                   </button>
                 </li>
               );

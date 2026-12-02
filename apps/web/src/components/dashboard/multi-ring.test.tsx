@@ -5,7 +5,11 @@ import { axeViolations } from "@/test/axe";
 
 import { MultiRingWidget } from "./multi-ring";
 
-const state = vi.hoisted(() => ({ goal: null, habit: null }));
+interface State {
+  goal: unknown;
+  habit: unknown;
+}
+const state = vi.hoisted((): State => ({ goal: null, habit: null }));
 
 vi.mock("next-intl/server", async () => {
   const { createTranslator } = await import("next-intl");
@@ -86,6 +90,18 @@ describe("MultiRingWidget", () => {
     ]);
     expect(screen.getByText("Unavailable")).toBeInTheDocument();
     expect(screen.getAllByTestId("progress-ring")).toHaveLength(1);
+  });
+
+  it("marks an archived goal unavailable and a failed read as an error cell", async () => {
+    state.goal = { ...goal, value: { ...goal.value, status: "archived" } };
+    state.habit = { status: "unavailable" };
+    await show([
+      { source: "goal", targetId: GOAL },
+      { source: "habit", targetId: HABIT },
+    ]);
+    expect(screen.getByText("Unavailable")).toBeInTheDocument();
+    expect(screen.getByText(/could not be loaded/)).toBeInTheDocument();
+    expect(screen.queryAllByTestId("progress-ring")).toHaveLength(0);
   });
 
   it("rejects more than six rings and non-UUID ids", () => {

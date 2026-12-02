@@ -12,3 +12,6 @@ Owner choice (2B): keep the Habits and Goals lists; add an option to show multip
 
 ## Tests
 multi-ring.test.tsx (empty, several rings, unavailable cell, config limits); layout/catalogue and gallery tests updated. Local: prettier, eslint, tsc, dashboard vitest.
+
+## Review
+Independent review: PASS (0 BLOCKER, 0 HIGH, 2 MEDIUM, 4 LOW), reviews/steps/U17-review.md. MEDIUM-2 fixed (loading label, distinguishable remove labels); archived/failed cell tests added. Remaining: settings component test (MEDIUM-1) and LOWs left as follow-ups.
