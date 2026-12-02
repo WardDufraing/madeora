@@ -98,7 +98,7 @@ test("a new adult lands on the personal dashboard with zero Homes, without being
   await expect(main.getByTestId("dashboard-grid")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  const homes = main.getByRole("region", { name: "Homes" });
+  const homes = main.getByRole("region", { name: "Getting started" });
   await homes.getByRole("link", { name: "Create a Home" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Create a Home" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: /Home name/ })).toBeVisible();

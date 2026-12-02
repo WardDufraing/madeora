@@ -18,6 +18,11 @@ const medallion = "mb-1 flex size-12 shrink-0 items-center justify-center rounde
 export interface EmptyStateProps extends StateProps {
   /** A small illustration or icon in the module's colourway; defaults to the info icon. */
   readonly icon?: ReactNode;
+  /**
+   * A larger illustration (for example Ora) shown instead of the icon medallion. Decorative: the
+   * title carries the meaning, so pass something hidden from assistive technology.
+   */
+  readonly illustration?: ReactNode;
   /** An optional quiet "Learn more" link (use a link element). */
   readonly learnMore?: ReactNode;
 }
@@ -32,14 +37,19 @@ export function EmptyState({
   description,
   action,
   icon,
+  illustration,
   learnMore,
   className,
 }: EmptyStateProps) {
   return (
     <div className={cx(frame, "rounded-card border border-line bg-page px-6 py-10", className)}>
-      <span className={cx(medallion, "bg-accent-subtle text-accent-fg")}>
-        {icon ?? <InfoIcon size="lg" />}
-      </span>
+      {illustration ? (
+        <div className="mb-1 w-24 shrink-0">{illustration}</div>
+      ) : (
+        <span className={cx(medallion, "bg-accent-subtle text-accent-fg")}>
+          {icon ?? <InfoIcon size="lg" />}
+        </span>
+      )}
       <p className="text-body font-semibold text-fg">{title}</p>
       {description ? <div className="max-w-sm text-helper text-fg-muted">{description}</div> : null}
       {action ? <div className="mt-2">{action}</div> : null}

@@ -140,7 +140,7 @@ describe("DashboardPage", () => {
         name: /^(Good (morning|afternoon|evening)|Goedemorgen|Goedemiddag|Goedenavond)/,
       }),
     ).toBeInTheDocument();
-    const homes = screen.getByRole("region", { name: "Homes" });
+    const homes = screen.getByRole("region", { name: "Getting started" });
     expect(within(homes).getByRole("link", { name: "Create a Home" })).toHaveAttribute(
       "href",
       "/homes/new",

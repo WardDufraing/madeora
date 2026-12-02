@@ -65,7 +65,6 @@
     "greetingNamed": "Welkom, {name}",
     "today": "{weekday} {date}",
     "todayFallbackZone": "(in {zone}, tot dit apparaat zijn tijdzone meldt)",
-    "homesTitle": "Homes",
     "homesDescription": "Je gebruikt Madeora op je eentje, en dat is prima. Met een Home deel je agenda's, klusjes en lijsten met je huishouden. Maak er een aan of sluit je aan wanneer je wilt; je persoonlijke dingen blijven persoonlijk.",
     "createHome": "Een Home aanmaken",
     "joinHome": "Aansluiten bij een Home",
@@ -429,7 +428,12 @@
     "layoutCompact": "Compact",
     "layoutChores": "Focus op klusjes",
     "layoutPlanner": "Planner",
-    "layoutGrowth": "Gewoonten en doelen"
+    "layoutGrowth": "Gewoonten en doelen",
+    "startTitle": "Aan de slag",
+    "startDescription": "Een paar optionele stappen om Madeora van jou te maken. Sla ze gerust over en kom later terug.",
+    "startName": "Voeg je naam toe",
+    "startAccent": "Kies je accentkleur",
+    "startDone": "klaar"
   },
   "Placeholder": {
     "title": "Nog niet gebouwd",
@@ -9074,5 +9078,12 @@
     "resultCount": "{count, plural, one {# module} other {# modules}}",
     "pinToggle": "{module} vastzetten in snelkoppelingen",
     "shortcut": "Snelkoppeling"
+  },
+  "States": {
+    "loading": "Laden…",
+    "errorTitle": "Er ging iets mis",
+    "errorDescription": "Deze pagina kon niet worden geladen. Je gegevens zijn veilig. Probeer het opnieuw of kom zo terug.",
+    "retry": "Opnieuw proberen",
+    "offline": "Je bent offline. Wijzigingen kunnen pas worden opgeslagen als je weer verbinding hebt."
   }
 }
