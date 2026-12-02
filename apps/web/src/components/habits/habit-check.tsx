@@ -68,10 +68,7 @@ export function HabitCheckControl({ habit }: { readonly habit: HabitSummary }) {
       >
         <CheckIcon
           aria-hidden="true"
-          className={cx(
-            "size-5",
-            done ? "scale-100 animate-pop" : "scale-75",
-          )}
+          className={cx("size-5", done ? "scale-100 animate-pop" : "scale-75")}
         />
       </button>
       {checkins.failureText ? (
