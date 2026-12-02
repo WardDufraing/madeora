@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
+import { celebrateCreation } from "@/components/ui/creation-reward";
 import { useHydrated } from "@/components/ui/use-hydrated";
 import { createHome, type HomeSaveError } from "@/homes/api";
 import { homeNameSchema, homeTimeZoneSchema, type HomeFieldError } from "@/homes/schema";
@@ -54,6 +55,7 @@ export function CreateHomeForm({
       return createHome({ ...values, requestId: requestId.current });
     },
     onSuccess: ({ id }) => {
+      celebrateCreation("home");
       if (onCreated) onCreated(id);
       else router.push(`/homes/${id}`);
     },

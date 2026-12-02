@@ -10,6 +10,7 @@ import { recipeUnits } from "@madeora/domain/recipes";
 import { FormAlert } from "@/components/auth/form-alert";
 import { accountTabKey, useAccountId } from "@/auth/tab-storage";
 import { Button } from "@/components/ui/button";
+import { celebrateCreation } from "@/components/ui/creation-reward";
 import { Dialog } from "@/components/ui/dialog";
 import { SelectField } from "@/components/ui/select-field";
 import { TextArea } from "@/components/ui/text-area";
@@ -312,6 +313,7 @@ export function RecipeEditor(props: RecipeEditorProps) {
         });
       }
       setPublishing(null);
+      celebrateCreation("recipe");
       router.push(recipePath(homeId, props.recipeId));
     });
   }

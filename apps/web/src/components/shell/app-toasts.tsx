@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { CreationRewardHost } from "@/components/ui/creation-reward";
 import { ToastProvider } from "@/components/ui/toast";
 
 /**
@@ -21,6 +22,7 @@ export function AppToasts({ children }: { readonly children: ReactNode }) {
       }}
     >
       {children}
+      <CreationRewardHost />
     </ToastProvider>
   );
 }

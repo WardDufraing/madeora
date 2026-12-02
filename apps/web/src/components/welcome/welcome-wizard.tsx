@@ -181,7 +181,10 @@ export function WelcomeWizard({
               defaultTimeZone={defaultTimeZone}
               timeZoneChoices={timeZoneChoices}
               onCreated={(id) => {
-                window.location.assign(new URL(`/homes/${id}`, window.location.origin));
+                // Soft navigation keeps the creation moment; the refresh re-renders the account
+                // layout, so the name and accent saved above apply at once.
+                router.push(`/homes/${id}`);
+                router.refresh();
               }}
             />
             <div className="flex flex-wrap gap-3">
