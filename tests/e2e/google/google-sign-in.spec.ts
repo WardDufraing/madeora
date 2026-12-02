@@ -56,7 +56,6 @@ async function signInWithGoogle(page: Page, email: string) {
 async function leaveWelcome(page: Page) {
   await page.waitForURL(/\/(welcome)?$/);
   if (new URL(page.url()).pathname === "/welcome") {
-    await page.getByRole("link", { name: "Do this later" }).waitFor({ state: "attached" });
     await page.goto("/");
   }
 }

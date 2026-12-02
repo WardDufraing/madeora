@@ -54,7 +54,13 @@ describe("OAuthCallback", () => {
   it("sends a brand-new Google account to the first-run wizard, and nobody else", async () => {
     const created = "2026-12-02T10:00:00.000Z";
     auth.exchangeCodeForSession.mockResolvedValue({
-      data: { user: { created_at: created, last_sign_in_at: "2026-12-02T10:00:00.400Z" } },
+      data: {
+        user: {
+          created_at: created,
+          last_sign_in_at: "2026-12-02T10:00:00.400Z",
+          identities: [{ provider: "google" }],
+        },
+      },
       error: null,
     });
     openCallback("?code=one-time");
