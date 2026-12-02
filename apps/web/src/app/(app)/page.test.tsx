@@ -167,10 +167,10 @@ describe("DashboardPage", () => {
     });
   });
 
-  it("hides the Create/Join card once the person has a Home, and offers that Home to widgets", async () => {
+  it("hides the Create/Join links once the person has a Home, and offers that Home to widgets", async () => {
     state.homes = [{ id: HOME_ID, name: "Thuis", timeZone: "UTC", role: "owner" }];
     renderWithIntl(await DashboardPage({ context: "personal" }));
-    expect(screen.queryByRole("region", { name: "Homes" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Create a Home" })).not.toBeInTheDocument();
     expect(scope()).toMatchObject({ homes: [{ id: HOME_ID, name: "Thuis" }] });
   });
 
