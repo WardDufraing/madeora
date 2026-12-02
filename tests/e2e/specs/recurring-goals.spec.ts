@@ -23,6 +23,7 @@ test("a monthly series: preview, current period with progress, next-period targe
 
   // Create with a preview of the first and next periods.
   await page.getByTestId("goal-new").click();
+  await page.getByTestId("goal-example-custom").click();
   const form = page.getByTestId("goal-form");
   await form.getByTestId("goal-title").fill("Run every month");
   await form.getByTestId("goal-unit").selectOption("km");

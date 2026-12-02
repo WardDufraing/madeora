@@ -239,6 +239,7 @@ describe("creating a recurring goal", () => {
         onClose={() => {}}
       />,
     );
+    await user.click(screen.getByTestId("goal-example-custom"));
     await user.type(screen.getByLabelText(/Title/), "Run every month");
     await user.selectOptions(screen.getByLabelText("Unit"), "km");
     await user.type(screen.getByLabelText(/^Target/), "40");
@@ -292,6 +293,7 @@ describe("creating a recurring goal", () => {
         onClose={() => {}}
       />,
     );
+    await user.click(screen.getByTestId("goal-example-custom"));
     await user.type(screen.getByLabelText(/Title/), "Read");
     await user.selectOptions(screen.getByLabelText("Unit"), "pages");
     await user.type(screen.getByLabelText(/^Target/), "100");
@@ -325,6 +327,7 @@ describe("the reminder lead cap per repeat", () => {
         onClose={() => {}}
       />,
     );
+    await user.click(screen.getByTestId("goal-example-custom"));
     await user.type(screen.getByLabelText(/Title/), "Read");
     await user.type(screen.getByLabelText(/^Target/), "100");
     await user.selectOptions(screen.getByLabelText(/Repeat/), "weekly");
@@ -365,6 +368,7 @@ describe("the reminder lead cap per repeat", () => {
         onClose={() => {}}
       />,
     );
+    await user.click(screen.getByTestId("goal-example-custom"));
     await user.type(screen.getByLabelText(/Title/), "Run");
     await user.selectOptions(screen.getByLabelText("Unit"), "km");
     await user.type(screen.getByLabelText(/^Target/), "40");

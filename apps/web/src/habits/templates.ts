@@ -42,6 +42,16 @@ export interface HabitTemplate {
   readonly tracking?: { readonly unit: string; readonly target: number };
 }
 
+/** The most common templates, shown before "More examples". */
+export const featuredHabitTemplates: readonly HabitTemplateId[] = [
+  "water",
+  "exercise",
+  "walk",
+  "read",
+  "meditate",
+  "tidy",
+];
+
 export const habitTemplates: readonly HabitTemplate[] = [
   {
     id: "water",

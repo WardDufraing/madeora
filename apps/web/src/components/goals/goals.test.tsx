@@ -397,6 +397,7 @@ describe("creating a goal", () => {
       },
     ]);
     const { container } = form();
+    await user.click(screen.getByTestId("goal-example-custom"));
     expect(await axeViolations(container)).toEqual([]);
     await user.type(screen.getByLabelText(/Title/), "Run a marathon");
     await user.selectOptions(screen.getByLabelText("Unit"), "km");
@@ -421,6 +422,7 @@ describe("creating a goal", () => {
   it("refuses a fraction of a whole-number unit and a past deadline before sending", async () => {
     const user = userEvent.setup();
     form();
+    await user.click(screen.getByTestId("goal-example-custom"));
     await user.type(screen.getByLabelText(/Title/), "Read");
     await user.selectOptions(screen.getByLabelText("Unit"), "pages");
     await user.type(screen.getByLabelText(/^Target/), "7.5");
@@ -433,6 +435,7 @@ describe("creating a goal", () => {
   it("has no default unit and asks for one", async () => {
     const user = userEvent.setup();
     form();
+    await user.click(screen.getByTestId("goal-example-custom"));
     expect(screen.getByLabelText("Unit")).toHaveValue("");
     await user.type(screen.getByLabelText(/Title/), "Read 12 books");
     await user.type(screen.getByLabelText(/^Target/), "12");
@@ -450,6 +453,7 @@ describe("creating a goal", () => {
       },
     ]);
     form();
+    await user.click(screen.getByTestId("goal-example-custom"));
     await user.type(screen.getByLabelText(/Title/), "Paint the shed");
     await user.selectOptions(screen.getByLabelText(/Type/), "completion");
     expect(screen.queryByLabelText(/^Target/)).not.toBeInTheDocument();
@@ -595,5 +599,35 @@ describe("the Goals widget", () => {
     );
     await user.click(screen.getByRole("button", { name: "Add progress to Walk to the coast" }));
     expect(screen.getByText(/Now: 7.5 \/ 10 km · Home: Our flat/)).toBeInTheDocument();
+  });
+});
+
+describe("starting a goal from an example", () => {
+  it("fills the form from an example without saving, and Back returns to the examples", async () => {
+    const user = userEvent.setup();
+    routeFetch([]);
+    const { container } = withToasts(
+      <GoalFormDialog
+        mode={{ kind: "create", homeId: null }}
+        contexts={[]}
+        today="2026-11-10"
+        timeZone="Europe/Brussels"
+        timeZones={["Europe/Brussels"]}
+        onClose={() => {}}
+      />,
+    );
+    expect(await axeViolations(container)).toEqual([]);
+    await user.click(screen.getByTestId("goal-example-runKm"));
+    expect(screen.getByLabelText(/Title/)).toHaveValue("Run 100 km");
+    expect(screen.getByLabelText("Unit")).toHaveValue("km");
+    expect(screen.getByLabelText(/^Target/)).toHaveValue("100");
+    expect(sent("/goals", "POST")).toHaveLength(0);
+    await user.click(screen.getByTestId("goal-example-back"));
+    await user.click(screen.getByTestId("goal-example-books"));
+    expect(screen.getByLabelText(/Title/)).toHaveValue("Read 12 books");
+    expect(screen.getByLabelText(/Custom unit|Unit label/i)).toHaveValue("books");
+    await user.click(screen.getByTestId("goal-example-back"));
+    await user.click(screen.getByTestId("goal-example-declutter"));
+    expect(screen.getByTestId("goal-kind")).toHaveValue("completion");
   });
 });

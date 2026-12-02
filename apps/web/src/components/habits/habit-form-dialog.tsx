@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -9,6 +10,7 @@ import { HABIT_LIMITS, habitWeekStarts, type HabitWeekStart } from "@madeora/dom
 import { FormAlert } from "@/components/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { useToast } from "@/components/ui/toast";
 import { SelectField } from "@/components/ui/select-field";
 import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
@@ -31,7 +33,7 @@ import {
   scheduleBody,
   type ScheduleDraft,
 } from "./habit-schedule-fields";
-import { HabitTemplates } from "./habit-templates";
+import { HabitTemplatePicker, useHabitTemplateNames } from "./habit-templates";
 import { TrackingFields } from "./numeric-fields";
 import { useHabitMutation } from "./use-habit-mutation";
 import { useHabitTexts } from "./use-habit-texts";
@@ -114,6 +116,10 @@ export function HabitFormDialog({
   const [schedule, setSchedule] = useState<ScheduleDraft>(defaultSchedule);
   const [initialSchedule] = useState(() => JSON.stringify(schedule));
   const [template, setTemplate] = useState<HabitTemplateId | null>(null);
+  // A new habit starts on the examples; an edit opens straight on the form.
+  const [picked, setPicked] = useState(habit !== null);
+  const templateNames = useHabitTemplateNames();
+  const toast = useToast();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreId = useId();
   const pendingFocus = useRef<Field | null>(null);
@@ -131,15 +137,30 @@ export function HabitFormDialog({
   });
   const errors = form.formState.errors;
   const chosenWeekStart = useWatch({ control: form.control, name: "weekStart" });
+  const router = useRouter();
   const save = useHabitMutation(
     `habit:${habit?.id ?? id}`,
     (body: object) =>
       habit
         ? sendHabitRequest("PATCH", habitEndpoint(habit.id), body)
         : sendHabitRequest("POST", HABITS_ENDPOINT, body),
-    () => {
+    (_output, input) => {
       onClose();
-      return habit ? undefined : habitsPath(homeId, id);
+      if (!habit) {
+        // Stay on the list: the new habit shows there, with a way to open it.
+        const created = (input as { name?: unknown }).name;
+        toast.show({
+          title: t("createdToast", { name: typeof created === "string" ? created : "" }),
+          tone: "success",
+          action: {
+            label: t("createdOpen"),
+            onAction: () => {
+              router.push(habitsPath(homeId, id));
+            },
+          },
+        });
+      }
+      return undefined;
     },
   );
 
@@ -153,8 +174,14 @@ export function HabitFormDialog({
   }, [moreOpen, form]);
 
   // A template only fills the form; nothing is saved until the person creates the habit.
-  const applyTemplate = (chosen: HabitTemplate, name: string) => {
-    setTemplate(chosen.id);
+  const applyTemplate = (chosen: HabitTemplate | null, name: string) => {
+    setPicked(true);
+    setTemplate(chosen?.id ?? null);
+    // The form replaces the cards, so focus moves to the name.
+    window.setTimeout(() => {
+      form.setFocus("name");
+    }, 0);
+    if (!chosen) return;
     form.setValue("name", name, { shouldDirty: true });
     form.clearErrors("name");
     setScheduleError(undefined);
@@ -237,10 +264,21 @@ export function HabitFormDialog({
     save.mutate(parsed.data);
   };
 
+  const backToExamples = () => {
+    setPicked(false);
+    setTemplate(null);
+    form.reset();
+    setSchedule(defaultSchedule);
+    setTracking(defaultTrackingDraft(locale));
+    setScheduleError(undefined);
+    setTrackingErrors(undefined);
+  };
+
   const dirty =
-    form.formState.isDirty ||
-    JSON.stringify(tracking) !== initialTracking ||
-    JSON.stringify(schedule) !== initialSchedule;
+    picked &&
+    (form.formState.isDirty ||
+      JSON.stringify(tracking) !== initialTracking ||
+      JSON.stringify(schedule) !== initialSchedule);
 
   return (
     <Dialog
@@ -258,128 +296,152 @@ export function HabitFormDialog({
         keep: t("keepEditing"),
       }}
     >
-      {(requestClose) => (
-        <form
-          noValidate
-          className="flex flex-col gap-4"
-          onSubmit={(event) => {
-            void form.handleSubmit(submit)(event);
-          }}
-          data-testid="habit-form"
-        >
-          <TextField
-            label={t("fieldName")}
-            description={t("fieldNameHint", { max: HABIT_LIMITS.name })}
-            autoComplete="off"
-            error={errors.name ? texts.field(errors.name.message) : undefined}
-            data-testid="habit-name"
-            {...form.register("name")}
-          />
-          {habit ? null : <HabitTemplates selected={template} onPick={applyTemplate} />}
-          {habit ? (
-            <p className="text-helper text-fg-muted">{t("editorScheduleElsewhere")}</p>
-          ) : (
-            <>
-              <HabitScheduleFields
-                value={schedule}
-                onChange={setSchedule}
-                weekStart={chosenWeekStart}
-                error={scheduleError}
-              />
-              <TrackingFields
-                value={tracking}
-                onChange={setTracking}
-                weekly={schedule.kind === "weekly"}
-                errors={trackingErrors}
-              />
-            </>
-          )}
-          <div className="flex flex-col gap-3">
-            <div>
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-expanded={moreOpen}
-                aria-controls={moreId}
-                onClick={() => {
-                  setMoreOpen(!moreOpen);
-                }}
-                data-testid="habit-more-options"
+      {(requestClose) =>
+        !picked ? (
+          <HabitTemplatePicker onPick={applyTemplate} />
+        ) : (
+          <form
+            noValidate
+            className="flex flex-col gap-4"
+            onSubmit={(event) => {
+              void form.handleSubmit(submit)(event);
+            }}
+            data-testid="habit-form"
+          >
+            {habit ? null : (
+              <div className="flex flex-col gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={backToExamples}
+                  data-testid="habit-template-back"
+                >
+                  {t("templateBack")}
+                </Button>
+                {template ? (
+                  <p
+                    role="status"
+                    className="text-helper text-fg-muted"
+                    data-testid="habit-template-applied"
+                  >
+                    {t("templateApplied", { name: templateNames[template] })}
+                  </p>
+                ) : null}
+              </div>
+            )}
+            <TextField
+              label={t("fieldName")}
+              description={t("fieldNameHint", { max: HABIT_LIMITS.name })}
+              autoComplete="off"
+              error={errors.name ? texts.field(errors.name.message) : undefined}
+              data-testid="habit-name"
+              {...form.register("name")}
+            />
+            {habit ? (
+              <p className="text-helper text-fg-muted">{t("editorScheduleElsewhere")}</p>
+            ) : (
+              <>
+                <HabitScheduleFields
+                  value={schedule}
+                  onChange={setSchedule}
+                  weekStart={chosenWeekStart}
+                  error={scheduleError}
+                />
+                <TrackingFields
+                  value={tracking}
+                  onChange={setTracking}
+                  weekly={schedule.kind === "weekly"}
+                  errors={trackingErrors}
+                />
+              </>
+            )}
+            <div className="flex flex-col gap-3">
+              <div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-expanded={moreOpen}
+                  aria-controls={moreId}
+                  onClick={() => {
+                    setMoreOpen(!moreOpen);
+                  }}
+                  data-testid="habit-more-options"
+                >
+                  {moreOpen ? t("lessOptions") : t("moreOptions")}
+                </Button>
+              </div>
+              <div
+                id={moreId}
+                hidden={!moreOpen}
+                className="flex flex-col gap-4"
+                data-testid="habit-more-fields"
               >
-                {moreOpen ? t("lessOptions") : t("moreOptions")}
+                <TextArea
+                  label={t("fieldDescription")}
+                  description={t("fieldOptional")}
+                  rows={3}
+                  error={errors.description ? texts.field(errors.description.message) : undefined}
+                  data-testid="habit-description"
+                  {...form.register("description")}
+                />
+                {habit ? null : (
+                  <>
+                    <TextField
+                      label={t("fieldStartsOn")}
+                      description={t("fieldStartsOnHint", { days: HABIT_LIMITS.startPastDays })}
+                      type="date"
+                      error={errors.startsOn ? texts.field(errors.startsOn.message) : undefined}
+                      data-testid="habit-starts-on"
+                      {...form.register("startsOn")}
+                    />
+                    <TextField
+                      label={t("fieldEndsOn")}
+                      description={t("fieldEndsOnHint")}
+                      type="date"
+                      error={errors.endsOn ? texts.field(errors.endsOn.message) : undefined}
+                      data-testid="habit-ends-on"
+                      {...form.register("endsOn")}
+                    />
+                    <SelectField
+                      label={t("fieldWeekStart")}
+                      description={t("fieldWeekStartHint")}
+                      options={habitWeekStarts.map((value) => ({
+                        value,
+                        label: texts.weekStart(value),
+                      }))}
+                      data-testid="habit-week-start"
+                      {...form.register("weekStart")}
+                    />
+                  </>
+                )}
+                {personal ? (
+                  <SelectField
+                    label={t("fieldTimeZone")}
+                    description={t("fieldTimeZoneHint")}
+                    options={timeZones.map((zone) => ({ value: zone, label: zone }))}
+                    error={errors.timeZone ? texts.field(errors.timeZone.message) : undefined}
+                    data-testid="habit-time-zone"
+                    {...form.register("timeZone")}
+                  />
+                ) : null}
+              </div>
+            </div>
+            {save.error ? (
+              <FormAlert tone="error" announce>
+                {texts.failure(save.error.failure)}
+              </FormAlert>
+            ) : null}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="secondary" onClick={requestClose}>
+                {t("cancel")}
+              </Button>
+              <Button type="submit" loading={save.busy} data-testid="habit-save">
+                {habit ? t("save") : t("create")}
               </Button>
             </div>
-            <div
-              id={moreId}
-              hidden={!moreOpen}
-              className="flex flex-col gap-4"
-              data-testid="habit-more-fields"
-            >
-              <TextArea
-                label={t("fieldDescription")}
-                description={t("fieldOptional")}
-                rows={3}
-                error={errors.description ? texts.field(errors.description.message) : undefined}
-                data-testid="habit-description"
-                {...form.register("description")}
-              />
-              {habit ? null : (
-                <>
-                  <TextField
-                    label={t("fieldStartsOn")}
-                    description={t("fieldStartsOnHint", { days: HABIT_LIMITS.startPastDays })}
-                    type="date"
-                    error={errors.startsOn ? texts.field(errors.startsOn.message) : undefined}
-                    data-testid="habit-starts-on"
-                    {...form.register("startsOn")}
-                  />
-                  <TextField
-                    label={t("fieldEndsOn")}
-                    description={t("fieldEndsOnHint")}
-                    type="date"
-                    error={errors.endsOn ? texts.field(errors.endsOn.message) : undefined}
-                    data-testid="habit-ends-on"
-                    {...form.register("endsOn")}
-                  />
-                  <SelectField
-                    label={t("fieldWeekStart")}
-                    description={t("fieldWeekStartHint")}
-                    options={habitWeekStarts.map((value) => ({
-                      value,
-                      label: texts.weekStart(value),
-                    }))}
-                    data-testid="habit-week-start"
-                    {...form.register("weekStart")}
-                  />
-                </>
-              )}
-              {personal ? (
-                <SelectField
-                  label={t("fieldTimeZone")}
-                  description={t("fieldTimeZoneHint")}
-                  options={timeZones.map((zone) => ({ value: zone, label: zone }))}
-                  error={errors.timeZone ? texts.field(errors.timeZone.message) : undefined}
-                  data-testid="habit-time-zone"
-                  {...form.register("timeZone")}
-                />
-              ) : null}
-            </div>
-          </div>
-          {save.error ? (
-            <FormAlert tone="error" announce>
-              {texts.failure(save.error.failure)}
-            </FormAlert>
-          ) : null}
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button variant="secondary" onClick={requestClose}>
-              {t("cancel")}
-            </Button>
-            <Button type="submit" loading={save.busy} data-testid="habit-save">
-              {habit ? t("save") : t("create")}
-            </Button>
-          </div>
-        </form>
-      )}
+          </form>
+        )
+      }
     </Dialog>
   );
 }

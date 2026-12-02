@@ -25,6 +25,7 @@ async function newAdult(page: Page, baseURL: string | undefined, name: string) {
 /** Creates a daily habit counted in millilitres, starting today, and lands on its page. */
 async function createWaterHabit(page: Page, name: string, target: string) {
   await page.getByTestId("habit-new").click();
+  await page.getByTestId("habit-template-custom").click();
   const form = page.getByTestId("habit-form");
   await form.getByTestId("habit-name").fill(name);
   await form.getByTestId("habit-kind-daily").check();
@@ -32,6 +33,7 @@ async function createWaterHabit(page: Page, name: string, target: string) {
   await form.getByTestId("tracking-unit").selectOption("ml");
   await form.getByTestId("tracking-target").fill(target);
   await form.getByTestId("habit-save").click();
+  await page.getByRole("button", { name: "Open habit" }).click();
   await expect(page.getByTestId("habit-detail")).toBeVisible();
 }
 
