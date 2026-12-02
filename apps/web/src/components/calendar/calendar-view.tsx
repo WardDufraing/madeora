@@ -47,7 +47,8 @@ export interface CalendarViewProps {
 /** How many events a month cell lists before "+N more" (the day view shows them all). */
 const MONTH_CELL_ENTRIES = 3;
 
-const linkClass = "link-action";
+/** Previous / Today / Next: compact so they fit beside the view switch on a phone. */
+const navClass = "link-action !min-h-9 !px-2 text-helper sm:!px-4 sm:text-body";
 
 /** Names of a Home's members by membership id, for "Shared by". */
 export type MemberNames = ReadonlyMap<string, string | null>;
@@ -172,8 +173,9 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
         (window.view !== "month" || inMonth(date, window.anchor)) &&
         (byDate.has(date) || overlays.has(date) || bannersOn(banners, date).length > 0),
     );
-  const item = (occurrence: Occurrence, date: string) => (
+  const item = (occurrence: Occurrence, date: string, compact: boolean) => (
     <OccurrenceItem
+      compact={compact}
       key={`${occurrence.eventId}:${occurrence.on ?? ""}`}
       occurrence={occurrence}
       date={date}
@@ -184,14 +186,19 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
     />
   );
   const overlayLabel = { task: t("overlayTask"), chore: t("overlayChore") } as const;
-  const entriesOn = (date: string, workFirst = true): ReactNode[] => [
+  const entriesOn = (date: string, workFirst = true, compact = false): ReactNode[] => [
     // Work periods are the quiet background of the day: first in lists, last in a month cell,
     // so they never push real events into "+N more".
     ...[...(byDate.get(date) ?? [])]
       .sort((a, b) => (Number(b.workPeriod) - Number(a.workPeriod)) * (workFirst ? 1 : -1))
-      .map((occurrence) => item(occurrence, date)),
+      .map((occurrence) => item(occurrence, date, compact)),
     ...(overlays.get(date) ?? []).map((entry) => (
-      <OverlayItem key={entry.key} entry={entry} label={overlayLabel[entry.kind]} />
+      <OverlayItem
+        key={entry.key}
+        entry={entry}
+        label={overlayLabel[entry.kind]}
+        compact={compact}
+      />
     )),
   ];
   const bannerLabel = (banner: VacationBanner) => banner.name ?? tVacations("genericName");
@@ -234,18 +241,22 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
       />
 
       <div className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <h2 className="text-section-title font-semibold" data-testid="calendar-title">
             {title}
           </h2>
-          <nav aria-label={t("navigation")} className="flex flex-wrap items-center gap-2">
-            <ul className="segmented" aria-label={t("viewChoice")}>
+          {/* The view switch and Previous/Today/Next share one row, also on a phone. */}
+          <nav
+            aria-label={t("navigation")}
+            className="flex flex-nowrap items-center justify-between gap-2 sm:justify-end"
+          >
+            <ul className="segmented !flex-nowrap" aria-label={t("viewChoice")}>
               {calendarViews.map((view) => (
                 <li key={view}>
                   <Link
                     href={href(view, window.anchor)}
                     aria-current={window.view === view ? "page" : undefined}
-                    className="segment"
+                    className="segment !min-h-9 !px-2 text-helper sm:!px-4 sm:text-body"
                     data-testid={`calendar-view-${view}`}
                   >
                     {viewLabel[view]}
@@ -253,15 +264,17 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
                 </li>
               ))}
             </ul>
-            <Link href={href(window.view, window.previous)} className={linkClass}>
-              {t("previous")}
-            </Link>
-            <Link href={href(window.view)} className={linkClass}>
-              {t("today")}
-            </Link>
-            <Link href={href(window.view, window.next)} className={linkClass}>
-              {t("next")}
-            </Link>
+            <div className="flex shrink-0 items-center gap-1">
+              <Link href={href(window.view, window.previous)} className={navClass}>
+                {t("previous")}
+              </Link>
+              <Link href={href(window.view)} className={navClass}>
+                {t("today")}
+              </Link>
+              <Link href={href(window.view, window.next)} className={navClass}>
+                {t("next")}
+              </Link>
+            </div>
           </nav>
         </div>
 
@@ -453,7 +466,9 @@ async function OccurrenceItem({
   timeZone,
   formats,
   names,
+  compact,
 }: {
+  readonly compact: boolean;
   readonly occurrence: Occurrence;
   readonly date: string;
   readonly homeId: string | null;
@@ -522,6 +537,29 @@ async function OccurrenceItem({
       </li>
     );
   }
+  if (compact) {
+    // Month cell: one line (time if any, then the title), ellipsis when long; the full text is the
+    // link's title and the preview shows the rest. An all-day event shows no "All day" text.
+    const label = occurrence.title || t("untitledGoogle");
+    const short = times?.start ?? "";
+    return (
+      <li
+        className="min-w-0 text-helper"
+        data-testid="calendar-event"
+        data-kind={occurrence.kind}
+        data-source={occurrence.source}
+      >
+        <EventPreview
+          {...preview}
+          title={label}
+          className="block truncate rounded-control border-s-[3px] border-accent-edge bg-accent-subtle px-1.5 py-px text-fg hover:underline"
+        >
+          {short ? <span className="text-fg-muted">{short} </span> : null}
+          <bdi>{label}</bdi>
+        </EventPreview>
+      </li>
+    );
+  }
   return (
     <li
       className="text-body"
@@ -542,7 +580,40 @@ async function OccurrenceItem({
   );
 }
 
-function OverlayItem({ entry, label }: { readonly entry: OverlayEntry; readonly label: string }) {
+function OverlayItem({
+  entry,
+  label,
+  compact,
+}: {
+  readonly entry: OverlayEntry;
+  readonly label: string;
+  readonly compact: boolean;
+}) {
+  if (compact) {
+    const line = (
+      <>
+        <span className="font-medium text-fg-muted">{label}</span> <bdi>{entry.title}</bdi>
+      </>
+    );
+    return (
+      <li
+        className="min-w-0 border-s-2 border-dashed border-line ps-1 text-helper"
+        data-testid="calendar-overlay"
+        data-kind={entry.kind}
+      >
+        {entry.href ? (
+          <Link
+            href={entry.href}
+            className="block truncate rounded-control text-fg underline-offset-2 hover:underline"
+          >
+            {line}
+          </Link>
+        ) : (
+          <span className="block truncate text-fg">{line}</span>
+        )}
+      </li>
+    );
+  }
   const body = (
     <>
       <span>
@@ -591,7 +662,7 @@ async function MonthGrid({
   readonly window: CalendarViewWindow;
   readonly today: string;
   /** A day's events, then its tasks and chores. */
-  readonly entriesOn: (date: string, workFirst?: boolean) => ReactNode[];
+  readonly entriesOn: (date: string, workFirst?: boolean, compact?: boolean) => ReactNode[];
   readonly banners: readonly VacationBanner[];
   readonly bannerLabel: (banner: VacationBanner) => string;
   readonly homeId: string | null;
@@ -651,7 +722,7 @@ async function MonthGrid({
               )),
               <tr key={week[0]}>
                 {week.map((date) => {
-                  const entries = entriesOn(date, window.view !== "month");
+                  const entries = entriesOn(date, window.view !== "month", window.view === "month");
                   const shown =
                     window.view === "month" ? entries.slice(0, MONTH_CELL_ENTRIES) : entries;
                   const outside = window.view === "month" && !inMonth(date, window.anchor);
@@ -663,7 +734,7 @@ async function MonthGrid({
                       // the filled number, so it never relies on colour alone.
                       className={cx(
                         "group rounded-card border p-1.5 align-top",
-                        window.view === "month" ? "h-28" : "h-48",
+                        window.view === "month" ? "h-32" : "h-48",
                         date === today
                           ? "border-accent-edge bg-surface ring-1 ring-accent-edge"
                           : cx(

@@ -198,18 +198,21 @@ export async function EventPage({
               <bdi>{shown.description}</bdi>
             </p>
           ) : null}
+          {/* One compact card: the facts and the actions together (UI pass, U8). */}
+          <div className="mt-4 border-t border-line pt-4">
+            <EventActions
+              homeId={homeId}
+              eventHomeId={event.homeId}
+              eventId={event.id}
+              revision={event.revision}
+              recurring={event.repeat !== null}
+              on={event.occurrence ? (event.occurrence.on ?? null) : null}
+              canEdit={event.canEdit}
+              canDelete={event.canDelete}
+              dateFormat={formats.dateFormat}
+            />
+          </div>
         </Card>
-        <EventActions
-          homeId={homeId}
-          eventHomeId={event.homeId}
-          eventId={event.id}
-          revision={event.revision}
-          recurring={event.repeat !== null}
-          on={event.occurrence ? (event.occurrence.on ?? null) : null}
-          canEdit={event.canEdit}
-          canDelete={event.canDelete}
-          dateFormat={formats.dateFormat}
-        />
         {event.kind === "personal" && event.shares !== null && homes?.status === "ok" ? (
           <Card title={t("shareHeading")} description={t("shareDescription")}>
             <ShareForm

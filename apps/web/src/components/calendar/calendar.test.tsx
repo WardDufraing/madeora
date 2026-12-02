@@ -399,4 +399,16 @@ describe("sharing, levels and vacations", () => {
     expect(screen.queryByLabelText("Show chores")).toBeNull();
     expect(screen.queryByLabelText("Show Home vacations")).toBeNull();
   });
+
+  it("keeps the phone filters behind one button that reports its state", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(
+      <CalendarToggles homeId={HOME} showTasks showChores={false} showVacations={false} />,
+    );
+    const button = screen.getByRole("button", { name: "Show on calendar" });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    await user.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByLabelText("Show tasks")).toBeVisible();
+  });
 });
