@@ -6,12 +6,12 @@ import { requireIdentity } from "@/auth/identity";
 import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { PageHeader } from "@/components/shell/page-header";
-import { StorageUsageView } from "@/components/storage/storage-usage";
+import { StorageFeatureList, StorageUsageView } from "@/components/storage/storage-usage";
 import { Card } from "@/components/ui/card";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { getHomeContext } from "@/homes/server";
 import { pageTitle } from "@/i18n/page-title";
-import { getHomeStorageUsage } from "@/storage/usage";
+import { getHomeStorageByFeature, getHomeStorageUsage } from "@/storage/usage";
 
 interface HomeStoragePageProps {
   readonly params: Promise<{ readonly homeId: string }>;
@@ -47,7 +47,11 @@ export default async function HomeStoragePage({ params }: HomeStoragePageProps) 
     return <ErrorState title={tHomes("loadFailedTitle")} description={tHomes("loadFailed")} />;
   }
   const { home, permissions } = context;
-  const result = permissions["home.storage.view"] ? await getHomeStorageUsage(home.id) : null;
+  const allowed = permissions["home.storage.view"];
+  const [result, features] = await Promise.all([
+    allowed ? getHomeStorageUsage(home.id) : null,
+    allowed ? getHomeStorageByFeature(home.id) : null,
+  ]);
 
   return (
     <>
@@ -72,6 +76,11 @@ export default async function HomeStoragePage({ params }: HomeStoragePageProps) 
           <Card title={t("title")} className="max-w-reading">
             <StorageUsageView usage={result.usage} locale={locale} pool="home" />
           </Card>
+          {features?.status === "ok" ? (
+            <Card title={t("featuresTitle")} className="mt-6 max-w-reading">
+              <StorageFeatureList features={features.features} locale={locale} />
+            </Card>
+          ) : null}
         </>
       )}
     </>

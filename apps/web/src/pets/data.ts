@@ -8,9 +8,11 @@ import { createSupabaseServerClient } from "@/auth/supabase-server";
 import {
   careActivityDetailShape,
   homeCareShape,
+  petCardFactsShape,
   petCareShape,
   type CareActivityDetail,
   type HomeCare,
+  type PetCardFacts,
   type PetCare,
 } from "./care-shapes";
 import type { PetCareWho } from "./care-schema";
@@ -65,6 +67,17 @@ export async function readPets(homeId: string): Promise<Read<PetList>> {
   const { data, error } = await supabase.rpc("list_pets", { p_home_id: homeId });
   if (error) return failed("pets.list_failed", error);
   return parsed("pets.list_failed", petListSchema, data);
+}
+
+/**
+ * Per pet of a Home the next care and (medical view only) the last vet visit, for the pets page's
+ * cards (U19); brings care schedules up to date first. Not found for a Home the person is not in.
+ */
+export async function readPetCardFacts(homeId: string): Promise<Read<PetCardFacts>> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("list_pet_card_facts", { p_home_id: homeId });
+  if (error) return failed("pets.card_facts_failed", error);
+  return parsed("pets.card_facts_failed", petCardFactsShape, data);
 }
 
 /** One pet's basic profile; not found when the person may not see it. */

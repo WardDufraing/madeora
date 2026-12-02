@@ -947,7 +947,11 @@
     "child": "Child",
     "childLink": "View",
     "childLinkLabel": "View {name}",
-    "linkChildLink": "Link an existing child"
+    "linkChildLink": "Link an existing child",
+    "lastActiveToday": "Here today",
+    "lastActiveWeek": "Here this week",
+    "lastActiveMonth": "Here this month",
+    "lastActiveEarlier": "Last here more than a month ago"
   },
   "Manage": {
     "memberPageTitle": "{name} in {home}",
@@ -1548,7 +1552,17 @@
     "avatarErrorNotFound": "That picture is no longer available. Choose it again.",
     "avatarErrorNetwork": "No connection. Check your internet connection, then try again.",
     "avatarErrorFailed": "Something went wrong. Try again.",
-    "openStorage": "Open your storage"
+    "openStorage": "Open your storage",
+    "featuresTitle": "What takes space",
+    "featuresEmpty": "No files yet.",
+    "featurePhotos": "Photos",
+    "featurePets": "Pets",
+    "featureRecipes": "Recipes",
+    "featureTasks": "Task attachments",
+    "featureAvatars": "Profile pictures",
+    "featureOther": "Other files",
+    "featureFiles": "{count, plural, one {# file} other {# files}}",
+    "featureFilesDeleted": "{count, plural, one {# file} other {# files}}, plus {deleted} recently deleted"
   },
   "Trash": {
     "pageTitle": "Trash",
@@ -3934,7 +3948,11 @@
     "widgetAvailable": "{points, plural, one {# point} other {# points}} available",
     "widgetReserved": "{points} reserved for requests",
     "widgetAffordable": "Rewards you can redeem",
-    "widgetOpenRewards": "Open rewards"
+    "widgetOpenRewards": "Open rewards",
+    "ringNext": "{needed, plural, one {# more point} other {# more points}} for {reward}",
+    "ringOf": "{available} of {cost} points",
+    "ringReady": "You have enough points for {count, plural, one {# reward} other {# rewards}}",
+    "ringRewardsLink": "See rewards"
   },
   "Rewards": {
     "title": "Rewards",
@@ -6425,7 +6443,10 @@
     "widgetFailedTitle": "Pet care could not be loaded",
     "widgetFailed": "Try again later.",
     "widgetCareNone": "{days, plural, =1 {No pet care left for today.} other {No pet care in the next # days.}}",
-    "widgetCareMore": "More in Pets"
+    "widgetCareMore": "More in Pets",
+    "cardNextCare": "Next: {title} · {when}",
+    "cardNoCare": "No care planned",
+    "cardLastVet": "Last vet visit: {date}"
   },
   "Calendar": {
     "title": "Calendar",

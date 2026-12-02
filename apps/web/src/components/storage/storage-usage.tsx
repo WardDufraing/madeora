@@ -4,9 +4,12 @@ import { FormAlert } from "@/components/auth/form-alert";
 import {
   availableBytes,
   countedBytes,
+  featureShare,
   formatBytes,
   percentUsed,
   warningLevel,
+  type StorageFeature,
+  type StorageFeatureUsage,
   type StorageUsage,
 } from "@/storage/usage-view";
 
@@ -96,5 +99,68 @@ export async function StorageUsageView({ usage, locale, pool }: StorageUsageView
         </FormAlert>
       ) : null}
     </div>
+  );
+}
+
+const featureKey = {
+  photos: "featurePhotos",
+  pets: "featurePets",
+  recipes: "featureRecipes",
+  tasks: "featureTasks",
+  avatars: "featureAvatars",
+  other: "featureOther",
+} as const satisfies Record<StorageFeature, string>;
+
+/**
+ * What takes space in a pool (U19; target design "a usage bar per feature"): one row per feature
+ * with its size, file count and a bar for its share of everything stored. Pet medical files count
+ * under Pets, so nothing here tells anyone whether medical files exist. The bars are decorative;
+ * the sizes are the content.
+ */
+export async function StorageFeatureList({
+  features,
+  locale,
+}: {
+  readonly features: readonly StorageFeatureUsage[];
+  readonly locale: string;
+}) {
+  const t = await getTranslations("Storage");
+  if (features.length === 0) {
+    return (
+      <p className="text-body text-fg-muted" data-testid="storage-features-empty">
+        {t("featuresEmpty")}
+      </p>
+    );
+  }
+  return (
+    <ul className="flex flex-col gap-4" data-testid="storage-features">
+      {features.map((item) => {
+        const share = featureShare(item, features);
+        return (
+          <li key={item.feature} className="flex flex-col gap-1.5" data-testid="storage-feature">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <span className="text-body font-medium text-fg">{t(featureKey[item.feature])}</span>
+              <span className="text-body text-fg tabular-nums">
+                {formatBytes(item.used + item.deleted, locale)}
+              </span>
+            </div>
+            <div
+              aria-hidden="true"
+              className="h-2 w-full overflow-hidden rounded-full border border-line-control bg-track"
+            >
+              <div className="bar-fill h-full bg-accent" style={{ width: `${String(share)}%` }} />
+            </div>
+            <span className="text-helper text-fg-muted">
+              {item.deleted > 0
+                ? t("featureFilesDeleted", {
+                    count: item.files,
+                    deleted: formatBytes(item.deleted, locale),
+                  })
+                : t("featureFiles", { count: item.files })}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

@@ -19,6 +19,7 @@ import { getMyGuardianOffers } from "@/children/server";
 import { GuardianOffers } from "@/components/children/guardian-offers";
 import { formatDateTime } from "@/invitations/format";
 import { getHomeDirectory } from "@/members/directory";
+import { getMemberLastActive } from "@/members/last-active";
 import {
   arrangeDirectory,
   nameCollator,
@@ -70,12 +71,14 @@ export default async function MembersPage({ params, searchParams }: MembersPageP
   // Every member may see the directory today; the engine decides, so later restrictions (children,
   // Household Displays) apply here too. The database function checks the membership again.
   if (!permissions["home.members.view"]) redirect(HOME_UNAVAILABLE_PATH);
-  const [directory, formats, rawParams, offers, tChildren] = await Promise.all([
+  const [directory, formats, rawParams, offers, tChildren, lastActive] = await Promise.all([
     getHomeDirectory(home.id),
     getDateTimeFormats(),
     searchParams,
     getMyGuardianOffers(home.id),
     getTranslations("Children"),
+    // U19: only member managers see "last active"; the database answers no rows for anyone else.
+    permissions["home.members.remove"] ? getMemberLastActive(home.id) : null,
   ]);
   const query = parseDirectoryQuery(rawParams);
   // The membership ended between the two reads: the same neutral notice as any lost Home.
@@ -185,6 +188,7 @@ export default async function MembersPage({ params, searchParams }: MembersPageP
         sharedNames={sharedNameIds(directory.members, collator)}
         manageable={manageable}
         formats={formats}
+        lastActive={lastActive}
       />
       {permissions["home.recovery.request"] ? (
         <p className="mt-6 text-body text-fg-muted" data-testid="recovery-link">

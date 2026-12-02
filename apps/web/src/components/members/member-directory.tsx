@@ -11,6 +11,7 @@ import {
   type DirectoryMember,
   type DirectoryQuery,
 } from "@/members/directory-view";
+import type { LastActive } from "@/members/last-active-view";
 import { formatDate } from "@/preferences/regional";
 
 import { MemberAvatar } from "./member-avatar";
@@ -29,6 +30,11 @@ export interface MemberDirectoryProps {
   /** Members the viewer may act on (S12): their row links to their page. */
   readonly manageable: ReadonlySet<string>;
   readonly formats: DateTimeFormats;
+  /**
+   * U19: other adult members' last activity in this Home, for member managers only (null or
+   * absent for everyone else). A coarse bucket, never a date.
+   */
+  readonly lastActive?: ReadonlyMap<string, LastActive> | null;
 }
 
 const roleKey = {
@@ -36,6 +42,13 @@ const roleKey = {
   administrator: "roleAdministrator",
   member: "roleMember",
 } as const satisfies Record<HomeRole, string>;
+
+const lastActiveKey = {
+  today: "lastActiveToday",
+  week: "lastActiveWeek",
+  month: "lastActiveMonth",
+  earlier: "lastActiveEarlier",
+} as const satisfies Record<LastActive, string>;
 
 const sortKey = {
   role: "sortRole",
@@ -60,6 +73,7 @@ export async function MemberDirectory({
   sharedNames,
   manageable,
   formats,
+  lastActive = null,
 }: MemberDirectoryProps) {
   const [t, tHomes, tManage] = await Promise.all([
     getTranslations("Members"),
@@ -80,6 +94,11 @@ export async function MemberDirectory({
   }
   const qualifier = (member: DirectoryMember) =>
     (sharedDays.get(day(member)) ?? 0) > 1 ? formatDateTime(member.joinedAt, formats) : day(member);
+
+  // Never shown beside an inactive (deactivated) account: its own status stands alone (spec:
+  // account inactivity is not login recency). The database already leaves those out.
+  const lastActiveOf = (member: DirectoryMember): LastActive | undefined =>
+    member.isInactive ? undefined : lastActive?.get(member.membershipId);
 
   return (
     <div className="flex flex-col gap-6">
@@ -198,6 +217,12 @@ export async function MemberDirectory({
                       <span data-testid="member-inactive">
                         {" \u{00B7} "}
                         {manageable.size > 0 ? t("inactiveManagerHint") : t("inactive")}
+                      </span>
+                    ) : null}
+                    {lastActiveOf(member) ? (
+                      <span data-testid="member-last-active">
+                        {" \u{00B7} "}
+                        {t(lastActiveKey[lastActiveOf(member) ?? "earlier"])}
                       </span>
                     ) : null}
                     {sharedNames.has(member.membershipId) ? (

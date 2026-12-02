@@ -6,7 +6,12 @@ import { getVerifiedIdentity } from "@/auth/identity";
 import { createSupabaseServerClient } from "@/auth/supabase-server";
 import { homeIdSchema } from "@/homes/schema";
 
-import { toStorageUsage, type StorageUsage } from "./usage-view";
+import {
+  toFeatureUsage,
+  toStorageUsage,
+  type StorageFeatureUsage,
+  type StorageUsage,
+} from "./usage-view";
 
 export type StorageUsageResult =
   | { readonly status: "ok"; readonly usage: StorageUsage }
@@ -65,6 +70,40 @@ export const getHomePhotoStorageUsage = cache(
     }
     const row = data[0];
     return row ? { status: "ok", usage: toStorageUsage(row) } : { status: "unavailable" };
+  },
+);
+
+export type StorageFeaturesResult =
+  | { readonly status: "ok"; readonly features: readonly StorageFeatureUsage[] }
+  | { readonly status: "not-found" }
+  | { readonly status: "unavailable" };
+
+/** The signed-in person's personal storage per feature (U19), with their own session. */
+export const getMyStorageByFeature = cache(async (): Promise<StorageFeaturesResult> => {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("my_storage_by_feature");
+  if (error) {
+    logFailure("storage.features_read_failed", error.code);
+    return { status: "unavailable" };
+  }
+  return { status: "ok", features: toFeatureUsage(data) };
+});
+
+/** A Home's storage per feature (U19), for its storage managers only; the database refuses anyone else. */
+export const getHomeStorageByFeature = cache(
+  async (homeId: string): Promise<StorageFeaturesResult> => {
+    const parsed = homeIdSchema.safeParse(homeId);
+    if (!parsed.success) return { status: "not-found" };
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.rpc("home_storage_by_feature", {
+      p_home_id: parsed.data,
+    });
+    if (error?.code === "42501") return { status: "not-found" };
+    if (error) {
+      logFailure("storage.home_features_read_failed", error.code);
+      return { status: "unavailable" };
+    }
+    return { status: "ok", features: toFeatureUsage(data) };
   },
 );
 

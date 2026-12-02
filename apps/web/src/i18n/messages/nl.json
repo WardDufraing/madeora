@@ -947,7 +947,11 @@
     "child": "Kind",
     "childLink": "Bekijken",
     "childLinkLabel": "{name} bekijken",
-    "linkChildLink": "Een bestaand kind koppelen"
+    "linkChildLink": "Een bestaand kind koppelen",
+    "lastActiveToday": "Vandaag hier",
+    "lastActiveWeek": "Deze week hier",
+    "lastActiveMonth": "Deze maand hier",
+    "lastActiveEarlier": "Laatst hier: meer dan een maand geleden"
   },
   "Manage": {
     "memberPageTitle": "{name} in {home}",
@@ -1548,7 +1552,17 @@
     "avatarErrorNotFound": "Die foto is niet meer beschikbaar. Kies hem opnieuw.",
     "avatarErrorNetwork": "Geen verbinding. Controleer je internetverbinding en probeer het opnieuw.",
     "avatarErrorFailed": "Er ging iets mis. Probeer het opnieuw.",
-    "openStorage": "Open je opslag"
+    "openStorage": "Open je opslag",
+    "featuresTitle": "Wat ruimte inneemt",
+    "featuresEmpty": "Nog geen bestanden.",
+    "featurePhotos": "Foto's",
+    "featurePets": "Huisdieren",
+    "featureRecipes": "Recepten",
+    "featureTasks": "Bijlagen bij taken",
+    "featureAvatars": "Profielfoto's",
+    "featureOther": "Overige bestanden",
+    "featureFiles": "{count, plural, one {# bestand} other {# bestanden}}",
+    "featureFilesDeleted": "{count, plural, one {# bestand} other {# bestanden}}, plus {deleted} onlangs verwijderd"
   },
   "Trash": {
     "pageTitle": "Prullenbak",
@@ -3934,7 +3948,11 @@
     "widgetAvailable": "{points, plural, one {# punt} other {# punten}} beschikbaar",
     "widgetReserved": "{points} gereserveerd voor aanvragen",
     "widgetAffordable": "Beloningen die je kunt inwisselen",
-    "widgetOpenRewards": "Beloningen openen"
+    "widgetOpenRewards": "Beloningen openen",
+    "ringNext": "Nog {needed, plural, one {# punt} other {# punten}} voor {reward}",
+    "ringOf": "{available} van {cost} punten",
+    "ringReady": "Je hebt genoeg punten voor {count, plural, one {# beloning} other {# beloningen}}",
+    "ringRewardsLink": "Bekijk beloningen"
   },
   "Rewards": {
     "title": "Beloningen",
@@ -6425,7 +6443,10 @@
     "widgetFailedTitle": "Verzorging kon niet worden geladen",
     "widgetFailed": "Probeer het later opnieuw.",
     "widgetCareNone": "{days, plural, =1 {Vandaag geen verzorging meer.} other {Geen verzorging in de komende # dagen.}}",
-    "widgetCareMore": "Meer bij Huisdieren"
+    "widgetCareMore": "Meer bij Huisdieren",
+    "cardNextCare": "Volgende: {title} · {when}",
+    "cardNoCare": "Geen verzorging gepland",
+    "cardLastVet": "Laatste dierenartsbezoek: {date}"
   },
   "Calendar": {
     "title": "Agenda",

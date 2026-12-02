@@ -100,6 +100,44 @@ export function targetProgress(
   return { earned, target, ratio: Math.min(clamped / target, 1) };
 }
 
+/** What the balance ring needs of a reward (U19). */
+export interface RewardGoalFacts {
+  readonly id: string;
+  readonly name: string;
+  readonly cost: number;
+  /** Why it cannot be redeemed apart from points, or null when only points decide. */
+  readonly block: RewardBlock | null;
+}
+
+/**
+ * The balance ring's goal (U19, target design "a ring towards the next reward"): the cheapest
+ * redeemable reward the available points do not cover yet, with how many points are still needed
+ * and the share already saved; or, when every redeemable reward is affordable, how many there are.
+ * Null when no reward can be redeemed at all (none, or all blocked), so no ring is shown.
+ */
+export type RewardGoal =
+  | {
+      readonly kind: "next";
+      readonly reward: RewardGoalFacts;
+      readonly needed: number;
+      readonly ratio: number;
+    }
+  | { readonly kind: "ready"; readonly count: number; readonly ratio: 1 };
+
+export function nextRewardGoal(
+  available: number,
+  rewards: readonly RewardGoalFacts[],
+): RewardGoal | null {
+  const open = rewards.filter((reward) => reward.block === null && reward.cost > 0);
+  if (open.length === 0) return null;
+  const saved = Math.max(available, 0);
+  const next = open
+    .filter((reward) => reward.cost > saved)
+    .sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name) || a.id.localeCompare(b.id))[0];
+  if (!next) return { kind: "ready", count: open.length, ratio: 1 };
+  return { kind: "next", reward: next, needed: next.cost - saved, ratio: saved / next.cost };
+}
+
 export type RedemptionStatus = "pending" | "redeemed" | "rejected" | "cancelled";
 
 export interface RedemptionFacts {

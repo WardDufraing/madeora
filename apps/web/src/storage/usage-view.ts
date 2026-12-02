@@ -81,3 +81,67 @@ export function formatBytes(bytes: number, locale: string): string {
     maximumFractionDigits: value >= 100 || step.unit === "byte" ? 0 : 1,
   }).format(value);
 }
+
+/** The features a pool's bytes are grouped by (U19). Pet medical files count as "pets". */
+export const storageFeatures = ["photos", "pets", "recipes", "tasks", "avatars", "other"] as const;
+export type StorageFeature = (typeof storageFeatures)[number];
+
+/** One feature's share of a pool: bytes counted (in use and recoverable) and files in use. */
+export interface StorageFeatureUsage {
+  readonly feature: StorageFeature;
+  readonly used: number;
+  readonly deleted: number;
+  readonly files: number;
+}
+
+export interface StorageFeatureRow {
+  readonly feature: string;
+  readonly used_bytes: number;
+  readonly deleted_bytes: number;
+  readonly file_count: number;
+}
+
+function isStorageFeature(value: string): value is StorageFeature {
+  return (storageFeatures as readonly string[]).includes(value);
+}
+
+/**
+ * The rows as the page lists them: largest first (ties in the fixed feature order), features that
+ * hold nothing left out, and an unknown feature name folded into "other".
+ */
+export function toFeatureUsage(rows: readonly StorageFeatureRow[]): StorageFeatureUsage[] {
+  const totals = new Map<StorageFeature, { used: number; deleted: number; files: number }>();
+  for (const row of rows) {
+    const feature = isStorageFeature(row.feature) ? row.feature : "other";
+    const current = totals.get(feature) ?? { used: 0, deleted: 0, files: 0 };
+    totals.set(feature, {
+      used: current.used + Math.max(0, row.used_bytes),
+      deleted: current.deleted + Math.max(0, row.deleted_bytes),
+      files: current.files + Math.max(0, row.file_count),
+    });
+  }
+  return storageFeatures
+    .flatMap((feature) => {
+      const value = totals.get(feature);
+      return value && value.used + value.deleted > 0 ? [{ feature, ...value }] : [];
+    })
+    .sort(
+      (a, b) =>
+        b.used + b.deleted - (a.used + a.deleted) ||
+        storageFeatures.indexOf(a.feature) - storageFeatures.indexOf(b.feature),
+    );
+}
+
+/**
+ * A feature's share of everything the pool holds, 0–100, for its bar. Rounded up, so a small file
+ * still shows a sliver; the printed size is the content, the bar only a visual aid.
+ */
+export function featureShare(
+  feature: StorageFeatureUsage,
+  all: readonly StorageFeatureUsage[],
+): number {
+  const counted = feature.used + feature.deleted;
+  const total = all.reduce((sum, item) => sum + item.used + item.deleted, 0);
+  if (counted <= 0 || total <= 0) return 0;
+  return Math.min(100, Math.ceil((counted * 100) / total));
+}
