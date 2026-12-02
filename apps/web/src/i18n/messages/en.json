@@ -4750,8 +4750,7 @@
     "failureCompleted": "Put the item back on the list first.",
     "failureNetwork": "No connection. Nothing was saved.",
     "failureFailed": "Something went wrong. Try again in a moment.",
-    "reorder": "Change order",
-    "reorderDone": "Done ordering"
+    "reorder": "Change order"
   },
   "ShoppingWidget": {
     "chooseLists": "Choose lists in the widget settings.",

@@ -4750,8 +4750,7 @@
     "failureCompleted": "Zet het item eerst weer op de lijst.",
     "failureNetwork": "Geen verbinding. Er is niets opgeslagen.",
     "failureFailed": "Er ging iets mis. Probeer het zo opnieuw.",
-    "reorder": "Volgorde aanpassen",
-    "reorderDone": "Klaar met ordenen"
+    "reorder": "Volgorde aanpassen"
   },
   "ShoppingWidget": {
     "chooseLists": "Kies lijsten in de widgetinstellingen.",

@@ -180,7 +180,7 @@ export function ShoppingListView({ list, homeId, members, formats, today }: Shop
                   }}
                   data-testid="shopping-reorder-toggle"
                 >
-                  {reordering ? t("reorderDone") : t("reorder")}
+                  {t("reorder")}
                 </Button>
               ) : null}
             </p>

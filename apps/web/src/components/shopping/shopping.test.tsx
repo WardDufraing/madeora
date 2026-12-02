@@ -396,6 +396,7 @@ describe("a shopping list", () => {
         today="2026-10-28"
       />,
     );
+    expect(screen.getByText(/^In the cart \(\d+\)$/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Move .* down$/ })).not.toBeInTheDocument();
     const toggle = await screen.findByTestId("shopping-reorder-toggle");
     await user.click(toggle);
