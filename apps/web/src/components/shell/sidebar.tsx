@@ -33,8 +33,9 @@ export interface SidebarProps {
 }
 
 /**
- * The persistent desktop navigation (redesign decisions 10 and 41): a softly raised, rounded
- * surface that floats inside the shell. Dashboard, Calendar and Tasks stay prominent, then the
+ * The persistent desktop navigation (redesign decisions 10 and 41, UX review target design D): a
+ * softly raised, rounded surface that follows the theme (spec "Sidebar" token: white in light,
+ * dark in dark). Dashboard, Calendar and Tasks stay prominent under an "Overview" label, then the
  * shortcuts the person pinned (or the context's defaults), then All modules; Settings and Help sit
  * apart at the bottom. Expanded (~240px, icons and labels) or collapsed (~72px, icons only);
  * collapsing gives the width back to the main content. Hidden below the `md` breakpoint, where the
@@ -48,6 +49,7 @@ export function Sidebar({ initialState }: SidebarProps) {
   const [tooltipHidden, setTooltipHidden] = useState(false);
   const collapsed = state === "collapsed";
   const shortcutsId = useId();
+  const overviewId = useId();
 
   function toggle() {
     const next: SidebarState = collapsed ? "expanded" : "collapsed";
@@ -99,6 +101,30 @@ export function Sidebar({ initialState }: SidebarProps) {
     .map((id) => moduleNav.find((item) => item.id === id))
     .filter((item): item is NavItem => item !== undefined);
   const modulesLink = modulesHref(homeId);
+  // The heading row keeps its height when collapsed: its text fades and a short rule takes its
+  // place, so the items below do not move.
+  const groupHeading = (id: string, text: string) => (
+    <div className="relative flex h-6 items-center">
+      <h2
+        id={id}
+        className={cx(
+          "truncate px-4 text-helper font-semibold tracking-wide whitespace-nowrap text-fg-muted uppercase motion-safe:transition-opacity",
+          collapsed ? "opacity-0 duration-(--md-duration-fast)" : "duration-(--md-duration-base)",
+        )}
+      >
+        {text}
+      </h2>
+      <hr
+        aria-hidden="true"
+        className={cx(
+          "absolute inset-x-3 top-1/2 border-line motion-safe:transition-opacity",
+          collapsed
+            ? "opacity-100 duration-(--md-duration-base)"
+            : "opacity-0 duration-(--md-duration-fast)",
+        )}
+      />
+    </div>
+  );
   const renderItems = (items: readonly NavItem[]) => (
     <ul className="flex flex-col gap-1">
       {items.map((item) => (
@@ -122,8 +148,6 @@ export function Sidebar({ initialState }: SidebarProps) {
   return (
     <aside
       data-state={state}
-      // A dark floating rail in both themes (UI makeover): the dark tokens apply inside it only.
-      data-theme="dark"
       className={cx(
         // The padding never changes between states; only the width does, so nothing jumps.
         "sticky top-0 hidden h-dvh shrink-0 p-3 md:flex",
@@ -131,7 +155,7 @@ export function Sidebar({ initialState }: SidebarProps) {
         collapsed ? "w-(--md-shell-sidebar-collapsed)" : "w-(--md-shell-sidebar-expanded)",
       )}
     >
-      <div className="flex min-w-0 flex-1 flex-col rounded-card border border-line bg-sidebar text-fg shadow-overlay">
+      <div className="flex min-w-0 flex-1 flex-col rounded-card border border-line bg-sidebar text-fg shadow-raised">
         <div className="shrink-0 px-0.5 pt-3 pb-2">
           <Brand label={t("brandLink")} collapsed={collapsed} />
         </div>
@@ -140,33 +164,13 @@ export function Sidebar({ initialState }: SidebarProps) {
           className="flex min-h-0 flex-1 flex-col justify-between gap-4 overflow-x-hidden overflow-y-auto px-0.5 pt-1 pb-3 [scrollbar-width:none]"
         >
           <div className="flex flex-col gap-4">
-            {renderItems(coreNav)}
+            <section aria-labelledby={overviewId} className="flex flex-col gap-1">
+              {groupHeading(overviewId, t("overview"))}
+              {renderItems(coreNav)}
+            </section>
             {shortcuts.length > 0 ? (
               <section aria-labelledby={shortcutsId} className="flex flex-col gap-1">
-                {/* The heading row keeps its height when collapsed: its text fades and a short
-                    rule takes its place, so the items below do not move. */}
-                <div className="relative flex h-6 items-center">
-                  <h2
-                    id={shortcutsId}
-                    className={cx(
-                      "truncate px-4 text-helper font-semibold tracking-wide whitespace-nowrap text-fg-muted uppercase motion-safe:transition-opacity",
-                      collapsed
-                        ? "opacity-0 duration-(--md-duration-fast)"
-                        : "duration-(--md-duration-base)",
-                    )}
-                  >
-                    {t("shortcuts")}
-                  </h2>
-                  <hr
-                    aria-hidden="true"
-                    className={cx(
-                      "absolute inset-x-3 top-1/2 border-line motion-safe:transition-opacity",
-                      collapsed
-                        ? "opacity-100 duration-(--md-duration-base)"
-                        : "opacity-0 duration-(--md-duration-fast)",
-                    )}
-                  />
-                </div>
+                {groupHeading(shortcutsId, t("shortcuts"))}
                 {renderItems(shortcuts)}
               </section>
             ) : null}

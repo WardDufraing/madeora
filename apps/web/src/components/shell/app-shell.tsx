@@ -58,7 +58,11 @@ export function AppShell({
               <AccountMenu displayName={displayName} />
             </div>
           </header>
-          <main id="main" tabIndex={-1} className="flex-1 px-4 pb-24 md:px-8 focus:outline-none">
+          <main
+            id="main"
+            tabIndex={-1}
+            className="flex-1 px-4 pb-40 md:px-8 md:pb-24 focus:outline-none"
+          >
             {children}
           </main>
         </div>

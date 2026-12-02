@@ -26,7 +26,7 @@ import {
 import { useScrollHide } from "./use-scroll-hide";
 
 const tabClass =
-  "group relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-control px-0.5 text-helper";
+  "group relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-control px-0 text-helper";
 
 /**
  * Navigation below the `md` breakpoint (redesign decisions 26, 27 and 29): a bottom bar with
@@ -133,6 +133,7 @@ export function MobileNav() {
     { id: "task", label: t("createTask"), href: createHref("task", homeId) },
     { id: "event", label: t("createEvent"), href: createHref("event", homeId) },
     { id: "shopping", label: t("createShoppingItem"), href: createHref("shopping", homeId) },
+    { id: "recipe", label: t("createRecipe"), href: createHref("recipe", homeId) },
   ] as const;
 
   const [dashboard, calendar, tasks] = coreNav;
@@ -182,7 +183,7 @@ export function MobileNav() {
           hidden && "translate-y-full",
         )}
       >
-        <ul className="mx-auto flex max-w-xl items-stretch px-1 pt-1 min-[360px]:gap-1 min-[360px]:px-2">
+        <ul className="mx-auto flex max-w-xl items-stretch px-1 pt-1">
           {tabs([dashboard, calendar])}
           <li className="flex flex-none items-center justify-center px-1">
             <button
@@ -240,6 +241,15 @@ export function MobileNav() {
               </Link>
             </li>
           ))}
+          <li className="mt-1 border-t border-line pt-1">
+            <Link
+              href={modulesLink}
+              className="flex min-h-12 items-center gap-3 rounded-control px-3 text-body font-medium text-fg hover:bg-accent-subtle"
+            >
+              <ModulesIcon size="md" className="text-fg-muted" />
+              {t("createEverything")}
+            </Link>
+          </li>
         </ul>
       </Dialog>
       <dialog

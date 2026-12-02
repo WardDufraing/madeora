@@ -175,5 +175,7 @@ describe("module shortcuts", () => {
     expect(createHref("event", null)).toBe("/calendar/new");
     expect(createHref("task", "h")).toBe("/homes/h/tasks");
     expect(createHref("shopping", null)).toBe("/shopping");
+    expect(createHref("recipe", null)).toBe("/recipes/new");
+    expect(createHref("recipe", "h")).toBe("/homes/h/recipes/new");
   });
 });

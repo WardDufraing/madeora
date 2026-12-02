@@ -78,6 +78,7 @@ test("members see each other's Home names and colours, overrides stay in their H
 
   // The directory: both members, Alice marked as herself, Carol nowhere.
   await page.goto(`/homes/${homeId}`);
+  await page.getByRole("button", { name: "Home menu" }).click();
   await page.getByTestId("members-link").click();
   await page.waitForURL(`**/homes/${homeId}/members`);
   await expect(memberNames(page)).toHaveText(["Alice (you)", "Bob"]);

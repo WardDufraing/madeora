@@ -31,7 +31,13 @@
     "createTask": "New task",
     "createEvent": "New event",
     "createShoppingItem": "Add a shopping item",
-    "closeCreateMenu": "Close"
+    "closeCreateMenu": "Close",
+    "overview": "Overview",
+    "createRecipe": "New recipe",
+    "createEverything": "Everything else…",
+    "homeMenu": "Home menu",
+    "homeMenuTitle": "Links for this Home",
+    "homeMenuWaiting": "{count, plural, one {# request waiting} other {# requests waiting}}"
   },
   "Nav": {
     "dashboard": "Dashboard",

@@ -145,6 +145,14 @@ describe("Sidebar", () => {
     expect(within(pinned).queryByRole("link", { name: "Chores" })).not.toBeInTheDocument();
   });
 
+  it("labels the groups and follows the theme instead of forcing a dark rail", () => {
+    const { container } = renderWithIntl(<Sidebar initialState="expanded" />);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    const overview = within(nav).getByRole("region", { name: "Overview" });
+    expect(within(overview).getAllByRole("link")).toHaveLength(3);
+    expect(container.querySelector("aside")).not.toHaveAttribute("data-theme");
+  });
+
   it("is translated", () => {
     renderWithIntl(<Sidebar initialState="expanded" />, "nl");
     expect(screen.getByRole("navigation", { name: "Hoofdmenu" })).toBeInTheDocument();
