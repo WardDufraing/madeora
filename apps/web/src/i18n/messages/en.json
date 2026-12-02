@@ -572,7 +572,12 @@
     "toneInfo": "Information",
     "toneSuccess": "Success",
     "toneWarning": "Warning",
-    "toneError": "Error"
+    "toneError": "Error",
+    "creationReward": {
+      "home": "Your Home is ready",
+      "goal": "Goal created",
+      "recipe": "Recipe saved"
+    }
   },
   "Auth": {
     "brandTagline": "Your household, in one calm place.",

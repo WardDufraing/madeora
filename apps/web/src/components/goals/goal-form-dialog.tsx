@@ -26,6 +26,7 @@ import {
 import { FormAlert } from "@/components/auth/form-alert";
 import { QuantityField } from "@/components/habits/numeric-fields";
 import { Button } from "@/components/ui/button";
+import { celebrateCreation } from "@/components/ui/creation-reward";
 import { Dialog } from "@/components/ui/dialog";
 import { SelectField } from "@/components/ui/select-field";
 import { TextArea } from "@/components/ui/text-area";
@@ -199,6 +200,7 @@ export function GoalFormDialog({
         : sendGoalRequest("POST", GOALS_ENDPOINT, body),
     () => {
       onClose();
+      if (!editing) celebrateCreation("goal");
       return editing ? undefined : goalsPath(homeId, id);
     },
   );
@@ -212,6 +214,7 @@ export function GoalFormDialog({
         return;
       }
       onClose();
+      celebrateCreation("goal");
       return goalSeriesPath(homeId, id);
     },
   );
