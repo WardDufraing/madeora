@@ -99,7 +99,7 @@ export function ExamplePicker(props: ExamplePickerProps) {
           // detail > 0: a pointer click. The keyboard (arrows, Space) only moves the choice.
           choose(id, event.detail > 0);
         }}
-        className="sr-only"
+        className="absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0"
         data-testid={`${props.testId}-${id === CUSTOM ? "custom" : id}`}
       />
       <span aria-hidden="true" className="mt-0.5 shrink-0 text-accent-edge">
