@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { readCalendar } from "@/calendar/data";
 import {
@@ -37,6 +37,7 @@ import { CalendarMiniMonth, calendarDayAnchor } from "./calendar-mini-month";
 import { CalendarToggles } from "./calendar-toggles";
 import { calendarCreateData } from "./event-pages";
 import { EventPreview } from "./event-preview";
+import { TimeGrid } from "./time-grid";
 
 export interface CalendarViewProps {
   /** `null`: the Personal space. */
@@ -202,6 +203,52 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
     )),
   ];
   const bannerLabel = (banner: VacationBanner) => banner.name ?? tVacations("genericName");
+  // The time grid (week and day): an occurrence with a start and end goes in a day's column,
+  // everything else (all-day events, vacations, tasks, chores) in its all-day row.
+  const isTimed = (occurrence: Occurrence) =>
+    !occurrence.allDay && occurrence.startsAt !== null && occurrence.endsAt !== null;
+  const timedOn = (date: string) => (byDate.get(date) ?? []).filter(isTimed);
+  const allDayOn = (date: string): ReactNode[] => [
+    ...bannersOn(banners, date).map((banner) => (
+      <li key={`banner:${banner.id}`}>
+        <BannerLink homeId={homeId} banner={banner}>
+          {t("vacationBanner", { name: bannerLabel(banner) })}
+        </BannerLink>
+      </li>
+    )),
+    ...(byDate.get(date) ?? [])
+      .filter((occurrence) => !isTimed(occurrence))
+      .map((occurrence) => (
+        <OccurrenceItem
+          compact
+          testId="calendar-allday-event"
+          key={`${occurrence.eventId}:${occurrence.on ?? ""}`}
+          occurrence={occurrence}
+          date={date}
+          homeId={homeId}
+          timeZone={value.timezone}
+          formats={formats}
+          names={names}
+        />
+      )),
+    ...(overlays.get(date) ?? []).map((entry) => (
+      <OverlayItem key={entry.key} entry={entry} label={overlayLabel[entry.kind]} compact />
+    )),
+  ];
+  const gridBlock = (occurrence: Occurrence, date: string, style: CSSProperties) => (
+    <OccurrenceItem
+      compact={false}
+      block={style}
+      key={`${occurrence.eventId}:${occurrence.on ?? ""}`}
+      occurrence={occurrence}
+      date={date}
+      homeId={homeId}
+      timeZone={value.timezone}
+      formats={formats}
+      names={names}
+    />
+  );
+  const gridDates = window.view === "day" ? [window.anchor] : (window.weeks[0] ?? []);
   // Only days the list below shows: a day outside the month has no place to jump to, and a day
   // with only a work period is in the list too.
   const miniCounts = new Map(
@@ -360,7 +407,11 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
 
         {/* The list: the agenda and day views everywhere, and small screens for month and week. */}
         <div
-          className={cx(window.view === "month" || window.view === "week" ? "sm:hidden" : null)}
+          className={cx(
+            window.view === "month" || window.view === "week" || window.view === "day"
+              ? "sm:hidden"
+              : null,
+          )}
           data-testid="calendar-agenda"
         >
           {listDays.length === 0 ? (
@@ -397,7 +448,24 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
           )}
         </div>
 
-        {window.view === "month" || window.view === "week" ? (
+        {window.view === "week" || window.view === "day" ? (
+          <TimeGrid
+            dates={gridDates}
+            today={value.today}
+            homeId={homeId}
+            hideWork={hideWork}
+            canCreate={value.canCreate}
+            timeZone={value.timezone}
+            formats={formats}
+            title={title}
+            dateText={dateText}
+            occurrences={timedOn}
+            allDay={allDayOn}
+            block={gridBlock}
+          />
+        ) : null}
+
+        {window.view === "month" ? (
           <MonthGrid
             window={window}
             today={value.today}
@@ -473,8 +541,13 @@ async function OccurrenceItem({
   formats,
   names,
   compact,
+  block,
+  testId = "calendar-event",
 }: {
   readonly compact: boolean;
+  /** A time-grid block: placed in its day column by this style. */
+  readonly block?: CSSProperties;
+  readonly testId?: string;
   readonly occurrence: Occurrence;
   readonly date: string;
   readonly homeId: string | null;
@@ -529,7 +602,11 @@ async function OccurrenceItem({
   if (occurrence.workPeriod) {
     return (
       <li
-        className="rounded-control border-s-4 border-dashed border-accent-edge bg-page text-body"
+        className={cx(
+          "rounded-control border-s-4 border-dashed border-accent-edge bg-page text-body",
+          block && "absolute z-0 overflow-hidden opacity-90",
+        )}
+        style={block}
         data-testid="calendar-work-period"
         data-kind={occurrence.kind}
       >
@@ -543,6 +620,29 @@ async function OccurrenceItem({
       </li>
     );
   }
+  if (block) {
+    // Time-grid block: a stripe in the accent edge (never a full fill), the title, then the time
+    // when it is tall enough. The link fills the block so the whole block is the target.
+    const label = occurrence.title || t("untitledGoogle");
+    return (
+      <li
+        className="absolute z-10 min-w-0 p-px text-helper"
+        style={block}
+        data-testid="calendar-timed-event"
+        data-kind={occurrence.kind}
+        data-source={occurrence.source}
+      >
+        <EventPreview
+          {...preview}
+          title={label}
+          className="flex h-full flex-col overflow-hidden rounded-control border-s-[3px] border-accent-edge bg-accent-subtle px-1.5 py-0.5 text-fg ring-1 ring-surface hover:underline"
+        >
+          <bdi className="truncate font-medium">{label}</bdi>
+          <span className="truncate text-fg-muted">{when}</span>
+        </EventPreview>
+      </li>
+    );
+  }
   if (compact) {
     // Month cell: one line (time if any, then the title), ellipsis when long; the preview shows the rest. An all-day event shows no "All day" text.
     const label = occurrence.title || t("untitledGoogle");
@@ -550,7 +650,7 @@ async function OccurrenceItem({
     return (
       <li
         className="min-w-0 text-helper"
-        data-testid="calendar-event"
+        data-testid={testId}
         data-kind={occurrence.kind}
         data-source={occurrence.source}
       >
