@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { classifyAuthError } from "@/auth/auth-errors";
-import { safeNextPath } from "@/auth/redirects";
+import { DEFAULT_SIGNED_IN_PATH, WELCOME_PATH, safeNextPath } from "@/auth/redirects";
 import {
   LINK_STARTED_BY_KEY,
   classifyCallbackError,
@@ -30,6 +30,15 @@ function readStartedBy(): string | null {
   } catch {
     return null;
   }
+}
+
+/** True when this sign-in created the account: Supabase sets both timestamps in the same moment. */
+export function isNewAccount(
+  user: { created_at?: string; last_sign_in_at?: string } | null | undefined,
+): boolean {
+  if (!user?.created_at || !user.last_sign_in_at) return false;
+  const gap = Date.parse(user.last_sign_in_at) - Date.parse(user.created_at);
+  return Number.isFinite(gap) && Math.abs(gap) < 15_000;
 }
 
 async function finish(): Promise<Outcome | null> {
@@ -63,7 +72,7 @@ async function finish(): Promise<Outcome | null> {
   if (failure) return { kind: "sign-in-failed", failure };
   const code = params.get("code");
   if (code === null || code === "") return { kind: "sign-in-failed", failure: "expired" };
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  const { data: session, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
     const kind = classifyAuthError(error);
     return {
@@ -73,7 +82,11 @@ async function finish(): Promise<Outcome | null> {
     };
   }
   // A full page load, so the server checks the new session and every client cache starts empty.
-  window.location.assign(new URL(next, window.location.origin));
+  // A brand-new Google account (created by this very sign-in) starts at the first-run wizard
+  // (U18), unless the person was heading somewhere specific.
+  const destination =
+    next === DEFAULT_SIGNED_IN_PATH && isNewAccount(session.user) ? WELCOME_PATH : next;
+  window.location.assign(new URL(destination, window.location.origin));
   return null;
 }
 

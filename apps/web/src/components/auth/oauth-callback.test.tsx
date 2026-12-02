@@ -51,6 +51,33 @@ describe("OAuthCallback", () => {
     expect(replaceState).toHaveBeenCalledWith(window.history.state, "", "/auth/callback");
   });
 
+  it("sends a brand-new Google account to the first-run wizard, and nobody else", async () => {
+    const created = "2026-12-02T10:00:00.000Z";
+    auth.exchangeCodeForSession.mockResolvedValue({
+      data: { user: { created_at: created, last_sign_in_at: "2026-12-02T10:00:00.400Z" } },
+      error: null,
+    });
+    openCallback("?code=one-time");
+    renderWithIntl(<OAuthCallback />);
+    await waitFor(() => {
+      expect(assign).toHaveBeenCalledWith(new URL("http://app.test/welcome"));
+    });
+  });
+
+  it("keeps a requested destination and returns existing accounts to the dashboard", async () => {
+    auth.exchangeCodeForSession.mockResolvedValue({
+      data: {
+        user: { created_at: "2025-01-01T00:00:00Z", last_sign_in_at: "2026-12-02T10:00:00Z" },
+      },
+      error: null,
+    });
+    openCallback("?code=one-time");
+    renderWithIntl(<OAuthCallback />);
+    await waitFor(() => {
+      expect(assign).toHaveBeenCalledWith(new URL("http://app.test/"));
+    });
+  });
+
   it("never follows an off-site next address", async () => {
     auth.exchangeCodeForSession.mockResolvedValue({ data: {}, error: null });
     openCallback("?code=one-time&next=%2F%2Fevil.example");

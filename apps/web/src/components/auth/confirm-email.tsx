@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { classifyAuthError, type AuthFailure } from "@/auth/auth-errors";
+import { WELCOME_PATH } from "@/auth/redirects";
 import { getSupabaseBrowserClient } from "@/auth/supabase-browser";
 import { Button } from "@/components/ui/button";
 
@@ -49,7 +50,8 @@ export function ConfirmEmail({ tokenHash }: ConfirmEmailProps) {
       setPending(false);
       return;
     }
-    window.location.assign(new URL("/", window.location.origin));
+    // A newly confirmed account starts at the first-run wizard (U18); it only offers optional steps.
+    window.location.assign(new URL(WELCOME_PATH, window.location.origin));
   }
 
   return (
