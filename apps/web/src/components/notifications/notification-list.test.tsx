@@ -148,6 +148,10 @@ describe("NotificationList", () => {
   it("says there is nothing yet", async () => {
     const { container } = await show([]);
     expect(screen.getByTestId("notifications-empty")).toHaveTextContent("no notifications yet");
+    expect(screen.getByRole("link", { name: "Notification settings" })).toHaveAttribute(
+      "href",
+      "/settings/notifications",
+    );
     expect(await axeViolations(container)).toEqual([]);
   });
 

@@ -21,4 +21,19 @@ describe("PageHeader", () => {
     const { container } = render(<PageHeader title="Tasks" />);
     expect(container.querySelectorAll("div")).toHaveLength(2);
   });
+
+  it("shows the overflow menu after the actions and tabs under the header", () => {
+    render(
+      <PageHeader
+        title="Tasks"
+        actions={<button type="button">New task</button>}
+        menu={<button type="button">More</button>}
+        tabs={<div role="tablist" aria-label="Views" />}
+      />,
+    );
+    const action = screen.getByRole("button", { name: "New task" });
+    const menu = screen.getByRole("button", { name: "More" });
+    expect(action.nextElementSibling).toBe(menu);
+    expect(screen.getByRole("tablist", { name: "Views" })).toBeInTheDocument();
+  });
 });

@@ -257,4 +257,11 @@ describe("Toast", () => {
     });
     expect(await axeViolations(container)).toEqual([]);
   });
+
+  it("sits bottom centre on phones and bottom left on desktop, leaving the right for Ora", () => {
+    renderProvider();
+    const region = screen.getByRole("region", { name: "Notifications" });
+    expect(region).toHaveClass("items-center", "md:items-start", "md:end-auto");
+    expect(region.className).not.toMatch(/items-end/);
+  });
 });
