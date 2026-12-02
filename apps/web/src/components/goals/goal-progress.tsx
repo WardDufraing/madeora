@@ -86,7 +86,7 @@ export function GoalProgressMeter({
         className={`${compact ? "h-1.5" : "h-2"} w-full overflow-hidden rounded-full border border-line-control bg-track`}
       >
         <div
-          className="h-full rounded-full bg-accent ring-1 ring-inset ring-accent-edge"
+          className="bar-fill h-full rounded-full bg-accent ring-1 ring-inset ring-accent-edge"
           style={{ width: `${String(Math.round(progress.fraction * 100))}%` }}
         />
       </div>

@@ -401,7 +401,7 @@ export function TaskList({
                   className="inline-block h-1 w-10 overflow-hidden rounded-full bg-line"
                 >
                   <span
-                    className="block h-full bg-accent"
+                    className="bar-fill block h-full bg-accent"
                     style={{
                       width: `${String(Math.round((task.subtasksDone / task.subtasksTotal) * 100))}%`,
                     }}
