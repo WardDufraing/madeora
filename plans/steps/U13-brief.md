@@ -12,7 +12,7 @@ Shared EmptyState with soft card and action; notifications empty state with sett
 
 ## Scope done
 
-- `Skeleton` and `PageSkeleton` (`components/ui/skeleton.tsx`); `app/(app)/loading.tsx` shows a page-shaped skeleton (status label for screen readers, pulse off under reduced motion).
+- `Skeleton` and `PageSkeleton` (`components/ui/skeleton.tsx`); `Skeleton`/`PageSkeleton` primitives (status label for screen readers, pulse off under reduced motion). A route-level `app/(app)/loading.tsx` was tried and removed: it makes Next stream the page, so `notFound()` answers 200 instead of 404 and the e2e 404 and tasks keyboard specs failed on CI. Wiring skeletons to specific client loading states is a follow-up.
 - `app/(app)/error.tsx` + `RouteError`: error state with "Try again" (reset). Never shows the error message; logs only the digest.
 - `OfflineBanner` in AppShell: uses the browser online flag only, hidden on server/first render (no hydration mismatch).
 - `EmptyState` gets an optional `illustration` slot; the personal dashboard empty state uses Ora (static, motion none).
