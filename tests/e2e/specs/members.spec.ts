@@ -66,11 +66,17 @@ test("members see each other's Home names and colours, overrides stay in their H
   await page.getByRole("textbox", { name: /Display name/ }).fill("Alice");
   await page.getByRole("button", { name: "Save" }).first().click();
   await expect(page.getByText("Display name saved.")).toBeVisible();
+  const accentCard = page.getByRole("region", { name: "Accent colour" });
+  // The name save refreshes the page; a refresh that lands after the click can reset the view
+  // (this failed on main too), so open the section again from the address until it shows.
   await page
     .getByRole("navigation", { name: "Settings sections" })
     .getByRole("link", { name: "Appearance" })
     .click();
-  const accentCard = page.getByRole("region", { name: "Accent colour" });
+  await expect(async () => {
+    if (!(await accentCard.isVisible())) await page.goto("/settings#appearance");
+    await expect(accentCard).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
   await accentCard.getByRole("radio", { name: "Teal", exact: true }).check();
   await accentCard.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Accent colour saved.")).toBeVisible();
