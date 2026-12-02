@@ -9080,7 +9080,6 @@
     "shortcut": "Snelkoppeling"
   },
   "States": {
-    "loading": "Laden…",
     "errorTitle": "Er ging iets mis",
     "errorDescription": "Deze pagina kon niet worden geladen. Probeer het opnieuw of kom zo terug.",
     "retry": "Opnieuw proberen",

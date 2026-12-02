@@ -9080,7 +9080,6 @@
     "shortcut": "Shortcut"
   },
   "States": {
-    "loading": "Loading…",
     "errorTitle": "Something went wrong",
     "errorDescription": "This page could not be loaded. Try again, or come back in a moment.",
     "retry": "Try again",
