@@ -75,7 +75,7 @@ export function HabitSummaryBand({
             className="h-2 w-full overflow-hidden rounded-full border border-line-control bg-track"
           >
             <div
-              className="h-full rounded-full bg-accent motion-safe:transition-[width] motion-safe:duration-300"
+              className="h-full rounded-full bg-accent bar-fill"
               style={{ width: `${String(Math.round((done / total) * 100))}%` }}
             />
           </div>

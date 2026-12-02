@@ -45,10 +45,10 @@ export async function StorageUsageView({ usage, locale, pool }: StorageUsageView
         <div
           className={
             level === "none"
-              ? "h-full bg-accent"
+              ? "bar-fill h-full bg-accent"
               : level === "warning"
-                ? "h-full bg-warning"
-                : "h-full bg-danger"
+                ? "bar-fill h-full bg-warning"
+                : "bar-fill h-full bg-danger"
           }
           style={{ width: `${String(percent)}%` }}
         />
