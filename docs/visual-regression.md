@@ -30,7 +30,8 @@ PLAYWRIGHT_VISUAL=1 pnpm test:e2e:fallback -- --project=visual
 
 1. Open the failed "Visual regression" job, download the artifact `visual-regression-output`. It holds `*-actual.png`, `*-expected.png` and `*-diff.png` per failed picture.
 2. If the change is a bug, fix it.
-3. If the change is intended (a redesign, a new widget), accept it: unpack the artifact into a folder and run `node tests/e2e/scripts/accept-visual-pictures.ts <folder>`, check `git status`, and commit the new pictures in the same PR as the change. A reviewer sees them in the diff.
+3. If the change is intended (a redesign, a new widget), regenerate the baselines on CI: add the label `update-visual-baselines` to the pull request. The workflow "Update visual baselines" rebuilds every picture on CI's runner and commits them to the branch (remove the label afterwards so it can be added again). Pushes made by that workflow do not start CI, so push one more commit to get a fresh "Visual regression" result. Reviewers see the new pictures in the diff.
+4. Without the label, the artifact route also works: unpack it into a folder and run `node tests/e2e/scripts/accept-visual-pictures.ts <folder>`.
 
 Other branches that change the UI will conflict on the same pictures after a merge; take the baselines from the latest `main` plus a fresh CI artifact.
 
