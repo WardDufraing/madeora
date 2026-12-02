@@ -103,5 +103,13 @@ export const homeScreens = [
   "/vacations",
 ];
 
-/** Id-free screens deliberately left out: for staff only, or opened only from a copy request (query parameters). */
-export const excludedScreens = ["/staff/ownership-recoveries", "/copy-to-home"] as const;
+/**
+ * Id-free screens deliberately left out: for staff only, opened only from a copy request (query
+ * parameters), or the first-run wizard, which sends an account with a name or a Home to the
+ * dashboard (covered by first-run-wizard.spec.ts).
+ */
+export const excludedScreens = [
+  "/staff/ownership-recoveries",
+  "/copy-to-home",
+  "/welcome",
+] as const;
