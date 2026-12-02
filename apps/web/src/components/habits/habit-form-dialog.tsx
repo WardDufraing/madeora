@@ -140,17 +140,16 @@ export function HabitFormDialog({
   const router = useRouter();
   const save = useHabitMutation(
     `habit:${habit?.id ?? id}`,
-    (body: object) =>
+    (body: { readonly name: string }) =>
       habit
         ? sendHabitRequest("PATCH", habitEndpoint(habit.id), body)
         : sendHabitRequest("POST", HABITS_ENDPOINT, body),
-    (_output, input) => {
+    (_output, input: { readonly name: string }) => {
       onClose();
       if (!habit) {
         // Stay on the list: the new habit shows there, with a way to open it.
-        const created = (input as { name?: unknown }).name;
         toast.show({
-          title: t("createdToast", { name: typeof created === "string" ? created : "" }),
+          title: t("createdToast", { name: input.name }),
           tone: "success",
           action: {
             label: t("createdOpen"),

@@ -2,6 +2,8 @@
 
 import { useId, useMemo, useState, type ReactNode } from "react";
 
+import { CheckIcon } from "@madeora/icons";
+
 import { Button } from "./button";
 import { Tabs } from "./tabs";
 import { TextField } from "./text-field";
@@ -51,7 +53,7 @@ export function ExamplePicker(props: ExamplePickerProps) {
   const [group, setGroup] = useState("all");
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState(false);
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [pick, setChosen] = useState<string | null>(null);
   const needle = query.trim().toLowerCase();
   const filtering = group !== "all" || needle !== "";
   const matching = useMemo(
@@ -67,6 +69,9 @@ export function ExamplePicker(props: ExamplePickerProps) {
   );
   const collapsed = !filtering && !expanded && items.some((item) => item.featured);
   const visible = collapsed ? matching.filter((item) => item.featured) : matching;
+  // A chosen example that a filter hides cannot be continued with.
+  const chosen =
+    pick !== null && pick !== CUSTOM && !visible.some((item) => item.id === pick) ? null : pick;
   const choose = (id: string, pointer: boolean) => {
     setChosen(id);
     if (pointer) onPick(id === CUSTOM ? null : id);
@@ -75,11 +80,11 @@ export function ExamplePicker(props: ExamplePickerProps) {
     <label
       key={id}
       className={cx(
-        "relative flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border p-3 text-start",
+        "relative flex min-h-16 cursor-pointer items-start gap-3 rounded-card border-2 p-3 text-start [forced-color-adjust:none] forced-colors:border-[Highlight]",
         "focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-edge",
         chosen === id
           ? "border-accent-edge bg-accent-subtle"
-          : "border-line bg-surface hover:bg-accent-subtle",
+          : "border-line bg-surface hover:border-accent-edge",
       )}
     >
       <input
@@ -100,10 +105,15 @@ export function ExamplePicker(props: ExamplePickerProps) {
       <span aria-hidden="true" className="mt-0.5 shrink-0 text-accent-edge">
         {icon}
       </span>
-      <span className="flex min-w-0 flex-col">
+      <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-body font-medium text-fg">{name}</span>
         <span className="text-helper text-fg-muted">{summary}</span>
       </span>
+      {chosen === id ? (
+        <span aria-hidden="true" className="shrink-0 text-accent-edge">
+          <CheckIcon size="sm" />
+        </span>
+      ) : null}
     </label>
   );
   return (
@@ -138,11 +148,9 @@ export function ExamplePicker(props: ExamplePickerProps) {
         {card(CUSTOM, custom.name, custom.hint, custom.icon)}
         {visible.map((item) => card(item.id, item.name, item.summary, item.icon))}
       </div>
-      {visible.length === 0 ? (
-        <p role="status" className="text-helper text-fg-muted">
-          {props.noMatchLabel(query.trim())}
-        </p>
-      ) : null}
+      <p role="status" className="text-helper text-fg-muted">
+        {visible.length === 0 ? props.noMatchLabel(query.trim()) : ""}
+      </p>
       <div className="flex flex-wrap items-center justify-between gap-2">
         {collapsed ? (
           <Button
