@@ -609,7 +609,7 @@ export function RecipeEditor(props: RecipeEditorProps) {
       {/* Sticky save bar (UI review #29): the actions stay in reach on a long form; on a phone it
           sits above the bottom navigation. */}
       <div
-        className="sticky bottom-[4.5rem] z-10 flex flex-wrap gap-2 border-t border-line bg-page py-3 md:bottom-0"
+        className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 flex flex-wrap gap-2 border-t border-line bg-page py-3 md:bottom-0"
         data-testid="recipe-save-bar"
       >
         {publishedMode ? (

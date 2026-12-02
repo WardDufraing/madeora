@@ -19,3 +19,6 @@ Branch `feat/recipes-displays-misc-ui-pass`. Source: `docs/ui-ux-review.md` find
 
 ## Tests
 Local (relevant only): prettier, eslint on changed files, tsc, vitest for members, notifications, recipes, displays, i18n, app and the token/RTL guards: all pass. New tests: recipe-cover, page-title, notification grouping, display address field. Full suite runs on CI.
+
+## Review
+Verdict PASS (0 BLOCKER, 0 HIGH, 2 MEDIUM, 6 LOW), `reviews/steps/U12-review.md`. Fixed: safe-area offset for the sticky bar, icon-fallback test. Remaining LOW/MEDIUM (visual check of sticky bar, helper for Home metadata, role-badge/auth layout tests) are noted for later.

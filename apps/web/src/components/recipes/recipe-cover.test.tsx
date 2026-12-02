@@ -14,6 +14,8 @@ describe("RecipeCover without a photo (UI review #28)", () => {
 
   it("falls back to the icon when the recipe has no name", () => {
     render(<RecipeCover fileId={null} size="card" name={null} />);
-    expect(screen.getByTestId("recipe-cover-placeholder")).toHaveTextContent("");
+    const banner = screen.getByTestId("recipe-cover-placeholder");
+    expect(banner.querySelector("svg")).not.toBeNull();
+    expect(banner.querySelector("span")).toBeNull();
   });
 });
