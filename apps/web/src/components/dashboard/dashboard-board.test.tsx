@@ -352,9 +352,9 @@ describe("DashboardBoard edit mode", () => {
     // Home members, Tasks of a Home, the four chore widgets, Home vacation, the three points
     // widgets (S23), Recipes of a Home (S24), Shopping of a Home (S26), the Meal planner of a
     // Home (S27), Habits and Habit insights of a Home (S28), Habit progress of a Home (S29), and
-    // Goals and Goal progress of a Home (S30), Progress and Mini ring of a Home (UX9), Pet care (S31), Upcoming events of a Home (S32), and
+    // Goals and Goal progress of a Home (S30), Progress, Mini ring and Multi ring of a Home (UX9), Pet care (S31), Upcoming events of a Home (S32), and
     // Photos of a Home (S36).
-    expect(within(catalogue).getAllByText(/Join or create a Home/)).toHaveLength(23);
+    expect(within(catalogue).getAllByText(/Join or create a Home/)).toHaveLength(24);
     // Never an action the person cannot perform (decision 7): the reason instead of Add.
     expect(within(catalogue).queryByRole("button", { name: "Add My Chores" })).toBeNull();
     expect(within(catalogue).queryByRole("button", { name: "Add Home members" })).toBeNull();
@@ -887,7 +887,7 @@ describe("DashboardBoard edit-mode drafts, gallery and list editing (UX2b)", () 
       .getAllByTestId("gallery-card")
       .map((card) => card.getAttribute("data-widget-type"));
     expect(new Set(names)).toEqual(
-      new Set(["habits", "habit-insights", "habit-progress", "mini-ring"]),
+      new Set(["habits", "habit-insights", "habit-progress", "mini-ring", "multi-ring"]),
     );
 
     await user.clear(within(gallery).getByLabelText("Search widgets"));

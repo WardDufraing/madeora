@@ -1,6 +1,6 @@
 // UX3b: the calendar's new-event dialog, the event preview and the work-period option. The
 // database still decides every right (tests/db/rls/calendar.test.sql, work_periods.test.sql).
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { EVENT, HOME, eventDetail } from "@/calendar/testing";
@@ -180,8 +180,10 @@ describe("the event preview", () => {
     expect(within(panel).getByText(/17\/11\/2026 · 09:00–10:00/)).toBeVisible();
     expect(within(panel).getByText(/Main street 1/)).toBeVisible();
     expect(await axeViolations(container)).toEqual([]);
-    await user.click(within(panel).getByTestId("event-peek-more"));
+    // The sheet has room: the details are open at once, and the toggle folds them away.
     expect(await within(panel).findByTestId("event-more")).toBeVisible();
+    await user.click(within(panel).getByTestId("event-peek-more"));
+    expect(within(panel).queryByTestId("event-more")).not.toBeInTheDocument();
     // Edit appears only once the event says the person may edit it.
     expect(await within(panel).findByTestId("event-peek-edit")).toHaveAttribute(
       "href",
@@ -196,7 +198,6 @@ describe("the event preview", () => {
     open();
     await user.click(screen.getByRole("link", { name: "Dentist" }));
     const panel = await screen.findByRole("dialog", { name: "Dentist" });
-    await user.click(within(panel).getByTestId("event-peek-more"));
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalled();
     });
@@ -211,8 +212,14 @@ describe("the event preview", () => {
     const trigger = screen.getByRole("link", { name: "Dentist" });
     await user.click(trigger);
     await screen.findByRole("dialog", { name: "Dentist" });
-    await user.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog", { name: "Dentist" })).not.toBeInTheDocument();
+    // The browser's Escape is a `cancel` event on the dialog (jsdom has no key handling for it).
+    fireEvent(
+      screen.getByRole("dialog", { name: "Dentist" }),
+      new Event("cancel", { cancelable: true }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Dentist" })).not.toBeInTheDocument();
+    });
     expect(trigger).toHaveFocus();
   });
 

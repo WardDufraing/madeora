@@ -341,6 +341,25 @@ const miniRingConfig = z.strictObject({
   label: z.string().trim().max(MINI_RING_LABEL_MAX).default(""),
 });
 
+/**
+ * The Multi ring widget: several goals and habits as small rings together in one card (Mini rings
+ * side by side, but in a single card with one title). Read-only. Each item is one goal or habit;
+ * `title` is an optional short title for the card.
+ */
+export const MULTI_RING_MAX_ITEMS = 6;
+const multiRingConfig = z.strictObject({
+  items: z
+    .array(
+      z.strictObject({
+        source: z.enum(miniRingSources).default("goal"),
+        targetId: z.uuid(),
+      }),
+    )
+    .max(MULTI_RING_MAX_ITEMS)
+    .default([]),
+  title: z.string().trim().max(MINI_RING_LABEL_MAX).default(""),
+});
+
 const habitSizes = sizes(
   { w: 4, h: 4, minW: 3, maxW: 12, minH: 3, maxH: 10 },
   { w: 3, h: 4, minW: 3, maxW: 6, minH: 3, maxH: 10 },
@@ -549,6 +568,15 @@ export const widgetRegistry = {
     ),
     config: miniRingConfig,
   },
+  "multi-ring": {
+    surfaces: ["personal", "home", "home-source"],
+    sizes: sizes(
+      { w: 4, h: 3, minW: 3, maxW: 8, minH: 2, maxH: 5 },
+      { w: 3, h: 3, minW: 3, maxW: 6, minH: 2, maxH: 5 },
+      { h: 4, minH: 3, maxH: 7 },
+    ),
+    config: multiRingConfig,
+  },
   "pet-care": {
     surfaces: ["home", "home-source"],
     sizes: choreSizes,
@@ -614,6 +642,7 @@ export interface WidgetConfigs {
   readonly "goal-progress": WidgetConfig<"goal-progress">;
   readonly "progress-overview": WidgetConfig<"progress-overview">;
   readonly "mini-ring": WidgetConfig<"mini-ring">;
+  readonly "multi-ring": WidgetConfig<"multi-ring">;
   readonly "pet-care": WidgetConfig<"pet-care">;
   readonly "upcoming-events": WidgetConfig<"upcoming-events">;
   readonly photos: WidgetConfig<"photos">;
@@ -727,6 +756,7 @@ export const widgetCategory: { readonly [T in WidgetType]: WidgetCategory } = {
   "goal-progress": "personal",
   "progress-overview": "personal",
   "mini-ring": "personal",
+  "multi-ring": "personal",
   recipes: "lifestyle",
   shopping: "lifestyle",
   "pet-care": "lifestyle",
