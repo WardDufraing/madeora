@@ -5,7 +5,7 @@ import { requireIdentity } from "@/auth/identity";
 import { loadHomeForPage } from "@/components/homes/home-page";
 import { CareActivityPage } from "@/components/pets/care-activity-page";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface PageProps {
   readonly params: Promise<{
@@ -16,9 +16,13 @@ interface PageProps {
 }
 
 /** A neutral title: a care title can be medical information, never put in the tab or history. */
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Pets");
-  return { title: await pageTitle(t("carePageTitle")) };
+  return { title: await homePageTitle(t("carePageTitle"), (await params).homeId) };
 }
 
 /** One care activity of a pet (S31), for the Home's current members. */

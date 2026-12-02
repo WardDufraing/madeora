@@ -70,7 +70,7 @@ export function RecipeWidgetCards({
         <ul className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(9rem,1fr))]">
           {data.cards.map((card) => (
             <li key={card.id} className="relative flex flex-col gap-2">
-              <RecipeCover fileId={card.coverFileId} size="card" />
+              <RecipeCover fileId={card.coverFileId} size="card" name={card.name} />
               <Link
                 href={recipePath(homeId, card.id)}
                 className="text-body font-medium text-fg after:absolute after:inset-0 hover:underline"

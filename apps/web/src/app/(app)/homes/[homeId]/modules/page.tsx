@@ -7,15 +7,19 @@ import { RememberContext } from "@/components/homes/remember-context";
 import { AllModules } from "@/components/shell/all-modules";
 import { PageHeader } from "@/components/shell/page-header";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface PageProps {
   readonly params: Promise<{ readonly homeId: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Modules");
-  return { title: await pageTitle(t("title")) };
+  return { title: await homePageTitle(t("title"), (await params).homeId) };
 }
 
 /**

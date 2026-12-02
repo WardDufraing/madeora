@@ -53,6 +53,55 @@ export async function RecipeDetailPage({ recipeId, homeId, searchParams }: Recip
   const names = memberNames(members.value);
   const who = (person: RecipePerson) => personText(person, names, t);
 
+  const actions = (
+    <>
+      {detail.steps.length > 0 ? (
+        <Link
+          href={`${recipePath(homeId, detail.id, "cook")}${servingsQuery(searchParams)}`}
+          className={primaryLinkClass}
+          data-testid="recipe-cook"
+        >
+          {t("startCooking")}
+        </Link>
+      ) : null}
+      {detail.can.edit ? (
+        <Link
+          href={recipePath(homeId, detail.id, "edit")}
+          className={secondaryLinkClass}
+          data-testid="recipe-edit"
+        >
+          {t("editRecipe")}
+        </Link>
+      ) : null}
+      {detail.can.share ? (
+        <Link
+          href={recipePath(homeId, detail.id, "share")}
+          className={secondaryLinkClass}
+          data-testid="recipe-share"
+        >
+          {detail.shareCount > 0
+            ? t("shareRecipeCount", { count: detail.shareCount })
+            : t("shareRecipe")}
+        </Link>
+      ) : null}
+      {/* S40 part 2: copy a personal recipe into a Home; the database checks again. */}
+      {homeId === null && detail.can.share ? (
+        <CopyToHomeLink href={copyPagePath("recipe", detail.id)} className={secondaryLinkClass} />
+      ) : null}
+      {detail.can.unshareHere && homeId ? (
+        <RecipeUnshareHere recipeId={detail.id} homeId={homeId} />
+      ) : null}
+      {detail.can.delete ? (
+        <RecipeDelete
+          recipeId={detail.id}
+          draft={false}
+          after={recipesPath(homeId)}
+          sharePath={detail.can.share ? recipePath(homeId, detail.id, "share") : null}
+        />
+      ) : null}
+    </>
+  );
+
   return (
     <>
       <p className="mb-2">
@@ -60,9 +109,9 @@ export async function RecipeDetailPage({ recipeId, homeId, searchParams }: Recip
           {t("backToLibrary")}
         </Link>
       </p>
-      <PageHeader title={detail.name ?? t("untitled")} />
+      <PageHeader title={detail.name ?? t("untitled")} actions={actions} />
       <div className="flex flex-col gap-6" data-testid="recipe-detail">
-        <RecipeCover fileId={detail.coverFileId} size="hero" />
+        <RecipeCover fileId={detail.coverFileId} size="hero" name={detail.name} />
         {detail.sharedIn ? (
           <p
             className="rounded-control border border-line bg-surface-sunken p-3 text-body text-fg"
@@ -73,55 +122,6 @@ export async function RecipeDetailPage({ recipeId, homeId, searchParams }: Recip
         ) : null}
         {homeId && !detail.sharedIn ? <CopyOrigin type="recipe" id={detail.id} /> : null}
         <LockNotice recipe={detail} names={names} />
-        <div className="flex flex-wrap gap-2">
-          {detail.steps.length > 0 ? (
-            <Link
-              href={`${recipePath(homeId, detail.id, "cook")}${servingsQuery(searchParams)}`}
-              className={primaryLinkClass}
-              data-testid="recipe-cook"
-            >
-              {t("startCooking")}
-            </Link>
-          ) : null}
-          {detail.can.edit ? (
-            <Link
-              href={recipePath(homeId, detail.id, "edit")}
-              className={secondaryLinkClass}
-              data-testid="recipe-edit"
-            >
-              {t("editRecipe")}
-            </Link>
-          ) : null}
-          {detail.can.share ? (
-            <Link
-              href={recipePath(homeId, detail.id, "share")}
-              className={secondaryLinkClass}
-              data-testid="recipe-share"
-            >
-              {detail.shareCount > 0
-                ? t("shareRecipeCount", { count: detail.shareCount })
-                : t("shareRecipe")}
-            </Link>
-          ) : null}
-          {/* S40 part 2: copy a personal recipe into a Home; the database checks again. */}
-          {homeId === null && detail.can.share ? (
-            <CopyToHomeLink
-              href={copyPagePath("recipe", detail.id)}
-              className={secondaryLinkClass}
-            />
-          ) : null}
-          {detail.can.unshareHere && homeId ? (
-            <RecipeUnshareHere recipeId={detail.id} homeId={homeId} />
-          ) : null}
-          {detail.can.delete ? (
-            <RecipeDelete
-              recipeId={detail.id}
-              draft={false}
-              after={recipesPath(homeId)}
-              sharePath={detail.can.share ? recipePath(homeId, detail.id, "share") : null}
-            />
-          ) : null}
-        </div>
         <RecipeTimes prepMinutes={detail.prepMinutes} cookMinutes={detail.cookMinutes} />
         {detail.tags.length > 0 ? (
           <ul aria-label={t("tagsLabel")} className="flex flex-wrap gap-1">

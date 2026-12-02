@@ -6,15 +6,19 @@ import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { RewardsPage } from "@/components/points/rewards-page";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomeRewardsPageProps {
   readonly params: Promise<{ readonly homeId: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Rewards");
-  return { title: await pageTitle(t("title")) };
+  return { title: await homePageTitle(t("title"), (await params).homeId) };
 }
 
 /** A Home's rewards (S23): every member redeems; reviewers and rewards managers act here. */

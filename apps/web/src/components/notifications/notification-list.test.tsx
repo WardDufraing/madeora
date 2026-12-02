@@ -281,7 +281,12 @@ describe("NotificationList", () => {
       ],
       NOW,
     );
-    const [walk, swim, yoga, run] = screen.getAllByTestId("notification");
+    // Today's reminder (Run) is listed first now, so rows are found by habit name, not position.
+    const row = (habit: string) =>
+      screen
+        .getAllByTestId("notification")
+        .find((li) => li.textContent.includes(habit)) as HTMLElement;
+    const [walk, swim, yoga, run] = ["Walk", "Swim", "Yoga", "Run"].map(row);
     for (const old of [walk, swim, run]) {
       expect(within(old as HTMLElement).queryByRole("button", { name: /Complete/ })).toBeNull();
       expect(within(old as HTMLElement).queryByRole("button", { name: /Snooze/ })).toBeNull();
@@ -290,6 +295,24 @@ describe("NotificationList", () => {
     expect(
       within(yoga as HTMLElement).getByRole("button", { name: "Complete Yoga" }),
     ).toBeInTheDocument();
+  });
+
+  it("groups notifications under Today and Earlier (UI review)", async () => {
+    await showWithToasts(
+      [
+        item({ createdAt: "2026-11-10T08:00:00Z" }),
+        item({ id: "6f2c1f0e-1d7a-4b8e-9c55-2b2f6b0a00c9", createdAt: "2026-11-01T08:00:00Z" }),
+      ],
+      NOW,
+    );
+    expect(
+      within(screen.getByTestId("notifications-group-today")).getAllByTestId("notification"),
+    ).toHaveLength(1);
+    expect(
+      within(screen.getByTestId("notifications-group-earlier")).getAllByTestId("notification"),
+    ).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "Today" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Earlier" })).toBeInTheDocument();
   });
 
   it("shows a numeric habit's progress when the reminder was sent and opens the habit instead of Complete", async () => {

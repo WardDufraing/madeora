@@ -558,6 +558,7 @@
     "toneError": "Error"
   },
   "Auth": {
+    "brandTagline": "Your household, in one calm place.",
     "emailLabel": "Email address",
     "passwordLabel": "Password",
     "newPasswordLabel": "New password",
@@ -1274,6 +1275,8 @@
     "loadFailed": "Your notifications could not be loaded. Try again in a moment.",
     "markRead": "Mark as read",
     "markReadFor": "Mark as read: {text}",
+    "groupToday": "Today",
+    "groupEarlier": "Earlier",
     "markAllRead": "Mark all as read",
     "unread": "Unread",
     "open": "Open",
@@ -8343,7 +8346,9 @@
     "loadFailedTitle": "Displays could not be loaded",
     "loadFailed": "Something went wrong while loading this Home's displays. Try again in a moment.",
     "pairTitle": "Pair a display",
-    "pairStep1": "On the tablet, open {address}. It shows a pairing code.",
+    "pairStep1": "On the tablet, open the address below. It shows a pairing code.",
+    "pairAddressLabel": "Address to open on the tablet",
+    "copyAddress": "Copy address",
     "pairStep2": "Type that code here and check which device asked for it.",
     "pairStep3": "Give the display a name and approve it. The tablet becomes this Home's display by itself.",
     "codeLabel": "Pairing code",

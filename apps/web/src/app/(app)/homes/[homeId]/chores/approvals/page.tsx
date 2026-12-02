@@ -6,15 +6,19 @@ import { ChoreApprovalsPage } from "@/components/chores/chore-approvals-page";
 import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomeChoreApprovalsPageProps {
   readonly params: Promise<{ readonly homeId: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Chores");
-  return { title: await pageTitle(t("approvalsTitle")) };
+  return { title: await homePageTitle(t("approvalsTitle"), (await params).homeId) };
 }
 
 /** A Home's chore review queue (S20): chore reviewers only. */

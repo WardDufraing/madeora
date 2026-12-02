@@ -6,15 +6,19 @@ import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { ErrorState } from "@/components/ui/states";
 import { AbsenceReviewPage } from "@/components/vacations/absences-page";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomeAbsencePageProps {
   readonly params: Promise<{ readonly homeId: string; readonly absenceId: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Vacations");
-  return { title: await pageTitle(t("absenceTitle")) };
+  return { title: await homePageTitle(t("absenceTitle"), (await params).homeId) };
 }
 
 /** One absence's affected chores (S22): its member and chore managers only. */

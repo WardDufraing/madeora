@@ -558,6 +558,7 @@
     "toneError": "Fout"
   },
   "Auth": {
+    "brandTagline": "Jullie huishouden, op één rustige plek.",
     "emailLabel": "E-mailadres",
     "passwordLabel": "Wachtwoord",
     "newPasswordLabel": "Nieuw wachtwoord",
@@ -1274,6 +1275,8 @@
     "loadFailed": "Je meldingen konden niet worden geladen. Probeer het zo opnieuw.",
     "markRead": "Markeer als gelezen",
     "markReadFor": "Markeer als gelezen: {text}",
+    "groupToday": "Vandaag",
+    "groupEarlier": "Eerder",
     "markAllRead": "Alles markeren als gelezen",
     "unread": "Ongelezen",
     "open": "Openen",
@@ -8343,7 +8346,9 @@
     "loadFailedTitle": "Schermen konden niet worden geladen",
     "loadFailed": "Er ging iets mis bij het laden van de schermen van dit Home. Probeer het zo opnieuw.",
     "pairTitle": "Een scherm koppelen",
-    "pairStep1": "Open op de tablet {address}. Die toont een koppelcode.",
+    "pairStep1": "Open op de tablet het adres hieronder. Het toont een koppelcode.",
+    "pairAddressLabel": "Adres om op de tablet te openen",
+    "copyAddress": "Adres kopiëren",
     "pairStep2": "Typ die code hier en controleer welk apparaat erom vroeg.",
     "pairStep3": "Geef het scherm een naam en keur het goed. De tablet wordt vanzelf het scherm van dit Home.",
     "codeLabel": "Koppelcode",

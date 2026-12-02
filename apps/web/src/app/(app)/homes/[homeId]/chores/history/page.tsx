@@ -7,16 +7,20 @@ import { loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { advanceChores } from "@/chores/data";
 import { ErrorState } from "@/components/ui/states";
-import { pageTitle } from "@/i18n/page-title";
+import { homePageTitle } from "@/i18n/page-title";
 
 interface HomeChoreHistoryPageProps {
   readonly params: Promise<{ readonly homeId: string }>;
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ homeId: string }>;
+}): Promise<Metadata> {
   const t = await getTranslations("Chores");
-  return { title: await pageTitle(t("homeHistoryTitle")) };
+  return { title: await homePageTitle(t("homeHistoryTitle"), (await params).homeId) };
 }
 
 /** A Home's searchable chore history (S20): every current member of the Home. */

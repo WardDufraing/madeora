@@ -194,7 +194,7 @@ export async function DraftsPage({
               className="flex flex-col gap-3 rounded-card border border-line bg-surface p-3 sm:flex-row sm:items-center"
             >
               <div className="w-full sm:w-32 sm:shrink-0">
-                <RecipeCover fileId={draft.coverFileId} size="card" />
+                <RecipeCover fileId={draft.coverFileId} size="card" name={draft.name} />
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <h2 className="text-body font-semibold text-fg">
