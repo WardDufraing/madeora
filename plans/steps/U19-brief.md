@@ -24,11 +24,13 @@ Spec lines read: `Project-specification.md` 333-341 (inactivity reminders: "do n
 ## What was built
 
 Database (`supabase/migrations/20261224090000_data_backed_cards.sql`):
+
 - `public.list_pet_card_facts(home)`: per pet the next open care occurrence (overdue first, the same row shape and concealment as the Pet care widget) and the last vet visit (`vet_visit` entries, not deleted, not in the future) only with medical view. Members only (42501 otherwise). Brings schedules up to date like the widget.
 - `public.my_storage_by_feature()` and `public.home_storage_by_feature(home)` (storage managers only, 42501 otherwise): bytes in use, recoverable deleted bytes and files in use, grouped by feature. `pet_photo` and `pet_medical_attachment` are both "pets", so a storage manager without medical view cannot tell whether medical files exist. Pending and purged files do not count; the features add up to the pool's counted bytes.
 - `private.home_member_activity` (no API access), `public.record_home_visit(home)` (silent no-op for non-members, children, deactivated accounts; at most one write per member per day, never moves back), `public.home_member_last_active(home)` (buckets, managers only).
 
 Web:
+
 - Pets: `readPetCardFacts` (`pets/data.ts`, shape in `pets/care-shapes.ts`); `PetsView` shows "Next: {care} · {when}" with an Overdue badge, "No care planned", and "Last vet visit: {date}". If the facts cannot be read, the plain cards still show.
 - Points: `nextRewardGoal` in `packages/domain/points` (cheapest redeemable reward not yet affordable; full ring when all are affordable; none when no reward is redeemable). `BalanceRing` (`components/points/balance-ring.tsx`) on the points page, using the shared `ProgressRing` (accent, success colour when full). Numbers are always printed; the ring is decorative.
 - Members: `recordHomeVisit` runs in the Home layout (best effort, never blocks); `getMemberLastActive` is read on the members page only when the engine grants `home.members.remove`; `MemberDirectory` shows the bucket.
@@ -52,6 +54,7 @@ Verdict CHANGES_REQUIRED (0 BLOCKER, 1 HIGH, 3 MEDIUM, 4 LOW), `reviews/steps/U1
 - LOW-3: the ring no longer shows a negative number (owed points stay in the totals below).
 
 Left open (noted for Ward):
+
 - MEDIUM-2: the member's own last-active day is not in their privacy export and not shown to them. Follow-up if Ward keeps the feature.
 - MEDIUM-3: the privacy rule above is a conservative default picked in this step; Ward can change it.
 - LOW-1: visits are recorded when a Home page is rendered by the server (layout), so client-side navigation inside the same Home on the same day is not counted again (harmless: day granularity).
