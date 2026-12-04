@@ -43,4 +43,4 @@ An estimated 3 to 5 billed minutes per CI run, within the GitHub Actions free qu
 
 ## Baseline history
 
-- 2026-12-04: `personal-dashboard` (phone-light) was 40 px shorter than its baseline since the multi-ring card (PR 197); baselines regenerated on CI.
+- 2026-12-04: `personal-dashboard` (phone-light) was 40 px shorter than its baseline since the multi-ring card (PR 197); baselines regenerated on CI (PR 201).
