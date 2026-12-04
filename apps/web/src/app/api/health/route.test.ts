@@ -1,4 +1,4 @@
-import { GET } from "./route";
+import { GET, HEAD } from "./route";
 
 vi.mock("@madeora/config/env/public", () => ({
   getPublicEnv: () => ({
@@ -40,5 +40,15 @@ describe("GET /api/health", () => {
     const response = await GET();
     expect(response.status).toBe(503);
     expect(JSON.stringify(await response.json())).not.toContain("10.0.0.1");
+  });
+});
+
+describe("HEAD /api/health", () => {
+  it("answers like GET", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(new Response("{}", { status: 200 }))),
+    );
+    expect((await HEAD()).status).toBe(200);
   });
 });

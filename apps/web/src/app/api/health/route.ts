@@ -15,12 +15,12 @@ function answer(ok: boolean): Response {
 
 /**
  * Uptime check for external monitors (docs/release-readiness.md, monitoring plan). Public and
- * anonymous: it reads no household data. It asks the Supabase API with the public key, which also
- * counts as activity and so keeps a free-plan project from pausing for idleness.
+ * anonymous: it reads no household data. It asks Supabase Auth's public health endpoint, so it
+ * shows that Supabase is reachable; it does not prove PostgreSQL or the data API are healthy.
  */
 export async function GET(): Promise<Response> {
-  const env = getPublicEnv();
   try {
+    const env = getPublicEnv();
     const response = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/health`, {
       headers: { apikey: env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY },
       cache: "no-store",

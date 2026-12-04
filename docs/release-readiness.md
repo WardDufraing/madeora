@@ -56,7 +56,7 @@ Uses native tools only (architecture §41; no Sentry).
 | Email delivery                     | Resend dashboard, bounce and complaint rates                                                                                                 | Resend email                                                          |
 | Free-tier limits                   | Provider cost register review each release                                                                                                   | Recurring GitHub issue, owner Ward                                    |
 
-Alert mechanisms above are unverified on free plans: in a one-time setup, enable each in its provider and confirm a test alert arrives, then record the date here. Supabase Free pauses after a week idle, which takes production down: the uptime check should call a health endpoint that touches the database (also keeps the project active; check the uptime tool's terms), and "project paused" is a known incident cause. Logs must stay privacy-safe: no tokens, signed URLs, email bodies or child data.
+Alert mechanisms above are unverified on free plans: in a one-time setup, enable each in its provider and confirm a test alert arrives, then record the date here. Supabase Free pauses after a week idle, which takes production down: the uptime check should call the health endpoint (S50 checks Supabase Auth only; a database-level check and whether it prevents the idle pause are still open; check the uptime tool's terms), and "project paused" is a known incident cause. Logs must stay privacy-safe: no tokens, signed URLs, email bodies or child data.
 
 ## 4. Backup and restore drill (decided: not yet; plan for later)
 
