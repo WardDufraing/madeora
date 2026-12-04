@@ -4,6 +4,9 @@ export const REACTIVATE_PATH = "/reactivate";
 /** Where people land after signing in when no (valid) destination was asked for. */
 export const DEFAULT_SIGNED_IN_PATH = "/";
 
+/** The first-run wizard (U18) a brand-new account lands on once; never a gate. */
+export const WELCOME_PATH = "/welcome";
+
 /** A signed-in child's only page (S42), the child sign-in page and an approved device's PIN page. */
 export const CHILD_HOME_PATH = "/child";
 export const CHILD_SIGN_IN_PATH = "/sign-in/child";

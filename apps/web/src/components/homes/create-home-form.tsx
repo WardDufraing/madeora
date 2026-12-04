@@ -26,6 +26,8 @@ export interface CreateHomeFormProps {
   /** The person's effective timezone, offered as the Home's starting value. */
   readonly defaultTimeZone: string;
   readonly timeZoneChoices: readonly string[];
+  /** Replaces the default soft navigation to the new Home (the first-run wizard needs a full load). */
+  readonly onCreated?: (homeId: string) => void;
 }
 
 /**
@@ -34,7 +36,11 @@ export interface CreateHomeFormProps {
  * request id per visit to this page, so a double click or a retry after a lost answer never makes
  * a second Home.
  */
-export function CreateHomeForm({ defaultTimeZone, timeZoneChoices }: CreateHomeFormProps) {
+export function CreateHomeForm({
+  defaultTimeZone,
+  timeZoneChoices,
+  onCreated,
+}: CreateHomeFormProps) {
   const t = useTranslations("Homes");
   const hydrated = useHydrated();
   const router = useRouter();
@@ -50,7 +56,8 @@ export function CreateHomeForm({ defaultTimeZone, timeZoneChoices }: CreateHomeF
     },
     onSuccess: ({ id }) => {
       celebrateCreation("home");
-      router.push(`/homes/${id}`);
+      if (onCreated) onCreated(id);
+      else router.push(`/homes/${id}`);
     },
     onError: (error) => {
       if (error.failure === "signedOut") router.refresh();

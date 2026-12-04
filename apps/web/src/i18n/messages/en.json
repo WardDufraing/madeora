@@ -448,6 +448,20 @@
     "startAccent": "Pick your accent colour",
     "startDone": "done"
   },
+  "Welcome": {
+    "title": "Welcome to Madeora",
+    "stepOf": "Step {current} of {total}",
+    "nameTitle": "What should we call you?",
+    "nameDescription": "Your name appears in greetings and, in a Home, to its members. You can change it later in Settings.",
+    "accentTitle": "Pick your accent colour",
+    "accentDescription": "It colours Madeora for you and identifies you to other members. Change it whenever you like.",
+    "homeTitle": "Set up a Home",
+    "homeDescription": "A Home is where your household shares tasks, chores and plans. Create one now or join one you were invited to. You can also do this later.",
+    "continue": "Continue",
+    "skip": "Skip this step",
+    "later": "Do this later",
+    "joinHome": "Join a Home"
+  },
   "Placeholder": {
     "title": "Not built yet",
     "description": "{section} is part of Madeora but has not been built yet."

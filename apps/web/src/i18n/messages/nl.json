@@ -448,6 +448,20 @@
     "startAccent": "Kies je accentkleur",
     "startDone": "klaar"
   },
+  "Welcome": {
+    "title": "Welkom bij Madeora",
+    "stepOf": "Stap {current} van {total}",
+    "nameTitle": "Hoe mogen we je noemen?",
+    "nameDescription": "Je naam staat in begroetingen en, in een Home, bij de leden. Je kunt hem later wijzigen in Instellingen.",
+    "accentTitle": "Kies je accentkleur",
+    "accentDescription": "Hij kleurt Madeora voor jou en laat andere leden zien wie jij bent. Pas hem aan wanneer je wilt.",
+    "homeTitle": "Richt een Home in",
+    "homeDescription": "In een Home deelt je huishouden taken, klusjes en plannen. Maak er nu een of word lid van een Home waarvoor je bent uitgenodigd. Je kunt dit ook later doen.",
+    "continue": "Doorgaan",
+    "skip": "Deze stap overslaan",
+    "later": "Later doen",
+    "joinHome": "Lid worden van een Home"
+  },
   "Placeholder": {
     "title": "Nog niet gebouwd",
     "description": "{section} hoort bij Madeora, maar is nog niet gebouwd."

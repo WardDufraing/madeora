@@ -52,6 +52,14 @@ async function signInWithGoogle(page: Page, email: string) {
   await atGoogle(page, { email });
 }
 
+/** A brand-new Google account lands on the first-run wizard (U18); this leaves it for the dashboard. */
+async function leaveWelcome(page: Page) {
+  await page.waitForURL(/\/(welcome)?$/);
+  if (new URL(page.url()).pathname === "/welcome") {
+    await page.goto("/");
+  }
+}
+
 // The page's own alert (Next.js also keeps an empty route announcer with role "alert").
 const alert = (page: Page) => page.getByRole("main").getByRole("alert");
 
@@ -79,6 +87,9 @@ test("a first Google sign-in creates one account and opens the personal dashboar
 }) => {
   const googleEmail = newGoogleEmail();
   await signInWithGoogle(page, googleEmail);
+  // U18: the first sign-in of a new account starts at the first-run wizard.
+  await expect(page).toHaveURL(/\/welcome$/, FIRST_LOAD);
+  await leaveWelcome(page);
   await expect(dashboardHeading(page)).toBeVisible(FIRST_LOAD);
   await expect(page).toHaveURL(/\/$/);
 
@@ -191,6 +202,7 @@ test("the last sign-in method cannot be unlinked, and Google needs a fresh passw
 }) => {
   // A Google-only account: the page offers no unlink, and Supabase Auth's API refuses it too.
   await signInWithGoogle(page, newGoogleEmail());
+  await leaveWelcome(page);
   await expect(dashboardHeading(page)).toBeVisible(FIRST_LOAD);
   expect(await unlinkThroughApi(page)).toBeGreaterThanOrEqual(400);
   await page.goto("/settings#security");

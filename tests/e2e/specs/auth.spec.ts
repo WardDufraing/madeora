@@ -71,6 +71,13 @@ test.describe("registration and email confirmation", () => {
 
     await page.goto(`${link.pathname}${link.search}`);
     await page.getByRole("button", { name: "Confirm my email address" }).click();
+    // U18: a new account starts at the first-run wizard; every step can be skipped.
+    await expect(page).toHaveURL(/\/welcome$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Welcome to Madeora" })).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+    await page.getByRole("button", { name: "Skip this step" }).click();
+    await page.getByRole("button", { name: "Skip this step" }).click();
+    await page.getByRole("link", { name: "Do this later" }).click();
     await expect(dashboardHeading(page)).toBeVisible();
     // Personal context with zero Homes (spec: Home-independent onboarding).
     await expect(page.getByRole("button", { name: "Current context: Personal" })).toBeVisible();
@@ -107,7 +114,7 @@ test.describe("registration and email confirmation", () => {
 
     await page.goto(`${link.pathname}${link.search}`);
     await page.getByRole("button", { name: "Confirm my email address" }).click();
-    await expect(dashboardHeading(page)).toBeVisible();
+    await expect(page).toHaveURL(/\/welcome$/);
 
     const other = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const second = await other.newPage();
