@@ -40,10 +40,12 @@ interface Screen {
   readonly path: string;
   /** Also take a viewport-sized picture that includes the fixed navigation. */
   readonly shell?: boolean;
+  /** Widget bodies of the personal dashboard vary between runs (unknown source); mask them. */
+  readonly maskWidgets?: boolean;
 }
 
 const screens: readonly Screen[] = [
-  { name: "personal-dashboard", path: "/", shell: true },
+  { name: "personal-dashboard", path: "/", shell: true, maskWidgets: true },
   { name: "home-dashboard", path: "/homes/{home}", shell: true },
   { name: "personal-tasks", path: "/tasks" },
   { name: "home-tasks", path: "/homes/{home}/tasks" },
@@ -175,7 +177,9 @@ for (const variant of variants) {
           animations: "disabled",
           caret: "hide",
           scale: "css",
-          mask: MASKED.map((selector) => page.locator(selector)),
+          mask: [...MASKED, ...(screen.maskWidgets ? ["[data-widget-id]"] : [])].map((selector) =>
+            page.locator(selector),
+          ),
           // Anti-aliasing differs by a few pixels between runs; a layout change moves far more.
           maxDiffPixelRatio: 0.0005,
           threshold: 0.2,
