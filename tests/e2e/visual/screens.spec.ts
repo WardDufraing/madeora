@@ -83,7 +83,7 @@ async function stabilise(page: Page, hideFixed: boolean): Promise<void> {
     // the title wraps to a different number of lines (page height changes, masking cannot help).
     // Always show the longest wording.
     for (const heading of document.body.querySelectorAll("main h1")) {
-      const text = heading.textContent ?? "";
+      const text = heading.textContent;
       if (/^Good (?:morning|evening)\b/.test(text)) {
         heading.textContent = text.replace(/^Good (?:morning|evening)/, "Good afternoon");
       }
