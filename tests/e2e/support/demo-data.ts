@@ -744,8 +744,13 @@ export async function seedDemoMeals(
   recipeIds?: readonly string[],
 ): Promise<void> {
   const recipes = recipeIds ?? (await seedDemoRecipes(page, baseURL, homeId));
-  const query = homeId ? `?homeId=${homeId}` : "";
-  const response = await page.request.get(`${baseURL}/api/v1/meals/plan${query}`);
+  // Anchor on the Monday of this week, the default first weekday of the planner, so every seeded
+  // day lies in the shown week whatever weekday the suite runs on (the plan alone starts today).
+  const monday = new Date();
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+  const params = new URLSearchParams({ from: monday.toISOString().slice(0, 10) });
+  if (homeId) params.set("homeId", homeId);
+  const response = await page.request.get(`${baseURL}/api/v1/meals/plan?${params.toString()}`);
   if (!response.ok()) throw new Error(`GET meals plan answered ${String(response.status())}`);
   const { plan } = (await response.json()) as {
     plan: { from: string; slots: { id: string; standardKey: string | null; enabled: boolean }[] };
