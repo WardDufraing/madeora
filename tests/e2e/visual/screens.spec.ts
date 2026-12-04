@@ -79,6 +79,15 @@ async function stabilise(page: Page, hideFixed: boolean): Promise<void> {
       [/\b\d{2}\/\d{2}\/\d{4}\b/g, "01/01/2000"],
       [new RegExp(`\\b(?:${months})[a-z]*\\s+\\d{1,2}(?:,\\s*\\d{4})?`, "g"), "Jan 1"],
     ];
+    // The greeting follows the server's time of day and "afternoon" is longer than "morning", so
+    // the title wraps to a different number of lines (page height changes, masking cannot help).
+    // Always show the longest wording.
+    for (const heading of document.body.querySelectorAll("main h1")) {
+      const text = heading.textContent;
+      if (/^Good (?:morning|evening)\b/.test(text)) {
+        heading.textContent = text.replace(/^Good (?:morning|evening)/, "Good afternoon");
+      }
+    }
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       let text = node.nodeValue ?? "";
