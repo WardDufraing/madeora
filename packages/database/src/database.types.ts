@@ -2719,6 +2719,13 @@ export type Database = {
           status: string;
         }[];
       };
+      home_member_last_active: {
+        Args: { p_home_id: string };
+        Returns: {
+          last_active: string;
+          membership_id: string;
+        }[];
+      };
       home_ownership_recovery_status: {
         Args: { p_home_id: string };
         Returns: {
@@ -2752,6 +2759,15 @@ export type Database = {
           reserved_bytes: number;
           used_bytes: number;
           warning_level: number;
+        }[];
+      };
+      home_storage_by_feature: {
+        Args: { p_home_id: string };
+        Returns: {
+          deleted_bytes: number;
+          feature: string;
+          file_count: number;
+          used_bytes: number;
         }[];
       };
       home_storage_usage: {
@@ -3326,6 +3342,7 @@ export type Database = {
         Args: { p_include_archived?: boolean; p_today?: string; p_week_start?: string };
         Returns: Json;
       };
+      list_pet_card_facts: { Args: { p_home_id: string }; Returns: Json };
       list_pet_medical_access: { Args: { p_home_id: string }; Returns: Json };
       list_pets: { Args: { p_home_id: string }; Returns: Json };
       list_photo_library: {
@@ -3661,6 +3678,15 @@ export type Database = {
         }[];
       };
       my_shared_copyable_items: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_storage_by_feature: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          deleted_bytes: number;
+          feature: string;
+          file_count: number;
+          used_bytes: number;
+        }[];
+      };
       my_storage_usage: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -3854,6 +3880,7 @@ export type Database = {
           rating_count: number;
         }[];
       };
+      record_home_visit: { Args: { p_home_id: string }; Returns: undefined };
       record_integration_failure: { Args: { p_provider: string }; Returns: undefined };
       record_invitation_email: {
         Args: { p_invitation_id: string; p_send: number; p_status: string };

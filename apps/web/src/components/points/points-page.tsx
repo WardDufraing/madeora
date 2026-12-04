@@ -1,4 +1,4 @@
-import { targetProgress } from "@madeora/domain/points";
+import { nextRewardGoal, targetProgress } from "@madeora/domain/points";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
@@ -8,12 +8,13 @@ import { serverPerson } from "@/components/vacations/vacations-page";
 import { choresPath } from "@/chores/format";
 import { getDateTimeFormats } from "@/invitations/server";
 import type { PointTotals } from "@/points/api";
-import { getPointSummary, listPointAccounts, listPointEntries } from "@/points/data";
+import { getPointSummary, listPointAccounts, listPointEntries, listRewards } from "@/points/data";
 import { leaderboardPath, pointsPath, rewardsPath } from "@/points/format";
 import { listTaskMembers } from "@/tasks/data";
 import { formatTaskDate, memberNames } from "@/tasks/format";
 
 import { AdjustPoints } from "./adjust-points";
+import { BalanceRing } from "./balance-ring";
 import { PointLedgerList } from "./point-ledger";
 import { PointPreferences } from "./point-preferences";
 
@@ -125,10 +126,14 @@ export async function PointsPage({
   const names = memberNames(members.value);
   const who = await serverPerson(names);
   const viewing = value.canManagePoints && accountId !== null ? accountId : null;
-  const [ledger, accounts] = await Promise.all([
+  const [ledger, accounts, rewards] = await Promise.all([
     listPointEntries(home.id, viewing, viewing === null ? before : null),
     value.canManagePoints ? listPointAccounts(home.id) : null,
+    value.accountId === null ? null : listRewards(home.id),
   ]);
+  // Without rewards (or when they cannot be read) the page simply shows no ring.
+  const goal =
+    rewards?.status === "ok" ? nextRewardGoal(value.totals.available, rewards.value) : null;
   const ownLedger = viewing === null && ledger.status === "ok" ? ledger.value : null;
   const progress = value.targetPaused ? null : targetProgress(value.week.earned, value.target);
 
@@ -140,6 +145,13 @@ export async function PointsPage({
           <h2 id="points-mine-heading" className="text-section-title font-semibold text-fg">
             {t("mineHeading")}
           </h2>
+          {goal ? (
+            <BalanceRing
+              available={value.totals.available}
+              goal={goal}
+              rewardsHref={rewardsPath(home.id)}
+            />
+          ) : null}
           <Totals totals={value.totals} testId="points-totals" />
           {value.totals.reserved > 0 ? (
             <p className="text-helper text-fg-muted">{t("reservedHelp")}</p>

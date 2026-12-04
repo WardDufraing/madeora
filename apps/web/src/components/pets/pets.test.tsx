@@ -10,6 +10,7 @@ import {
   HOME,
   MEMBERSHIP,
   PET,
+  homeCare,
   medicalEntryDetail,
   petDetail,
   petList,
@@ -95,6 +96,81 @@ describe("the pets list", () => {
     );
     expect(screen.queryByTestId("pet-new")).not.toBeInTheDocument();
     expect(screen.getByTestId("pet-card")).toHaveTextContent("Kat");
+  });
+});
+
+describe("the pets list's card facts (U19)", () => {
+  const row = homeCare().rows[0];
+  if (!row) throw new Error("fixture");
+
+  it("shows the next care, an overdue badge and the last vet visit", async () => {
+    const { container } = renderWithQuery(
+      <PetsView
+        homeId={HOME}
+        list={petList()}
+        today="2026-11-04"
+        facts={{
+          today: "2026-11-04",
+          pets: [
+            {
+              petId: PET,
+              next: { ...row, dueOn: "2026-11-03", status: "overdue" },
+              lastVetVisit: "2026-10-12",
+            },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByTestId("pet-next-care")).toHaveTextContent(
+      "Next: Breakfast · Nov 3, 2026 at 07:30",
+    );
+    expect(screen.getByTestId("care-status")).toHaveTextContent("Overdue");
+    expect(screen.getByTestId("pet-last-vet")).toHaveTextContent("Last vet visit: Oct 12, 2026");
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("names concealed care by its category only and shows no vet visit without medical view, in Dutch", () => {
+    renderWithQuery(
+      <PetsView
+        homeId={HOME}
+        list={petList()}
+        today="2026-11-04"
+        facts={{
+          today: "2026-11-04",
+          pets: [
+            {
+              petId: PET,
+              next: {
+                ...row,
+                activity: { title: null, category: "medication", medical: true, concealed: true },
+              },
+              lastVetVisit: null,
+            },
+          ],
+        }}
+      />,
+      "nl",
+    );
+    expect(screen.getByTestId("pet-next-care")).toHaveTextContent(
+      "Volgende: Medicatie · Vandaag om 07:30",
+    );
+    expect(screen.queryByTestId("pet-last-vet")).not.toBeInTheDocument();
+  });
+
+  it("says when no care is planned, and shows the plain card when the facts could not be read", () => {
+    const { unmount } = renderWithQuery(
+      <PetsView
+        homeId={HOME}
+        list={petList()}
+        today="2026-11-04"
+        facts={{ today: "2026-11-04", pets: [{ petId: PET, next: null, lastVetVisit: null }] }}
+      />,
+    );
+    expect(screen.getByTestId("pet-next-care")).toHaveTextContent("No care planned");
+    unmount();
+    renderWithQuery(<PetsView homeId={HOME} list={petList()} today="2026-11-04" facts={null} />);
+    expect(screen.getByTestId("pet-card")).toBeInTheDocument();
+    expect(screen.queryByTestId("pet-card-facts")).not.toBeInTheDocument();
   });
 });
 

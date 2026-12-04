@@ -102,3 +102,19 @@ export const homeCareShape = z.object({
   hasMore: z.boolean(),
 });
 export type HomeCare = z.output<typeof homeCareShape>;
+
+/**
+ * The pets page's card facts (U19): per pet its next open care (a widget row, concealed like the
+ * widget) and the last vet visit, which is null for anyone without medical view.
+ */
+export const petCardFactsShape = z.object({
+  today: z.string(),
+  pets: z.array(
+    z.object({
+      petId: z.uuid(),
+      next: homeCareRowSchema.nullable(),
+      lastVetVisit: z.string().nullable(),
+    }),
+  ),
+});
+export type PetCardFacts = z.output<typeof petCardFactsShape>;

@@ -10,9 +10,11 @@ import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/states";
 import { TextField } from "@/components/ui/text-field";
 import { PETS_ENDPOINT, sendPetRequest, type PetList } from "@/pets/api";
+import type { PetCardFacts } from "@/pets/care-shapes";
 import { petPath } from "@/pets/format";
 import { createPetSchema, PET_LIMITS } from "@/pets/schema";
 
+import { CareStatus, useOccurrenceWhen } from "./care-parts";
 import { PetFailureAlert, PetPhoto } from "./pet-parts";
 import { usePetMutation } from "./use-pet-mutation";
 import { usePetTexts } from "./use-pet-texts";
@@ -22,17 +24,23 @@ export interface PetsViewProps {
   readonly list: PetList;
   /** The Home's today. */
   readonly today: string;
+  /** Next care and last vet visit per pet (U19); null when they could not be read. */
+  readonly facts?: PetCardFacts | null;
 }
 
 /**
- * The pets of a Home (S31): a card per pet with its photo, name, species and age, for every member.
- * Pet managers add a pet with only its name and fill in the rest on its profile. Nothing here hints
- * at medical information.
+ * The pets of a Home (S31): a card per pet with its photo, name, species and age, for every member,
+ * plus (U19) its next care and the last vet visit. Medical care is shown as its category only, and
+ * the vet visit only to people with medical view: the database leaves both out for anyone else, so
+ * nothing here hints at medical information. Pet managers add a pet with only its name and fill in
+ * the rest on its profile.
  */
-export function PetsView({ homeId, list, today }: PetsViewProps) {
+export function PetsView({ homeId, list, today, facts = null }: PetsViewProps) {
   const t = useTranslations("Pets");
   const texts = usePetTexts();
   const [adding, setAdding] = useState(false);
+  const when = useOccurrenceWhen(facts?.today ?? today);
+  const factsByPet = new Map(facts?.pets.map((item) => [item.petId, item]));
   const full = list.pets.length >= list.limit;
   return (
     <div className="flex flex-col gap-6" data-testid="pets-view">
@@ -61,6 +69,7 @@ export function PetsView({ homeId, list, today }: PetsViewProps) {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {list.pets.map((pet) => {
             const age = texts.age(pet, today);
+            const fact = factsByPet.get(pet.id);
             return (
               <li key={pet.id} className="min-w-0">
                 <Link
@@ -79,6 +88,35 @@ export function PetsView({ homeId, list, today }: PetsViewProps) {
                       </span>
                     ) : null}
                     {age ? <span className="text-helper text-fg-muted">{age}</span> : null}
+                    {fact ? (
+                      <span className="mt-1 flex flex-col gap-0.5" data-testid="pet-card-facts">
+                        <span
+                          className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-helper text-fg"
+                          data-testid="pet-next-care"
+                        >
+                          {fact.next ? (
+                            <>
+                              <span>
+                                {t("cardNextCare", {
+                                  title: texts.careTitle(fact.next.activity),
+                                  when: when(fact.next),
+                                })}
+                              </span>
+                              {fact.next.status === "overdue" ? (
+                                <CareStatus status={fact.next.status} />
+                              ) : null}
+                            </>
+                          ) : (
+                            <span className="text-fg-muted">{t("cardNoCare")}</span>
+                          )}
+                        </span>
+                        {fact.lastVetVisit ? (
+                          <span className="text-helper text-fg-muted" data-testid="pet-last-vet">
+                            {t("cardLastVet", { date: texts.shortDate(fact.lastVetVisit) })}
+                          </span>
+                        ) : null}
+                      </span>
+                    ) : null}
                   </span>
                 </Link>
               </li>

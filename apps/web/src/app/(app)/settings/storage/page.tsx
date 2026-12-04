@@ -4,11 +4,11 @@ import Link from "next/link";
 
 import { requireIdentity } from "@/auth/identity";
 import { PageHeader } from "@/components/shell/page-header";
-import { StorageUsageView } from "@/components/storage/storage-usage";
+import { StorageFeatureList, StorageUsageView } from "@/components/storage/storage-usage";
 import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/states";
 import { pageTitle } from "@/i18n/page-title";
-import { getMyStorageUsage } from "@/storage/usage";
+import { getMyStorageByFeature, getMyStorageUsage } from "@/storage/usage";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Storage");
@@ -21,10 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function PersonalStoragePage() {
   await requireIdentity();
-  const [t, locale, result] = await Promise.all([
+  const [t, locale, result, features] = await Promise.all([
     getTranslations("Storage"),
     getLocale(),
     getMyStorageUsage(),
+    getMyStorageByFeature(),
   ]);
 
   return (
@@ -37,9 +38,16 @@ export default async function PersonalStoragePage() {
       </p>
       <p className="mb-6 max-w-reading text-body text-fg-muted">{t("personalIntro")}</p>
       {result.status === "ok" ? (
-        <Card title={t("title")} className="max-w-reading">
-          <StorageUsageView usage={result.usage} locale={locale} pool="personal" />
-        </Card>
+        <>
+          <Card title={t("title")} className="max-w-reading">
+            <StorageUsageView usage={result.usage} locale={locale} pool="personal" />
+          </Card>
+          {features.status === "ok" ? (
+            <Card title={t("featuresTitle")} className="mt-6 max-w-reading">
+              <StorageFeatureList features={features.features} locale={locale} />
+            </Card>
+          ) : null}
+        </>
       ) : (
         <ErrorState title={t("loadFailedTitle")} description={t("loadFailed")} />
       )}

@@ -243,6 +243,55 @@ async function renderDirectory(
 }
 
 describe("MemberDirectory", () => {
+  it("shows a manager each member's last activity as a bucket, never beside an inactive account (U19)", async () => {
+    const members = [
+      member("m1", "owner", "Bram", "2026-10-01T08:00:00Z", { isSelf: true }),
+      member("m2", "member", "Alex", "2026-10-02T08:00:00Z"),
+      member("m3", "member", "Kim", "2026-10-03T08:00:00Z", { isInactive: true }),
+      member("m4", "administrator", "Noor", "2026-10-04T08:00:00Z"),
+    ];
+    const query = parseDirectoryQuery({});
+    const collator = nameCollator("en");
+    const ui = await MemberDirectory({
+      homeId: HOME_ID,
+      shown: arrangeDirectory(members, query, collator),
+      all: members,
+      total: members.length,
+      query,
+      sharedNames: sharedNameIds(members, collator),
+      manageable: new Set(["m2", "m3", "m4"]),
+      formats,
+      lastActive: new Map([
+        ["m2", "today"],
+        ["m3", "week"],
+        ["m4", "earlier"],
+      ]),
+    });
+    const { container } = render(
+      <NextIntlClientProvider locale="en" messages={dictionaries.en} timeZone="UTC">
+        {ui}
+      </NextIntlClientProvider>,
+    );
+    const rowOf = (name: string) =>
+      screen
+        .getAllByTestId("directory-member")
+        .find((row) => within(row).getByTestId("member-name").textContent.startsWith(name));
+    expect(
+      within(rowOf("Alex") as HTMLElement).getByTestId("member-last-active"),
+    ).toHaveTextContent("Here today");
+    expect(
+      within(rowOf("Noor") as HTMLElement).getByTestId("member-last-active"),
+    ).toHaveTextContent("Last here more than a month ago");
+    expect(within(rowOf("Kim") as HTMLElement).queryByTestId("member-last-active")).toBeNull();
+    expect(within(rowOf("Bram") as HTMLElement).queryByTestId("member-last-active")).toBeNull();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("shows no last activity without the map (any non-manager)", async () => {
+    await renderDirectory();
+    expect(screen.queryByTestId("member-last-active")).toBeNull();
+  });
+
   it("keeps a member's qualifier the same whatever the filter", async () => {
     const twins = [
       member("a", "owner", "Sam", "2026-10-01T08:00:00Z"),

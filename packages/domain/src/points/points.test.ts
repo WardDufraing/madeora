@@ -6,6 +6,7 @@ import {
   choreAward,
   competitionRanks,
   isLateCompletion,
+  nextRewardGoal,
   targetProgress,
   validChorePoints,
 } from "./index.ts";
@@ -144,5 +145,38 @@ describe("canUsePersonalLedger (S28b)", () => {
     for (const row of matrix) {
       expect(canUsePersonalLedger(row.viewer, owner), row.who).toBe(row.allowed);
     }
+  });
+});
+
+describe("nextRewardGoal (U19)", () => {
+  const reward = (id: string, cost: number, block: "sold_out" | null = null) => ({
+    id,
+    name: id,
+    cost,
+    block,
+  });
+
+  it("aims at the cheapest redeemable reward not yet covered", () => {
+    const goal = nextRewardGoal(30, [reward("film", 100), reward("ice", 50), reward("toy", 20)]);
+    expect(goal).toEqual({ kind: "next", reward: reward("ice", 50), needed: 20, ratio: 0.6 });
+  });
+
+  it("skips blocked rewards and starts from zero when points are owed", () => {
+    expect(nextRewardGoal(-10, [reward("ice", 50, "sold_out"), reward("film", 100)])).toEqual({
+      kind: "next",
+      reward: reward("film", 100),
+      needed: 100,
+      ratio: 0,
+    });
+  });
+
+  it("is full when every redeemable reward is affordable, and absent without any", () => {
+    expect(nextRewardGoal(100, [reward("ice", 50), reward("toy", 100)])).toEqual({
+      kind: "ready",
+      count: 2,
+      ratio: 1,
+    });
+    expect(nextRewardGoal(100, [reward("ice", 50, "sold_out")])).toBeNull();
+    expect(nextRewardGoal(100, [])).toBeNull();
   });
 });

@@ -1,8 +1,10 @@
 import {
   availableBytes,
   countedBytes,
+  featureShare,
   formatBytes,
   percentUsed,
+  toFeatureUsage,
   toStorageUsage,
   warningLevel,
   type StorageUsage,
@@ -75,5 +77,43 @@ describe("formatBytes", () => {
     expect(formatBytes(1.5 * 1024 ** 2, "nl")).toBe("1,5 MB");
     expect(formatBytes(GiB, "en")).toBe("1 GB");
     expect(formatBytes(-10, "en")).toBe("0 byte");
+  });
+});
+
+describe("storage per feature", () => {
+  const row = (feature: string, used: number, deleted = 0, files = 1) => ({
+    feature,
+    used_bytes: used,
+    deleted_bytes: deleted,
+    file_count: files,
+  });
+
+  it("lists features largest first, ties in the fixed order, and leaves empty ones out", () => {
+    const list = toFeatureUsage([
+      row("tasks", 10),
+      row("photos", 500, 100, 3),
+      row("avatars", 10),
+      row("recipes", 0, 0, 0),
+    ]);
+    expect(list.map((item) => item.feature)).toEqual(["photos", "tasks", "avatars"]);
+    expect(list[0]).toEqual({ feature: "photos", used: 500, deleted: 100, files: 3 });
+  });
+
+  it("folds an unknown feature into other and never shows negative numbers", () => {
+    expect(toFeatureUsage([row("pet_medical_attachment", 40), row("other", 2, -5, -1)])).toEqual([
+      { feature: "other", used: 42, deleted: 0, files: 1 },
+    ]);
+  });
+
+  it("keeps a withheld file count withheld", () => {
+    expect(
+      toFeatureUsage([{ feature: "pets", used_bytes: 10, deleted_bytes: 0, file_count: null }]),
+    ).toEqual([{ feature: "pets", used: 10, deleted: 0, files: null }]);
+  });
+
+  it("gives each feature its share of what the pool holds, a small one at least a sliver", () => {
+    const list = toFeatureUsage([row("photos", 9990), row("tasks", 10)]);
+    expect(list.map((item) => featureShare(item, list))).toEqual([100, 1]);
+    expect(featureShare({ feature: "pets", used: 0, deleted: 0, files: 0 }, [])).toBe(0);
   });
 });

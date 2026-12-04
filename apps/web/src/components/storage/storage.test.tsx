@@ -6,7 +6,7 @@ import { axeViolations } from "@/test/axe";
 import { renderWithIntl } from "@/test/intl";
 
 import { AvatarSetting } from "./avatar-setting";
-import { StorageUsageView } from "./storage-usage";
+import { StorageFeatureList, StorageUsageView } from "./storage-usage";
 
 const router = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -270,5 +270,46 @@ describe("StorageUsageView", () => {
       }),
     );
     expect(screen.getByTestId(testId)).toHaveTextContent(text);
+  });
+});
+
+describe("StorageFeatureList", () => {
+  it("lists what takes space with size, files and recoverable bytes, as text", async () => {
+    const { container } = render(
+      await StorageFeatureList({
+        features: [
+          { feature: "photos", used: 3 * 1024 ** 2, deleted: 1024 ** 2, files: 12 },
+          { feature: "pets", used: 512 * 1024, deleted: 0, files: 1 },
+        ],
+        locale: "en",
+      }),
+    );
+    const rows = screen.getAllByTestId("storage-feature");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent("Photos");
+    expect(rows[0]).toHaveTextContent("4 MB");
+    expect(rows[0]).toHaveTextContent("12 files, plus 1 MB recently deleted");
+    expect(rows[1]).toHaveTextContent("Pets");
+    expect(rows[1]).toHaveTextContent("1 file");
+    expect(screen.queryByText(/medical/i)).toBeNull();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("shows only the size when the file count is withheld", async () => {
+    render(
+      await StorageFeatureList({
+        features: [{ feature: "pets", used: 2048, deleted: 0, files: null }],
+        locale: "en",
+      }),
+    );
+    const row = screen.getByTestId("storage-feature");
+    expect(row).toHaveTextContent("Pets");
+    expect(row).toHaveTextContent("2 kB");
+    expect(row).not.toHaveTextContent(/file/u);
+  });
+
+  it("says so when nothing is stored yet", async () => {
+    render(await StorageFeatureList({ features: [], locale: "en" }));
+    expect(screen.getByTestId("storage-features-empty")).toHaveTextContent("No files yet");
   });
 });
