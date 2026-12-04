@@ -45,3 +45,4 @@ An estimated 3 to 5 billed minutes per CI run, within the GitHub Actions free qu
 
 - 2026-12-04: `personal-dashboard` (phone-light) was 40 px shorter than its baseline since the multi-ring card (PR 197); baselines regenerated on CI (PR 201).
 - 2026-12-04: the widgets of the personal dashboard are masked; their pictures differed by a constant ~4800 px on some CI runs (cause not found); baselines regenerated.
+- 2026-12-04 (later): the real cause of the personal dashboard diff was the time-of-day greeting: "Good afternoon, Ann" wraps to two lines on a phone and "Good morning, Ann" does not (40 px). The suite now rewrites the heading to the longest wording before every picture; the widget mask above is kept.
