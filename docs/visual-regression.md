@@ -40,3 +40,7 @@ Other branches that change the UI will conflict on the same pictures after a mer
 ## Cost
 
 An estimated 3 to 5 billed minutes per CI run, within the GitHub Actions free quota. Baselines add about 8 MB to the repository; each accepted update adds changed pictures only.
+
+## Baseline history
+
+- 2026-12-04: `personal-dashboard` (phone-light) was 40 px shorter than its baseline since the multi-ring card (PR 197); baselines regenerated on CI.
