@@ -26,3 +26,9 @@ Open-Meteo: no key or account, free for non-commercial use (10,000 calls a day, 
 ## Not in scope
 
 Spotify (needs Ward's decision: Premium account, five-user cap, one client ID since March 2026), news, transit, air quality (separate steps).
+
+## Review (reviews/steps/S51-review.md): PASS, 0 BLOCKER/HIGH
+
+- MEDIUM-1 fixed: place search limited to 12 a minute per person (best-effort, per server instance; a shared limiter would need a database table, not worth it here). MEDIUM-2 fixed: search status, no-result and chosen-place lines are `role="status"`. MEDIUM-3 reduced: 2.5 s timeout (Suspense around a widget is not available in the current widget shell).
+- MEDIUM-4 stays open for Ward: Open-Meteo's free API is non-commercial only (see Provider).
+- LOW fixed: duplicate keys, explicit km/h wind unit. LOW accepted: unused `isDay`, outage shown as "no place found" in search, new-tab credit link, no settings-form test, register table re-wrapped by Prettier.
