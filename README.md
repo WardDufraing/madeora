@@ -22,12 +22,12 @@ Madeora is a Turborepo + pnpm monorepo:
 
 The repository currently contains working code for the application shell and these feature areas:
 
-- Account preferences, including display name, language, regional formats and timezone.
+- Account preferences, including display name, language, regional formats and timezone, plus a skippable three-step welcome flow that lets a new account set its name and accent and create or join a Home.
 - Adult account security, including optional authenticator-app two-factor sign-in and recovery codes, trusted browsers, session review and revocation, recently reauthenticated password/email changes, backup email, and delayed account recovery.
 - Account activity and lifecycle controls, including security alerts and reports, suspicious-sign-in responses, remembered-account switching on shared devices, privacy-preserving temporary deactivation and explicit reactivation.
 - A privacy dashboard and guided review, with recently reauthenticated, category-selective personal and permission-checked Home exports prepared as expiring private archives.
 - Personal dashboards with a time-aware greeting and optional getting-started checklist; configurable widgets including context-scoped task/goal/habit progress summaries plus single- and multi-ring goal/habit cards; autosaved recoverable edit drafts; previewable built-in compact, focus, planner, growth and Home-chores layouts; template duplication; ten-version restore history; and per-member Home views that can return to the shared default.
-- Home creation and membership, invitations and join flows, member profiles, role and ownership management, and ownership recovery.
+- Home creation and membership, invitations and join flows, member profiles, role and ownership management, ownership recovery, and privacy-limited last-active buckets for members an authorized manager may remove.
 - Recoverable account and Home closure, category-selective personal-data deletion, and reviewed personal-to-Home copies of recipes, events and albums with destination-side access checks.
 - Child profiles with accepted primary/secondary guardianship, age presets and overrides, cross-Home linking, restricted username/password or household-device PIN sign-in, guardian/device session controls, shared-device chore completion, and age-aware transition to an independent account.
 - Tasks with list and status views, list switching, atomic list-and-first-task creation, a focused detail panel, task calendars, recurrence, reminders, templates, bulk actions and attachments.
@@ -41,13 +41,13 @@ The repository currently contains working code for the application shell and the
 - Personal and Home goals with measurable or completion targets, append-only progress and corrections, achievements and reopen flows, deadlines and reminders, recurring weekly/monthly/yearly series, habit-to-goal progress links within one context, period history, trash recovery and dashboard widgets.
 - Native personal and Home calendars with private or shared events, all-day and timed recurrence, personal-only recurring work periods, month/agenda views and responsive week/day time grids, event detail side sheets, scoped series edits, reminders, chosen personal-to-Home sharing, vacation/task/chore overlays, trash recovery and an upcoming-events widget.
 - Optional Google Calendar connections with encrypted tokens, per-calendar personal/Home visibility, privacy-aware inbound sync, outbound creates/edits/deletes, conflict resolution and honest sync/reconnect states.
-- Home pet profiles, privacy-separated medical details and documents, per-member medical access, scheduled care with assignments and reminders, vacation-aware care counts, trash recovery and a pet-care widget.
+- Home pet profiles, privacy-separated medical details and documents, per-member medical access, scheduled care with assignments and reminders, pet-card next-care facts and medical-access-gated last-vet dates, vacation-aware care counts, trash recovery and a pet-care widget.
 - Personal and Home photo libraries with processed private images and derivatives, multi-album membership, cross-Home album sharing and contribution, impact-reviewed deletion, trash recovery and configurable photo widgets.
 - Private personal points ledgers and self-defined rewards, with previewed adjustments, one-time reversals, redemption limits, fulfillment outcomes and a personal-only dashboard widget, kept separate from every Home ledger.
 - Paired household displays with manager-reviewed, single-use device pairing; independent clock, chore and shopping layouts; Dashboard/Chores/Shopping navigation; privacy/party locking; optional member chore actions and five-minute PIN-protected action sessions; manager-selected ambient timing and privacy-safe counts; offline-safe fallbacks; and rename, revoke and reset controls.
 - Ora as a persistent Personal/Home assistant surface with private proactive-frequency, category and quiet-hour controls, per-Home colours, permission-filtered navigation and daily/weekly overviews, dismissible suggestions with factual explanations, seven-day interaction history, consent-based remembered list choices, chore-point celebrations, and explicitly confirmed task/shopping-item creation, task completion and task due-date changes with a five-minute locking Undo window. Household displays may add a separate, settings-free Ora summary widget that uses only display-safe counts and has no personal content or actions.
 - Notifications and notification preferences.
-- Private file storage, trash and recovery.
+- Private file storage with personal and permission-checked Home usage totals and per-feature breakdowns, plus trash and recovery.
 
 This list describes feature areas present in the repository; it does not certify that every approved product requirement is complete. See [User stories](docs/user-stories.md) for an implementation-aligned workflow index and its verification criteria.
 
