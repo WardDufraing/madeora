@@ -11,7 +11,8 @@ import { z } from "zod";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 
-const TIMEOUT_MS = 4000;
+// Short: the forecast is fetched while the dashboard renders, so a slow service must not hold it.
+const TIMEOUT_MS = 2500;
 // The forecast changes slowly and Open-Meteo's free limits are per IP (shared on Vercel): one
 // answer per place is shared by everyone for a quarter of an hour.
 const FORECAST_REVALIDATE_SECONDS = 900;
@@ -74,6 +75,7 @@ export async function readForecast(
     forecast_days: "4",
     timezone: "auto",
     temperature_unit: unit,
+    wind_speed_unit: "kmh",
   });
   try {
     const response = await fetch(`${FORECAST_URL}?${query.toString()}`, {

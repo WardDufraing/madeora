@@ -51,7 +51,7 @@ export function WeatherWidgetSettings({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-body" data-testid="weather-current-place">
+      <p className="text-body" data-testid="weather-current-place" role="status">
         {config.place ? t("weatherPlaceChosen", { place: config.place.name }) : t("weatherChoose")}
       </p>
       <form
@@ -78,17 +78,21 @@ export function WeatherWidgetSettings({
         </Button>
       </form>
       {search.isFetching ? (
-        <p className="text-helper text-fg-muted">{t("weatherSearching")}</p>
+        <p className="text-helper text-fg-muted" role="status">
+          {t("weatherSearching")}
+        </p>
       ) : search.error ? (
         <FormAlert tone="error" announce>
           {t("weatherSearchFailed")}
         </FormAlert>
       ) : search.data && search.data.length === 0 ? (
-        <p className="text-helper text-fg-muted">{t("weatherNoPlaces")}</p>
+        <p className="text-helper text-fg-muted" role="status">
+          {t("weatherNoPlaces")}
+        </p>
       ) : search.data ? (
         <ul className="flex flex-col gap-1" data-testid="weather-places">
           {search.data.map((place) => (
-            <li key={`${String(place.latitude)},${String(place.longitude)}`}>
+            <li key={`${place.name}|${String(place.latitude)},${String(place.longitude)}`}>
               <Button
                 variant="secondary"
                 onClick={() => {

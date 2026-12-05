@@ -16,7 +16,7 @@ const request = (q?: string) =>
   new Request(`https://madeora.test/api/v1/weather/places${q === undefined ? "" : `?q=${q}`}`);
 
 beforeEach(() => {
-  identity.current = { userId: "user-a" };
+  identity.current = { userId: `user-${String(Math.random())}` };
   search.mockReset();
   search.mockResolvedValue([{ name: "Gent", latitude: 51.05, longitude: 3.72 }]);
 });
@@ -43,5 +43,19 @@ describe("GET /api/v1/weather/places", () => {
       places: [{ name: "Gent", latitude: 51.05, longitude: 3.72 }],
     });
     expect(search).toHaveBeenCalledWith("Gent", "nl");
+  });
+});
+
+describe("GET /api/v1/weather/places limit", () => {
+  it("answers 429 after too many searches by one person, and not for another person", async () => {
+    identity.current = { userId: "busy" };
+    for (let index = 0; index < 12; index += 1) {
+      expect((await GET(request("Gent"))).status).toBe(200);
+    }
+    const refused = await GET(request("Gent"));
+    expect(refused.status).toBe(429);
+    expect(refused.headers.get("Retry-After")).toBe("30");
+    identity.current = { userId: "someone-else" };
+    expect((await GET(request("Gent"))).status).toBe(200);
   });
 });
