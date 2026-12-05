@@ -360,6 +360,24 @@ const multiRingConfig = z.strictObject({
   title: z.string().trim().max(MINI_RING_LABEL_MAX).default(""),
 });
 
+/**
+ * The Weather widget: the forecast for one chosen place (a city, coordinates rounded to two
+ * decimals, never an address), from Open-Meteo. Read-only; no account, no source Home. `place` is
+ * `null` until someone chooses one.
+ */
+export const WEATHER_PLACE_NAME_MAX = 80;
+const weatherConfig = z.strictObject({
+  place: z
+    .strictObject({
+      name: z.string().trim().min(1).max(WEATHER_PLACE_NAME_MAX),
+      latitude: z.number().min(-90).max(90),
+      longitude: z.number().min(-180).max(180),
+    })
+    .nullable()
+    .default(null),
+  unit: z.enum(["celsius", "fahrenheit"]).default("celsius"),
+});
+
 const habitSizes = sizes(
   { w: 4, h: 4, minW: 3, maxW: 12, minH: 3, maxH: 10 },
   { w: 3, h: 4, minW: 3, maxW: 6, minH: 3, maxH: 10 },
@@ -577,6 +595,15 @@ export const widgetRegistry = {
     ),
     config: multiRingConfig,
   },
+  weather: {
+    surfaces: ["personal", "home"],
+    sizes: sizes(
+      { w: 4, h: 4, minW: 3, maxW: 8, minH: 3, maxH: 6 },
+      { w: 3, h: 4, minW: 3, maxW: 6, minH: 3, maxH: 6 },
+      { h: 4, minH: 3, maxH: 7 },
+    ),
+    config: weatherConfig,
+  },
   "pet-care": {
     surfaces: ["home", "home-source"],
     sizes: choreSizes,
@@ -643,6 +670,7 @@ export interface WidgetConfigs {
   readonly "progress-overview": WidgetConfig<"progress-overview">;
   readonly "mini-ring": WidgetConfig<"mini-ring">;
   readonly "multi-ring": WidgetConfig<"multi-ring">;
+  readonly weather: WidgetConfig<"weather">;
   readonly "pet-care": WidgetConfig<"pet-care">;
   readonly "upcoming-events": WidgetConfig<"upcoming-events">;
   readonly photos: WidgetConfig<"photos">;
@@ -757,6 +785,7 @@ export const widgetCategory: { readonly [T in WidgetType]: WidgetCategory } = {
   "progress-overview": "personal",
   "mini-ring": "personal",
   "multi-ring": "personal",
+  weather: "lifestyle",
   recipes: "lifestyle",
   shopping: "lifestyle",
   "pet-care": "lifestyle",

@@ -20,6 +20,7 @@ import {
   HabitsWidget,
 } from "@/components/habits/habit-widgets";
 import { GoalProgressWidget, GoalsWidget } from "@/components/goals/goal-widgets";
+import { WeatherWidget } from "@/components/weather/weather-widget";
 import { MiniRingWidget } from "./mini-ring";
 import { MultiRingWidget } from "./multi-ring";
 import { ProgressOverviewWidget } from "./progress-overview";
@@ -907,6 +908,7 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
     "progress-overview": t("widgetProgressOverview"),
     "mini-ring": t("widgetMiniRing"),
     "multi-ring": t("widgetMultiRing"),
+    weather: t("widgetWeather"),
     "pet-care": t("widgetPetCare"),
     "upcoming-events": t("widgetUpcomingEvents"),
     photos: t("widgetPhotos"),
@@ -1218,6 +1220,17 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
           own ?? t("widgetFromHome", { widget: titles[widget.type], home: isolate(home.name) }),
         sourceName: home.name,
         body: render(home),
+        unavailable: false,
+      };
+    }
+    case "weather": {
+      const { config: schema } = widgetRegistry.weather;
+      const parsed = schema.safeParse(widget.config);
+      return {
+        id: widget.id,
+        title: titles.weather,
+        sourceName: null,
+        body: <WeatherWidget config={parsed.success ? parsed.data : schema.parse({})} />,
         unavailable: false,
       };
     }

@@ -14,6 +14,7 @@ import {
   kindKey,
 } from "@/activity/catalogue";
 import { choreStateKey } from "@/chores/calendar";
+import { weatherKinds } from "@/weather/codes";
 import { stateKey } from "@/components/recovery/recovery-state-text";
 import { staffStateKey } from "@/components/recovery/staff-state-label";
 import { primaryNav, secondaryNav } from "@/components/shell/nav-items";
@@ -329,6 +330,8 @@ describe("message dictionaries", () => {
       // Points and rewards (S23): kinds, policies, periods, blocks and states, looked up by the
       // value the database answers.
       Dashboard: [
+        // Weather widget: the wording of each kind of weather, chosen from the forecast's code.
+        ...withPrefix("weatherKind.", [...weatherKinds]),
         ...withPrefix("settingEmptyState_", ["full", "compact", "hide"]),
         ...withPrefix("settingPointsView_", ["mine", "shared"]),
         ...withPrefix("settingLeaderboardPeriod_", ["default", "week", "month", "all"]),
