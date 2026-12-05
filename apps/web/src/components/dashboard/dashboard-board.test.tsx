@@ -895,7 +895,9 @@ describe("DashboardBoard edit-mode drafts, gallery and list editing (UX2b)", () 
     const lifestyle = within(within(gallery).getByTestId("dashboard-catalogue"))
       .getAllByTestId("gallery-card")
       .map((card) => card.getAttribute("data-widget-type"));
-    expect(new Set(lifestyle)).toEqual(new Set(["recipes", "shopping", "pet-care", "photos"]));
+    expect(new Set(lifestyle)).toEqual(
+      new Set(["recipes", "shopping", "pet-care", "photos", "weather"]),
+    );
   });
 
   it("recommends a default widget that was removed, and adds it with focus on it", async () => {
