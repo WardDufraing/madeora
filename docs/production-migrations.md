@@ -96,6 +96,7 @@ Each link opens one standalone migration file. Apply each file once, oldest firs
 - [`supabase/migrations/20261220090000_atomic_list_first_task.sql`](../supabase/migrations/20261220090000_atomic_list_first_task.sql) — apply this file by itself, in this order. The linked file is the exact source SQL.
 - [`supabase/migrations/20261221090000_work_periods.sql`](../supabase/migrations/20261221090000_work_periods.sql) — apply this file by itself, in this order. The linked file is the exact source SQL.
 - [`supabase/migrations/20261222090000_display_protected_sessions.sql`](../supabase/migrations/20261222090000_display_protected_sessions.sql) — apply this file by itself, in this order. The linked file is the exact source SQL.
+- [`supabase/migrations/20261223090000_display_ambient_content.sql`](../supabase/migrations/20261223090000_display_ambient_content.sql) — apply this file by itself, in this order. The linked file is the exact source SQL.
 - [`supabase/migrations/20261224090000_data_backed_cards.sql`](../supabase/migrations/20261224090000_data_backed_cards.sql) — apply this file by itself, in this order. The linked file is the exact source SQL.
 
 ## One copyable migration for an empty database
@@ -81547,6 +81548,157 @@ revoke all on function public.display_lock_by_session(uuid, uuid) from public, a
 grant execute on function public.display_lock_by_session(uuid, uuid) to service_role;
 
 -- ============================================================================
+-- supabase/migrations/20261223090000_display_ambient_content.sql
+-- ============================================================================
+-- UX8b: privacy-safe household information in the ambient view of Household Displays (redesign
+-- decision 36: "time, date, weather and selected privacy-safe household information ... only
+-- include household details approved for ambient visibility"; brief plans/steps/UX8b-brief.md).
+--
+-- - Two Home settings next to the UX8a ambient timing, both off by default: show the number of open
+--   chores, and show the number of shopping items left. Counts only: the display already carries
+--   these chores and lists on its board (display_board decides what is shared-display-safe), and
+--   the ambient view never shows a title, a name, an assignee or a list's contents.
+-- - The Home's managers (Owner, or Administrator with manageHomeSettings) change them through
+--   save_home_display_ambient, which saves the timing and both choices at once, audited, and moves
+--   only that Home's display signals.
+-- - The UX8a two-argument save_home_display_settings is kept unchanged so a web app still on the
+--   previous version keeps working while this rolls out; it never touches the new columns.
+-- - display_session_state also returns the two choices (its return type changes, so it is dropped
+--   and created again with the same grants: service_role only).
+--
+-- Rollback (app first, then this): drop public.save_home_display_ambient; recreate
+-- public.display_session_state and public.home_display_settings from 20261222090000; drop the two
+-- columns.
+
+-- 1. The two choices ---------------------------------------------------------------------------------------------
+
+alter table private.home_display_settings
+  add column ambient_show_chores boolean not null default false,
+  add column ambient_show_shopping boolean not null default false;
+
+comment on table private.home_display_settings is
+  'UX8a/UX8b: how long a Home''s displays wait without a touch before the ambient view, and which '
+  'privacy-safe counts that view may show (both off by default).';
+
+-- 2. Reading them (managers) -------------------------------------------------------------------------------------
+
+create or replace function public.home_display_settings(p_home_id uuid) returns jsonb
+  language plpgsql stable security definer set search_path = '' as $$
+  declare
+    v_user_id uuid := private.require_confirmed_caller();
+    v_row private.home_display_settings;
+  begin
+    if private.display_manager_check(p_home_id, v_user_id, false) <> 'ok' then
+      raise exception 'not a manager of this Home' using errcode = '42501';
+    end if;
+    select * into v_row from private.home_display_settings s where s.home_id = p_home_id;
+    return pg_catalog.jsonb_build_object(
+      'ambient_after_seconds', private.home_ambient_after(p_home_id),
+      'ambient_show_chores', coalesce(v_row.ambient_show_chores, false),
+      'ambient_show_shopping', coalesce(v_row.ambient_show_shopping, false));
+  end
+  $$;
+
+revoke all on function public.home_display_settings(uuid) from public, anon;
+grant execute on function public.home_display_settings(uuid) to authenticated;
+
+-- 3. Saving them (managers) --------------------------------------------------------------------------------------
+
+-- Saves the Home's ambient timing and both choices at once. Outcomes: 'saved', 'unchanged',
+-- 'not_permitted', 'not_found'.
+create function public.save_home_display_ambient(
+  p_home_id uuid,
+  p_ambient_after_seconds integer,
+  p_show_chores boolean,
+  p_show_shopping boolean
+) returns text
+  language plpgsql security definer set search_path = '' as $$
+  declare
+    v_user_id uuid := private.require_confirmed_caller();
+    v_check text;
+    v_row private.home_display_settings;
+  begin
+    if p_ambient_after_seconds is null
+       or p_ambient_after_seconds not in (60, 120, 300, 600, 900, 1800)
+       or p_show_chores is null or p_show_shopping is null then
+      raise exception 'invalid display settings' using errcode = '22023';
+    end if;
+    -- Locks the Home row, so two managers saving at once are serialized.
+    v_check := private.display_manager_check(p_home_id, v_user_id, true);
+    if v_check <> 'ok' then
+      return v_check;
+    end if;
+    select * into v_row from private.home_display_settings s where s.home_id = p_home_id;
+    if private.home_ambient_after(p_home_id) = p_ambient_after_seconds
+       and coalesce(v_row.ambient_show_chores, false) = p_show_chores
+       and coalesce(v_row.ambient_show_shopping, false) = p_show_shopping then
+      return 'unchanged';
+    end if;
+    insert into private.home_display_settings as s
+        (home_id, ambient_after_seconds, ambient_show_chores, ambient_show_shopping, updated_by)
+      values (p_home_id, p_ambient_after_seconds, p_show_chores, p_show_shopping, v_user_id)
+      on conflict (home_id) do update
+        set ambient_after_seconds = excluded.ambient_after_seconds,
+            ambient_show_chores = excluded.ambient_show_chores,
+            ambient_show_shopping = excluded.ambient_show_shopping,
+            updated_by = excluded.updated_by, updated_at = pg_catalog.now();
+    perform private.audit('display.settings_changed', p_home_id, 'home', p_home_id,
+      pg_catalog.jsonb_build_object('ambient_after_seconds', p_ambient_after_seconds,
+                                    'ambient_show_chores', p_show_chores,
+                                    'ambient_show_shopping', p_show_shopping));
+    return 'saved';
+  end
+  $$;
+
+revoke all on function public.save_home_display_ambient(uuid, integer, boolean, boolean)
+  from public, anon;
+grant execute on function public.save_home_display_ambient(uuid, integer, boolean, boolean)
+  to authenticated;
+
+-- 4. The display's state (the web server only, as service_role) ------------------------------------------------
+
+drop function public.display_session_state(uuid);
+
+-- What the display's screen needs beyond its board: the Home's ambient timing and choices, and who
+-- has a session on it now with how many seconds are left. No row for a display that is not active.
+create function public.display_session_state(p_display_id uuid)
+returns table (
+  ambient_after_seconds integer,
+  unlocked_membership_id uuid,
+  unlock_seconds_left integer,
+  ambient_show_chores boolean,
+  ambient_show_shopping boolean
+)
+  language plpgsql security definer set search_path = '' as $$
+  declare
+    v_display private.household_displays := private.active_display(p_display_id);
+    v_member uuid;
+    v_settings private.home_display_settings;
+  begin
+    if v_display.id is null then
+      return;
+    end if;
+    delete from private.display_unlock_sessions s
+      where s.display_id = v_display.id and s.expires_at <= pg_catalog.now();
+    v_member := private.display_unlocked_member(v_display.id);
+    select * into v_settings from private.home_display_settings s
+      where s.home_id = v_display.home_id;
+    return query
+      select private.home_ambient_after(v_display.home_id),
+             case when v_member is null then null
+                  else private.member_ref(v_display.home_id, v_member) end,
+             case when v_member is null then null
+                  else (select greatest(1, ceil(extract(epoch from s.expires_at - pg_catalog.now()))::integer)
+                        from private.display_unlock_sessions s where s.display_id = v_display.id) end,
+             coalesce(v_settings.ambient_show_chores, false),
+             coalesce(v_settings.ambient_show_shopping, false);
+  end
+  $$;
+
+revoke all on function public.display_session_state(uuid) from public, anon, authenticated;
+grant execute on function public.display_session_state(uuid) to service_role;
+
+-- ============================================================================
 -- supabase/migrations/20261224090000_data_backed_cards.sql
 -- ============================================================================
 -- U19: data for the cards the UI review asked for (reviews/ui-ux-review.md, target design E).
@@ -81932,7 +82084,10 @@ begin
         'update_task', 'update_task_comment', 'update_task_label', 'update_task_list', 'update_task_series', 'update_task_template',
         'use_trusted_device', 'withdraw_chore_proposal', 'withdraw_join_request', 'withdraw_ownership_recovery',
         'approve_display_pairing', 'check_display_pairing_code', 'claim_ora_teaser', 'display_board', 'display_chore_attempt', 'display_chore_undo', 'display_chore_verified', 'display_lock_attempt', 'display_lock_verified', 'display_me', 'display_pairing_cancel', 'display_pairing_claim', 'display_pairing_complete', 'display_pairing_start', 'display_pairing_status', 'home_household_displays', 'household_display_config', 'rename_household_display', 'revoke_household_display', 'save_household_display_config', 'set_household_display_lock', 'claim_ora_celebrations',
-        'can_restore_trash_entry', 'home_photo_storage_usage', 'job_batch_failures', 'my_guardian_hold_warnings', 'ora_undo_shopping_item', 'ora_undo_task_completion', 'ora_undo_task_create', 'ora_undo_task_due'
+        'can_restore_trash_entry', 'home_photo_storage_usage', 'job_batch_failures', 'my_guardian_hold_warnings', 'ora_undo_shopping_item', 'ora_undo_task_completion', 'ora_undo_task_create', 'ora_undo_task_due',
+        'create_task_list_with_task', 'discard_dashboard_draft', 'dismiss_dashboard_suggestions', 'display_end_unlock', 'display_lock_by_session', 'display_session_state',
+        'get_dashboard_draft', 'home_display_settings', 'list_dashboard_suggestions', 'list_dashboard_versions', 'reset_dashboard_override', 'restore_dashboard_version',
+        'save_dashboard_draft', 'save_home_display_ambient', 'save_home_display_settings'
       ])
   loop
     execute format('drop function if exists %s cascade', routine.signature);
@@ -81975,7 +82130,7 @@ begin
   if to_regclass('supabase_migrations.schema_migrations') is not null then
     execute
       'delete from supabase_migrations.schema_migrations where version = any ($1)'
-      using array['20261013000000', '20261014120000', '20261015090000', '20261016090000', '20261017090000', '20261018090000', '20261019090000', '20261020090000', '20261021090000', '20261022090000', '20261023090000', '20261024090000', '20261025090000', '20261026090000', '20261027090000', '20261028090000', '20261029090000', '20261030090000', '20261031090000', '20261101090000', '20261102090000', '20261103090000', '20261104090000', '20261105090000', '20261106090000', '20261107090000', '20261108090000', '20261109090000', '20261110090000', '20261111090000', '20261112090000', '20261113090000', '20261114090000', '20261115090000', '20261116090000', '20261117090000', '20261118090000', '20261119090000', '20261120090000', '20261121090000', '20261122090000', '20261123090000', '20261123090100', '20261124090000', '20261125090000', '20261126090000', '20261127090000', '20261128090000', '20261129090000', '20261130090000', '20261201090000', '20261202090000', '20261203090000', '20261204090000', '20261205090000', '20261206090000', '20261207090000', '20261208090000', '20261209090000', '20261210090000', '20261211090000', '20261212090000', '20261213090000', '20261214090000', '20261216090000', '20261217090000', '20261218090000', '20261219090000', '20261220090000', '20261221090000', '20261222090000', '20261224090000']::text[];
+      using array['20261013000000', '20261014120000', '20261015090000', '20261016090000', '20261017090000', '20261018090000', '20261019090000', '20261020090000', '20261021090000', '20261022090000', '20261023090000', '20261024090000', '20261025090000', '20261026090000', '20261027090000', '20261028090000', '20261029090000', '20261030090000', '20261031090000', '20261101090000', '20261102090000', '20261103090000', '20261104090000', '20261105090000', '20261106090000', '20261107090000', '20261108090000', '20261109090000', '20261110090000', '20261111090000', '20261112090000', '20261113090000', '20261114090000', '20261115090000', '20261116090000', '20261117090000', '20261118090000', '20261119090000', '20261120090000', '20261121090000', '20261122090000', '20261123090000', '20261123090100', '20261124090000', '20261125090000', '20261126090000', '20261127090000', '20261128090000', '20261129090000', '20261130090000', '20261201090000', '20261202090000', '20261203090000', '20261204090000', '20261205090000', '20261206090000', '20261207090000', '20261208090000', '20261209090000', '20261210090000', '20261211090000', '20261212090000', '20261213090000', '20261214090000', '20261216090000', '20261217090000', '20261218090000', '20261219090000', '20261220090000', '20261221090000', '20261222090000', '20261223090000', '20261224090000']::text[];
   end if;
 end
 $reset$;
