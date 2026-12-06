@@ -6902,6 +6902,7 @@
     "widgetConnect": "Connect your Spotify account to see what is playing.",
     "widgetExpired": "Spotify needs you to connect again.",
     "widgetSettingsLink": "Open Spotify settings",
+    "loading": "Loading Spotify…",
     "widgetFailed": "Spotify could not be reached. It tries again shortly."
   },
   "Photos": {

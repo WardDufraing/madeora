@@ -33,6 +33,10 @@ Playlists, library, search, volume, seek, device switching, Home or display widg
 - `src/components/spotify/spotify.test.tsx` (player states, controls, axe, disconnect).
 - Dashboard registry/layout/board and i18n message tests pass. DB RLS test runs on CI.
 
-## Review
+## Review (reviews/steps/S52-review.md): PASS, 0 BLOCKER/HIGH
 
-Pending: `reviews/steps/S52-review.md`.
+Fixed after review (verified by targeted tests, 83 pass):
+- M1 access-token cache is now tied to the stored sealed token, read on every use, so a disconnect, account change or expiry on another server instance takes effect at once (new route test).
+- M2 the widget streams behind Suspense with a loading text, so a slow Spotify never holds up the dashboard.
+- M3 RLS test now refuses a Household Display account too.
+LOW items left as noted in the review (children see a "not allowed" widget, 403 shown as Premium, no 429 backoff beyond the 15 s cadence).

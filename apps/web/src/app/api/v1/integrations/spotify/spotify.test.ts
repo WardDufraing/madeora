@@ -278,13 +278,31 @@ describe("player", () => {
     const first = await readPlayer();
     expect(first.headers.get("Cache-Control")).toBe("no-store");
     expect(await first.json()).toEqual({ player: { status: "playing", playback } });
-    await readPlayer();
-    expect(state.client.refresh).toHaveBeenCalledTimes(1);
     expect(state.client.refresh).toHaveBeenCalledWith("refresh-1");
     const update = state.rpc.mock.calls.find(([name]) => name === "update_spotify_token")?.[1];
     expect(update?.p_previous).toBe(sealed);
     expect(update?.p_expired).toBe(false);
     expect(openRefreshToken(String(update?.p_token), KEY, USER)).toBe("refresh-2");
+
+    // The database now holds the rotated token: the cached access token is used.
+    answers({ get_spotify_token: update?.p_token, update_spotify_token: true });
+    await readPlayer();
+    expect(state.client.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("never uses a cached access token after the stored connection changed elsewhere", async () => {
+    answers({ get_spotify_token: sealRefreshToken("refresh-1", KEY, USER) });
+    state.client.refresh.mockResolvedValue({ ...grant, refreshToken: null });
+    state.client.playback.mockResolvedValue(playback);
+    await readPlayer();
+    // Another server instance replaced the account.
+    answers({ get_spotify_token: sealRefreshToken("refresh-9", KEY, USER) });
+    await readPlayer();
+    expect(state.client.refresh).toHaveBeenLastCalledWith("refresh-9");
+    // Another server instance disconnected.
+    answers({ get_spotify_token: null, get_spotify_connection: null });
+    expect(await (await readPlayer()).json()).toEqual({ player: { status: "not_connected" } });
+    expect(state.client.playback).toHaveBeenCalledTimes(2);
   });
 
   it("marks the connection expired when Spotify refuses the grant", async () => {

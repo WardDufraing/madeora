@@ -84,6 +84,19 @@ select tests.assert_denied($$select public.get_spotify_connection()$$, 'nor read
 select tests.act_as_owner();
 delete from public.child_profiles where user_id = tests.user_id('carol');
 
+-- Household Displays cannot connect (a display account as pairing leaves it: app metadata kind 'display').
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                        raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+  values ('00000000-0000-0000-0000-000000000000', '5b0c0000-0000-4000-8000-0000000000d1',
+          'authenticated', 'authenticated',
+          private.display_alias_email('5b0c0000-0000-4000-8000-0000000000d1'), '', now(),
+          '{"provider": "madeora_display", "providers": [], "madeora_kind": "display"}', '{}', now(), now());
+select tests.act_as_user('5b0c0000-0000-4000-8000-0000000000d1');
+select tests.assert_denied($$select public.save_spotify_connection('Wall', tests.sp_token('g'), array['user-read-playback-state'])$$,
+  'A Household Display cannot connect Spotify');
+select tests.assert_denied($$select public.get_spotify_token()$$, 'nor read a token');
+select tests.act_as_owner();
+
 -- Disconnect.
 select tests.act_as('alice');
 select tests.assert_true(public.disconnect_spotify(), 'Alice disconnects');
