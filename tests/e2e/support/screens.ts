@@ -47,6 +47,7 @@ export const personalScreens = [
   "/settings/security/deactivate",
   "/settings/security/notifications",
   "/settings/security/review",
+  "/settings/spotify",
   "/settings/storage",
   "/settings/trash",
 ];
