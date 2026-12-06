@@ -9,6 +9,7 @@ create function tests.sp_token(p_seed text) returns text
   select 'v1.' || rpad(p_seed, 16, 'x') || '.' || rpad(p_seed, 40, 'c') || '.' || rpad(p_seed, 22, 't'); $$;
 create function tests.sp_count() returns bigint
   language sql stable security definer as $$ select count(*) from private.spotify_connections; $$;
+grant execute on function tests.sp_token(text) to anon, authenticated;
 
 -- No table access for API roles.
 select tests.act_as('alice');
