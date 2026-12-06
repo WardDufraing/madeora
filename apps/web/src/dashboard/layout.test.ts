@@ -108,6 +108,7 @@ describe("widget registry", () => {
       { type: "ora", needsSource: false },
       { type: "photos", needsSource: false },
       { type: "photos", needsSource: true },
+      { type: "spotify", needsSource: false },
     ]);
     expect(catalogueFor("home").map((entry) => entry.type)).toEqual([
       "welcome",
@@ -205,7 +206,7 @@ describe("checkLayout", () => {
     const first = layout.widgets[0];
     if (!first) throw new Error("no widget");
     expect(
-      checkLayout({ ...layout, widgets: [{ ...first, type: "spotify" }] }, personal),
+      checkLayout({ ...layout, widgets: [{ ...first, type: "radio" }] }, personal),
     ).toMatchObject({ issue: "unknown-type" });
     expect(checkLayout(withWidget(emptyLayout(), "notifications"), home)).toMatchObject({
       issue: "surface",

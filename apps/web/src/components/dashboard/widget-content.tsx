@@ -27,6 +27,7 @@ import { PetCareWidget } from "@/components/pets/pet-care-widget";
 import { OraWidget } from "@/components/ora/ora-widget";
 import { UpcomingEventsWidget } from "@/components/calendar/upcoming-events-widget";
 import { PhotoWidget } from "@/components/photos/photo-widget";
+import { SpotifyWidget } from "@/components/spotify/spotify-widget";
 import { MealWidget } from "@/components/meals/meal-widget";
 import { ShoppingWidget } from "@/components/shopping/shopping-widget";
 import { HomeVacationWidget } from "@/components/vacations/vacation-widget";
@@ -911,6 +912,7 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
     "upcoming-events": t("widgetUpcomingEvents"),
     photos: t("widgetPhotos"),
     ora: t("widgetOra"),
+    spotify: t("widgetSpotify"),
   } as const;
   const unavailable: RenderedEntry = {
     id: widget.id,
@@ -1337,6 +1339,14 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
         title: titles.ora,
         sourceName: null,
         body: <OraWidget home={scope.kind === "home" ? scope.home : null} />,
+        unavailable: false,
+      };
+    case "spotify":
+      return {
+        id: widget.id,
+        title: titles.spotify,
+        sourceName: null,
+        body: <SpotifyWidget />,
         unavailable: false,
       };
     case "photos": {

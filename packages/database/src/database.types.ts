@@ -2195,6 +2195,7 @@ export type Database = {
       discard_google_calendar_change: { Args: { p_change_id: string }; Returns: string };
       discard_security_report: { Args: { p_report_id: string }; Returns: boolean };
       disconnect_google_calendar: { Args: Record<PropertyKey, never>; Returns: string };
+      disconnect_spotify: { Args: Record<PropertyKey, never>; Returns: boolean };
       dismiss_dashboard_suggestions: {
         Args: { p_home_id: string; p_widget_ids: string[] };
         Returns: string;
@@ -2573,6 +2574,8 @@ export type Database = {
         }[];
       };
       get_shopping_list: { Args: { p_list_id: string }; Returns: Json };
+      get_spotify_connection: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_spotify_token: { Args: Record<PropertyKey, never>; Returns: string };
       get_storage_object_deletion: {
         Args: { p_deletion_id: string };
         Returns: {
@@ -4332,6 +4335,10 @@ export type Database = {
         }[];
       };
       save_my_privacy_review: { Args: { p_action: string; p_step?: string }; Returns: undefined };
+      save_spotify_connection: {
+        Args: { p_account: string; p_scopes: string[]; p_token: string };
+        Returns: string;
+      };
       security_report_rows: {
         Args: { p_report_id: string };
         Returns: {
@@ -5437,6 +5444,10 @@ export type Database = {
           outcome: string;
           revision: number;
         }[];
+      };
+      update_spotify_token: {
+        Args: { p_expired: boolean; p_previous: string; p_token: string };
+        Returns: boolean;
       };
       update_task: {
         Args: {

@@ -34,6 +34,7 @@ export const widgetPreviewShape = {
   "upcoming-events": "calendar",
   photos: "tiles",
   ora: "buttons",
+  spotify: "buttons",
 } as const satisfies Record<WidgetType, PreviewShape>;
 
 const bar = "rounded-full bg-line";
