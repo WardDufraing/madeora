@@ -896,7 +896,7 @@ describe("DashboardBoard edit-mode drafts, gallery and list editing (UX2b)", () 
       .getAllByTestId("gallery-card")
       .map((card) => card.getAttribute("data-widget-type"));
     expect(new Set(lifestyle)).toEqual(
-      new Set(["recipes", "shopping", "pet-care", "photos", "spotify"]),
+      new Set(["recipes", "shopping", "pet-care", "photos", "spotify", "weather"]),
     );
   });
 

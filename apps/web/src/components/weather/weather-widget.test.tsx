@@ -1,0 +1,63 @@
+import { render, screen } from "@testing-library/react";
+
+import { widgetRegistry } from "@/dashboard/widgets";
+import { axeViolations } from "@/test/axe";
+
+import { WeatherWidget } from "./weather-widget";
+
+const forecast = vi.hoisted((): { current: unknown } => ({ current: null }));
+
+vi.mock("next-intl/server", async () => {
+  const { createTranslator } = await import("next-intl");
+  const { default: en } = await import("@/i18n/messages/en.json");
+  return {
+    getLocale: () => Promise.resolve("en"),
+    getTranslations: (namespace: string) =>
+      Promise.resolve(
+        createTranslator({ locale: "en", messages: en, namespace: namespace as "Dashboard" }),
+      ),
+  };
+});
+vi.mock("@/weather/data", () => ({ readForecast: () => Promise.resolve(forecast.current) }));
+
+const empty = widgetRegistry.weather.config.parse({});
+const ghent = { ...empty, place: { name: "Ghent, Belgium", latitude: 51.05, longitude: 3.72 } };
+
+describe("WeatherWidget", () => {
+  it("asks for a place when none is chosen", async () => {
+    render(await WeatherWidget({ config: empty }));
+    expect(screen.getByText("Choose a place in settings.")).toBeTruthy();
+  });
+
+  it("shows the weather now and the next days in words, with the credit link", async () => {
+    forecast.current = {
+      temperature: 12.4,
+      apparent: 10.1,
+      code: 61,
+      isDay: true,
+      windKmh: 18.2,
+      days: [
+        { date: "2026-12-05", code: 61, high: 13, low: 6, rainChance: 70 },
+        { date: "2026-12-06", code: 0, high: 9, low: 2, rainChance: null },
+      ],
+    };
+    const { container } = render(await WeatherWidget({ config: ghent }));
+    expect(screen.getByTestId("weather-now").textContent).toBe("12° · Rain");
+    expect(screen.getByText(/Feels like 10° · wind 18 km\/h/).textContent).toContain(
+      "70% chance of rain",
+    );
+    expect(screen.getByText(/Clear/)).toBeTruthy();
+    const credit = screen.getByRole("link", { name: "Weather data by Open-Meteo.com" });
+    expect(credit.getAttribute("rel")).toContain("noopener");
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("says so in words, with no numbers, when the service does not answer", async () => {
+    forecast.current = null;
+    render(await WeatherWidget({ config: ghent }));
+    expect(
+      screen.getByText("The weather for Ghent, Belgium is not available right now."),
+    ).toBeTruthy();
+    expect(screen.queryByTestId("weather-now")).toBeNull();
+  });
+});
