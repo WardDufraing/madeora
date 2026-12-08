@@ -19,6 +19,7 @@ import { staffStateKey } from "@/components/recovery/staff-state-label";
 import { primaryNav, secondaryNav } from "@/components/shell/nav-items";
 import { oraToolIds } from "@/ora/tools/ids";
 import { connectNotices, googleScopes } from "@/google-calendar/schema";
+import { connectNotices as spotifyNotices } from "@/spotify/notices";
 import { changeActions, changeStates, googleFields, googleStates } from "@/google-calendar/shapes";
 import {
   displayClockFormats,
@@ -390,6 +391,8 @@ describe("message dictionaries", () => {
         ...withPrefix("access_", ["edit", "check", "view"]),
       ],
       // S33: notices after the OAuth callback and sync states, by their codes.
+      // S52: notices after the Spotify OAuth callback, by their codes.
+      Spotify: withPrefix("notice_", spotifyNotices),
       GoogleCalendar: [
         ...withPrefix("notice_", connectNotices),
         ...withPrefix("warning_", googleStates),
