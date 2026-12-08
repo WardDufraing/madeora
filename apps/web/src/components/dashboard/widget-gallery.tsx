@@ -7,7 +7,6 @@ import { FormAlert } from "@/components/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import { Dialog } from "@/components/ui/dialog";
-import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
 import { MAX_ROWS, MAX_WIDGETS, type DashboardLayout } from "@/dashboard/layout";
 import type { DashboardTarget } from "@/dashboard/schema";
@@ -229,16 +228,45 @@ export function WidgetGallery({
             </button>
           ))}
         </div>
-        {needsSource && sourceHomes.length > 0 ? (
-          <SelectField
-            label={t("sourceHome")}
-            description={t("sourceHomeDescription")}
-            value={chosenHome?.id ?? ""}
-            options={sourceHomes.map((home) => ({ value: home.id, label: home.name }))}
-            onChange={(event) => {
-              setSourceHomeId(event.currentTarget.value);
-            }}
-          />
+        {needsSource && chosenHome ? (
+          <div className="flex flex-col gap-2" role="group" aria-labelledby={`${listId}-source`}>
+            <p id={`${listId}-source`} className="text-body font-medium">
+              {t("sourceHome")}
+            </p>
+            <p className="text-helper text-fg-muted">{t("sourceHomeDescription")}</p>
+            <div className="flex flex-wrap gap-2">
+              {sourceHomes.map((home) => {
+                const selected = home.id === chosenHome.id;
+                const chip = cx(
+                  "min-h-9 rounded-control border px-3 text-helper font-medium",
+                  selected
+                    ? "border-accent bg-accent-subtle text-accent-fg"
+                    : "border-line text-fg hover:bg-accent-subtle",
+                );
+                // One Home: nothing to choose, so a plain label instead of a control.
+                return sourceHomes.length === 1 ? (
+                  <span key={home.id} className={cx(chip, "inline-flex items-center")}>
+                    {home.name}
+                  </span>
+                ) : (
+                  <button
+                    key={home.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => {
+                      setSourceHomeId(home.id);
+                    }}
+                    className={cx(
+                      chip,
+                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                    )}
+                  >
+                    {home.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         ) : null}
         {full ? <FormAlert tone="info">{t("addFull", { count: MAX_WIDGETS })}</FormAlert> : null}
 

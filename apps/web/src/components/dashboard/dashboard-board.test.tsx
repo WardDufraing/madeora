@@ -362,6 +362,14 @@ describe("DashboardBoard edit mode", () => {
     expect(within(catalogue).getByRole("button", { name: "Add Personal tasks" })).toBeEnabled();
   });
 
+  it("shows a single source Home as a plain label, not a control", async () => {
+    renderBoard();
+    const user = await openEditor();
+    await openGallery(user);
+    expect(screen.getByText("Thuis")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Thuis" })).toBeNull();
+  });
+
   it("offers only the widgets a Home dashboard may hold", async () => {
     renderBoard({
       target: { kind: "home", homeId: HOME_ID },
