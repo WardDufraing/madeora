@@ -44,6 +44,7 @@ export function useWidgetLabels(): {
     "upcoming-events": t("widgetUpcomingEvents"),
     photos: t("widgetPhotos"),
     ora: t("widgetOra"),
+    spotify: t("widgetSpotify"),
   };
   const descriptions: { readonly [T in WidgetType]: string } = {
     welcome: t("widgetWelcomeDescription"),
@@ -76,6 +77,7 @@ export function useWidgetLabels(): {
     "upcoming-events": t("widgetUpcomingEventsDescription"),
     photos: t("widgetPhotosDescription"),
     ora: t("widgetOraDescription"),
+    spotify: t("widgetSpotifyDescription"),
   };
   const personalNames: { readonly [T in WidgetType]?: string } = {
     tasks: t("widgetPersonalTasks"),

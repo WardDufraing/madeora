@@ -65,6 +65,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
     avatars,
     tTemplates,
     tGoogle,
+    tSpotify,
     tActivity,
     tPrivacy,
     tOra,
@@ -88,6 +89,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
     getMyAvatars(),
     getTranslations("DashboardTemplates"),
     getTranslations("GoogleCalendar"),
+    getTranslations("Spotify"),
     getTranslations("Activity"),
     getTranslations("Privacy"),
     getTranslations("OraSettings"),
@@ -261,6 +263,15 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
               data-testid="google-calendar-link"
             >
               {tGoogle("settingsCardLink")}
+            </Link>
+          </Card>
+          <Card title={tSpotify("settingsCardTitle")} description={tSpotify("settingsCardHint")}>
+            <Link
+              href="/settings/spotify"
+              className="text-body link-action"
+              data-testid="spotify-settings-link"
+            >
+              {tSpotify("settingsCardLink")}
             </Link>
           </Card>
           <Card

@@ -13,7 +13,7 @@ Madeora's own SVG icons (`architecture.md` §16). No general-purpose icon pack i
 
 ## Inventory
 
-All icons were drawn for Madeora on 13 October 2026 (S04 and S05; `chevron-down.svg` on 14 October 2026, S09; `bell.svg` on 15 October 2026, S14; `drag-handle.svg` on 16 October 2026, S17; `repeat.svg` on 17 October 2026, S19; `goals.svg` on 29 October 2026, S30; `modules.svg` and `pin.svg` on 25 November 2026, UX1b; `person.svg` on 1 December 2026, U7) as original artwork: simple geometric shapes, not copied or adapted from any icon set. A test checks that this table lists exactly the exported icons.
+All icons were drawn for Madeora on 13 October 2026 (S04 and S05; `chevron-down.svg` on 14 October 2026, S09; `bell.svg` on 15 October 2026, S14; `drag-handle.svg` on 16 October 2026, S17; `repeat.svg` on 17 October 2026, S19; `goals.svg` on 29 October 2026, S30; `modules.svg` and `pin.svg` on 25 November 2026, UX1b; `person.svg` on 1 December 2026, U7; `play.svg`, `pause.svg`, `skip-next.svg` and `skip-previous.svg` on 5 December 2026, S52) as original artwork: simple geometric shapes, not copied or adapted from any icon set. A test checks that this table lists exactly the exported icons.
 
 | Component             | File                   | Used for                                                        |
 | --------------------- | ---------------------- | --------------------------------------------------------------- |
@@ -38,6 +38,10 @@ All icons were drawn for Madeora on 13 October 2026 (S04 and S05; `chevron-down.
 | `IntegrationsIcon`    | `integrations.svg`     | Integrations navigation item                                    |
 | `SettingsIcon`        | `settings.svg`         | Settings navigation item                                        |
 | `HelpIcon`            | `help.svg`             | Help navigation item                                            |
+| `PlayIcon`            | `play.svg`             | Spotify widget: play (S52)                                      |
+| `PauseIcon`           | `pause.svg`            | Spotify widget: pause (S52)                                     |
+| `SkipNextIcon`        | `skip-next.svg`        | Spotify widget: next track (S52)                                |
+| `SkipPreviousIcon`    | `skip-previous.svg`    | Spotify widget: previous track (S52)                            |
 | `MenuIcon`            | `menu.svg`             | Opens the navigation on small screens                           |
 | `ChevronDownIcon`     | `chevron-down.svg`     | Opens the context switcher (turned over while it is open)       |
 | `SidebarCollapseIcon` | `sidebar-collapse.svg` | Collapse the sidebar (mirrored in right-to-left layouts)        |

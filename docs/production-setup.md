@@ -183,6 +183,7 @@ Check the verification queries in [Supabase migrations](supabase-migrations.md) 
 Use a private browser window and the canonical production URL.
 
 - The sign-in page loads without a Vercel login and displays the Turnstile check.
+- Request `https://www.madeora.studio/api/health` with `GET` or `HEAD`; it must return HTTP `200`, `Cache-Control: no-store` and, for `GET`, `{"status":"ok"}`. A `503` means the app cannot reach Supabase Auth and must block the release until investigated. This endpoint intentionally does not prove that PostgreSQL or the Supabase data API is healthy.
 - Sign in with the owner account; verify the dashboard loads, then sign out.
 - Try sign-up only if it is intentionally enabled. If disabled, it should report that new accounts cannot be created.
 - Verify password recovery and confirmation emails arrive from `no-reply@mail.madeora.studio` before enabling public sign-up.
@@ -203,6 +204,7 @@ Use a private browser window and the canonical production URL.
 ## Ongoing operation
 
 - **Releases:** release only through a reviewed `main` → `production` PR. Apply new SQL files before merge. Do not change the Vercel Production Branch.
+- **Uptime:** point the external monitor at `https://www.madeora.studio/api/health` and alert on any non-`200` response. The endpoint is public, returns no hostnames, timings or provider error details, and checks only the deployed app's ability to reach Supabase Auth; retain separate Supabase dashboard/log checks for database and data-API health.
 - **Supabase inactivity:** Free projects may pause after a week without use. Restore `madeora-production` in Supabase if paused; investigate errors after restoration.
 - **Rollbacks:** use Vercel Instant Rollback for an urgent rollback, then fix source and release through Git. A rollback does not reverse a database migration; migrations are forward-only. Never run the destructive reset section in [production migrations](production-migrations.md) as a rollback.
 - **Secrets:** rotate credentials in their provider, update only the intended environment, then redeploy the app/jobs. Keep preview and production credentials separate.

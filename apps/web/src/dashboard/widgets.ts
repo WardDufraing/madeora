@@ -83,6 +83,7 @@ const emptyStateField = z.enum(emptyStateModes).default("full");
 const welcomeConfig = z.strictObject({ showDate: z.boolean().default(true) });
 const quickActionsConfig = z.strictObject({});
 const oraConfig = z.strictObject({});
+const spotifyConfig = z.strictObject({});
 export const notificationCounts = [3, 5, 10] as const;
 const notificationsConfig = z.strictObject({
   count: z.union([z.literal(3), z.literal(5), z.literal(10)]).default(5),
@@ -637,6 +638,16 @@ export const widgetRegistry = {
     ),
     config: photosConfig,
   },
+  spotify: {
+    // The viewer's own Spotify (S52): personal only, never a Home's shared dashboard or a display.
+    surfaces: ["personal"],
+    sizes: sizes(
+      { w: 4, h: 2, minW: 3, maxW: 8, minH: 2, maxH: 3 },
+      { w: 3, h: 2, minW: 3, maxW: 6, minH: 2, maxH: 3 },
+      { h: 3, minH: 2, maxH: 3 },
+    ),
+    config: spotifyConfig,
+  },
 } as const satisfies { readonly [type: string]: WidgetDefinition };
 
 export type WidgetType = keyof typeof widgetRegistry;
@@ -675,6 +686,7 @@ export interface WidgetConfigs {
   readonly "upcoming-events": WidgetConfig<"upcoming-events">;
   readonly photos: WidgetConfig<"photos">;
   readonly ora: WidgetConfig<"ora">;
+  readonly spotify: WidgetConfig<"spotify">;
 }
 
 export function isWidgetType(value: unknown): value is WidgetType {
@@ -736,6 +748,7 @@ export function supportsEmptyState(type: WidgetType): boolean {
 const noSettingsTypes: ReadonlySet<WidgetType> = new Set<WidgetType>([
   "quick-actions",
   "ora",
+  "spotify",
   "home-vacation",
   "my-points",
   "personal-points",
@@ -790,6 +803,7 @@ export const widgetCategory: { readonly [T in WidgetType]: WidgetCategory } = {
   shopping: "lifestyle",
   "pet-care": "lifestyle",
   photos: "lifestyle",
+  spotify: "lifestyle",
 };
 
 /**

@@ -129,6 +129,7 @@ function TypeSettings({
       );
     case "quick-actions":
     case "ora":
+    case "spotify":
     case "home-vacation":
     case "my-points":
     case "personal-points":
