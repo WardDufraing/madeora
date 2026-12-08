@@ -11,6 +11,15 @@ import type { WidgetEntry } from "@/dashboard/view-types";
 import { WidgetFrame } from "./dashboard-grid";
 
 /**
+ * Widgets whose card needs no title: the content says what it is. A photo widget bound to a Home
+ * keeps its title, which names that Home.
+ */
+const titlelessTypes: ReadonlySet<string> = new Set(["weather", "welcome", "spotify", "photos"]);
+function isTitleless(entry: WidgetEntry): boolean {
+  return titlelessTypes.has(entry.type) && !entry.sourceName;
+}
+
+/**
  * A widget in normal use (UX2a; redesign decisions 18 and 20): the title and one three-dot menu,
  * the same on every widget. The menu only offers what the person may do and what means something
  * for this widget: open its full view, its settings (people who may edit the dashboard), refresh,
@@ -71,6 +80,7 @@ export function WidgetShell({
     <WidgetFrame
       widget={entry}
       compact={entry.type === "mini-ring"}
+      bare={isTitleless(entry)}
       actions={
         items.length > 0 ? (
           <OverflowMenu label={t("menuLabel", { widget: entry.title })} items={items} />

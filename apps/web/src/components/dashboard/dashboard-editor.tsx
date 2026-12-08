@@ -54,6 +54,7 @@ import {
 import type { DashboardTarget } from "@/dashboard/schema";
 import { layoutPreview } from "@/dashboard/preview";
 import { starterLayout } from "@/dashboard/starter";
+import { variantOf, withWidgetConfig } from "@/dashboard/variants";
 import type { SourceHome, TemplateOption, WidgetEntry } from "@/dashboard/view-types";
 import {
   breakpointColumns,
@@ -451,6 +452,18 @@ export function DashboardEditor({
         widget.id === id ? { ...widget, ...change } : widget,
       ),
     }));
+  }
+
+  /**
+   * Saves a widget's settings. Choosing another layout (a widget variant) also gives the widget the
+   * size that layout wants, at every breakpoint it fits; the person can resize it afterwards.
+   */
+  function changeConfig(widget: DashboardWidget, config: Record<string, unknown>) {
+    const before = variantOf(widget.type, widget.config);
+    const after = variantOf(widget.type, config);
+    commit((current) => withWidgetConfig(current, widget.id, config));
+    if (after !== null && before !== after)
+      setAnnouncement(t("announceLayoutChanged", { widget: titleOf(widget) }));
   }
 
   function toggleHidden(widget: DashboardWidget) {
@@ -937,7 +950,7 @@ export function DashboardEditor({
                 applyPreset(selected, preset);
               }}
               onConfig={(config) => {
-                updateWidget(selected.id, { config });
+                changeConfig(selected, config);
               }}
               onToggleHidden={() => {
                 toggleHidden(selected);

@@ -42,7 +42,8 @@ describe("WeatherWidget", () => {
       ],
     };
     const { container } = render(await WeatherWidget({ config: ghent }));
-    expect(screen.getByTestId("weather-now").textContent).toBe("12° · Rain");
+    expect(screen.getByTestId("weather-now").textContent).toBe("12°Rain");
+    expect(container.querySelector("[data-weather-kind=rain]")).not.toBeNull();
     expect(screen.getByText(/Feels like 10° · wind 18 km\/h/).textContent).toContain(
       "70% chance of rain",
     );
@@ -50,6 +51,31 @@ describe("WeatherWidget", () => {
     const credit = screen.getByRole("link", { name: "Weather data by Open-Meteo.com" });
     expect(credit.getAttribute("rel")).toContain("noopener");
     expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("shows one line in the compact layout and today only outside the week layout", async () => {
+    forecast.current = {
+      temperature: 3.2,
+      apparent: 1,
+      code: 0,
+      isDay: false,
+      windKmh: 5,
+      days: [
+        { date: "2026-12-05", code: 0, high: 5, low: 1, rainChance: null },
+        { date: "2026-12-06", code: 3, high: 9, low: 2, rainChance: null },
+      ],
+    };
+    const compact = render(await WeatherWidget({ config: { ...ghent, layout: "compact" } }));
+    expect(screen.getByTestId("weather-now").textContent).toContain("3°");
+    expect(compact.container.querySelector("[data-weather-kind]")).not.toBeNull();
+    expect(screen.queryByText(/Feels like/)).toBeNull();
+    compact.unmount();
+    const today = render(await WeatherWidget({ config: { ...ghent, layout: "today" } }));
+    expect(screen.getByText(/Feels like 1°/)).toBeTruthy();
+    expect(screen.queryByText("Cloudy")).toBeNull();
+    today.unmount();
+    render(await WeatherWidget({ config: { ...ghent, layout: "week" } }));
+    expect(screen.getByText("Cloudy")).toBeTruthy();
   });
 
   it("says so in words, with no numbers, when the service does not answer", async () => {

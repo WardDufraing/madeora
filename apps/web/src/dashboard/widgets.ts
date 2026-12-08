@@ -277,7 +277,10 @@ const habitProgressConfig = z.strictObject({
 
 /** The Goals widget (S30): the context's active goals, with Add progress and Mark achieved. */
 export const goalWidgetCounts = [5, 10, 15] as const;
+/** How the Goals widget looks (a layout variant, see variants.ts): the full list, rings, or one line each. */
+export const goalWidgetLayouts = ["list", "rings", "compact"] as const;
 const goalsConfig = z.strictObject({
+  layout: z.enum(goalWidgetLayouts).default("list"),
   count: z.union([z.literal(5), z.literal(10), z.literal(15)]).default(5),
 });
 
@@ -309,7 +312,10 @@ const petCareConfig = z.strictObject({
  */
 export const upcomingEventsDays = [7, 14, 30] as const;
 export const upcomingEventsCounts = [3, 5, 10] as const;
+/** How Upcoming events looks (a layout variant, see variants.ts): grouped by day, or one quiet line each. */
+export const upcomingEventsLayouts = ["agenda", "compact"] as const;
 const upcomingEventsConfig = z.strictObject({
+  layout: z.enum(upcomingEventsLayouts).default("agenda"),
   days: z.union([z.literal(7), z.literal(14), z.literal(30)]).default(7),
   count: z.union([z.literal(3), z.literal(5), z.literal(10)]).default(5),
   emptyState: emptyStateField,
@@ -367,7 +373,14 @@ const multiRingConfig = z.strictObject({
  * `null` until someone chooses one.
  */
 export const WEATHER_PLACE_NAME_MAX = 80;
+/**
+ * How the Weather widget looks (a layout variant, see variants.ts): `compact` one line with the
+ * temperature now, `today` today in detail, `week` today and the days after it. A saved widget
+ * without the field reads as `week`, which is how it looked before.
+ */
+export const weatherLayouts = ["compact", "today", "week"] as const;
 const weatherConfig = z.strictObject({
+  layout: z.enum(weatherLayouts).default("week"),
   place: z
     .strictObject({
       name: z.string().trim().min(1).max(WEATHER_PLACE_NAME_MAX),
@@ -561,7 +574,11 @@ export const widgetRegistry = {
   },
   goals: {
     surfaces: ["personal", "home", "home-source"],
-    sizes: habitSizes,
+    sizes: sizes(
+      { w: 4, h: 4, minW: 3, maxW: 12, minH: 2, maxH: 10 },
+      { w: 3, h: 4, minW: 3, maxW: 6, minH: 2, maxH: 10 },
+      { h: 5, minH: 2, maxH: 10 },
+    ),
     config: goalsConfig,
   },
   "goal-progress": {
@@ -599,9 +616,9 @@ export const widgetRegistry = {
   weather: {
     surfaces: ["personal", "home"],
     sizes: sizes(
-      { w: 4, h: 4, minW: 3, maxW: 8, minH: 3, maxH: 6 },
-      { w: 3, h: 4, minW: 3, maxW: 6, minH: 3, maxH: 6 },
-      { h: 4, minH: 3, maxH: 7 },
+      { w: 4, h: 4, minW: 2, maxW: 8, minH: 1, maxH: 7 },
+      { w: 3, h: 4, minW: 2, maxW: 6, minH: 1, maxH: 7 },
+      { h: 4, minH: 1, maxH: 7 },
     ),
     config: weatherConfig,
   },
@@ -613,9 +630,9 @@ export const widgetRegistry = {
   "upcoming-events": {
     surfaces: ["personal", "home", "home-source"],
     sizes: sizes(
-      { w: 4, h: 4, minW: 3, maxW: 12, minH: 3, maxH: 8 },
-      { w: 3, h: 4, minW: 3, maxW: 6, minH: 3, maxH: 8 },
-      { h: 4, minH: 3, maxH: 8 },
+      { w: 4, h: 4, minW: 3, maxW: 12, minH: 2, maxH: 8 },
+      { w: 3, h: 4, minW: 3, maxW: 6, minH: 2, maxH: 8 },
+      { h: 4, minH: 2, maxH: 8 },
     ),
     config: upcomingEventsConfig,
   },

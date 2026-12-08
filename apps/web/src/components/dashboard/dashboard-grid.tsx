@@ -119,6 +119,7 @@ export function WidgetFrame({
   actions,
   className,
   compact = false,
+  bare = false,
 }: {
   readonly widget: Pick<WidgetEntry, "title" | "unavailable">;
   readonly children: ReactNode;
@@ -127,6 +128,12 @@ export function WidgetFrame({
   readonly className?: string | undefined;
   /** No visible title: a small card such as a Mini ring shows only its content and the menu. */
   readonly compact?: boolean;
+  /**
+   * No visible title row, for a widget that explains itself (weather, greeting, photos): only the
+   * menu floats in the corner, and the widget keeps its end of its first row free for it. The title
+   * stays as the card's accessible name and a screen-reader-only heading.
+   */
+  readonly bare?: boolean;
 }) {
   return (
     // An article, not a region: a widget named like a part of the app (Notifications) must not add
@@ -140,7 +147,7 @@ export function WidgetFrame({
         className,
       )}
     >
-      {compact ? (
+      {compact || bare ? (
         <>
           <h2 className="sr-only">{widget.title}</h2>
           {actions ? (
@@ -159,7 +166,7 @@ export function WidgetFrame({
       <div
         className={cx(
           "min-h-0 flex-1 overflow-auto px-4 pb-4 [overflow-wrap:anywhere] @min-[16rem]/widget:px-6 @min-[16rem]/widget:pb-6",
-          compact ? "pt-8" : "pt-3",
+          compact ? "pt-8" : bare ? "pt-4 @min-[16rem]/widget:pt-5" : "pt-3",
         )}
       >
         {children}

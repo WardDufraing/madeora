@@ -40,6 +40,7 @@ import { MiniRingWidgetSettings } from "./mini-ring-settings";
 import { MultiRingWidgetSettings } from "./multi-ring-settings";
 import { WeatherWidgetSettings } from "@/components/weather/weather-widget-settings";
 
+import { variantIds, variantLabelKey, variantOf } from "@/dashboard/variants";
 import { TaskWidgetSettings } from "./task-widget-settings";
 
 /**
@@ -57,6 +58,20 @@ export function WidgetSettings(props: {
   const config = parseConfig(widget.type, widget.config) ?? defaultConfig(widget.type);
   return (
     <div className="flex flex-col gap-4">
+      {variantIds(widget.type).length > 0 ? (
+        <SelectField
+          label={t("settingLayout")}
+          description={t("settingLayoutHelp")}
+          value={variantOf(widget.type, config) ?? ""}
+          options={variantIds(widget.type).map((id) => ({
+            value: id,
+            label: t(variantLabelKey(widget.type, id)),
+          }))}
+          onChange={(event) => {
+            onChange({ ...config, layout: event.currentTarget.value });
+          }}
+        />
+      ) : null}
       <TypeSettings {...props} />
       {supportsEmptyState(widget.type) ? (
         <SelectField

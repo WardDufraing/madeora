@@ -30,6 +30,7 @@ import { DashboardEditor, type EditorAction } from "./dashboard-editor";
 import { DashboardGrid } from "./dashboard-grid";
 import { HomeViewLabel, SuggestionsNotice } from "./home-view-controls";
 import { useFailureMessage } from "./use-failure-message";
+import { withWidgetConfig } from "@/dashboard/variants";
 import { WidgetSettingsDialog } from "./widget-settings-dialog";
 
 type Notice =
@@ -376,16 +377,11 @@ export function DashboardBoard({
     setSettingsFor(widgetId);
   }
 
-  /** Saves one widget's settings: the saved layout with only that widget's config replaced. */
+  /** Saves one widget's settings (and the size of a newly chosen layout variant) with every other position kept. */
   function applySettings(widgetId: string, config: Record<string, unknown>) {
     mutation.mutate({
       kind: "save",
-      layout: {
-        ...layout,
-        widgets: layout.widgets.map((widget) =>
-          widget.id === widgetId ? { ...widget, config } : widget,
-        ),
-      },
+      layout: withWidgetConfig(layout, widgetId, config),
     });
   }
 
