@@ -28,9 +28,9 @@ export const widgetVariants: { readonly [T in WidgetType]?: WidgetVariants } = {
   weather: {
     defaultId: "week",
     options: {
-      compact: { lg: { w: 3, h: 1 }, md: { w: 3, h: 1 }, sm: { h: 1 } },
+      compact: { lg: { w: 3, h: 2 }, md: { w: 3, h: 2 }, sm: { h: 2 } },
       today: { lg: { w: 3, h: 3 }, md: { w: 3, h: 3 }, sm: { h: 3 } },
-      week: { lg: { w: 4, h: 4 }, md: { w: 3, h: 4 }, sm: { h: 4 } },
+      week: { lg: { w: 4, h: 5 }, md: { w: 3, h: 5 }, sm: { h: 5 } },
     },
   },
   "upcoming-events": {

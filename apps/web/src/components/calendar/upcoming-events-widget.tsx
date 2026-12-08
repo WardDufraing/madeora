@@ -189,7 +189,8 @@ export async function UpcomingEventsWidget({
  */
 function SyncHint({ warnings }: { readonly warnings: readonly GoogleWarning[] }) {
   const t = useTranslations("Calendar");
-  if (warnings.length === 0) return null;
+  // Syncing is normal and says nothing; only a calendar that is behind or broken is worth a line.
+  if (!warnings.some((warning) => warning.state !== "syncing")) return null;
   const own = warnings.some((warning) => warning.own && warning.state !== "syncing");
   return (
     <p

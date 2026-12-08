@@ -74,9 +74,9 @@ describe("withWidgetConfig", () => {
   it("gives the widget its new layout's size at every breakpoint", () => {
     const next = withWidgetConfig(layoutOf("weather", "week"), "w1", { layout: "compact" });
     expect(next.widgets[0]?.config).toEqual({ layout: "compact" });
-    expect(next.placements.lg[0]).toMatchObject({ w: 3, h: 1 });
-    expect(next.placements.md[0]).toMatchObject({ w: 3, h: 1 });
-    expect(next.placements.sm[0]).toMatchObject({ h: 1 });
+    expect(next.placements.lg[0]).toMatchObject({ w: 3, h: 2 });
+    expect(next.placements.md[0]).toMatchObject({ w: 3, h: 2 });
+    expect(next.placements.sm[0]).toMatchObject({ h: 2 });
   });
 
   it("keeps the size when only another setting changes", () => {
