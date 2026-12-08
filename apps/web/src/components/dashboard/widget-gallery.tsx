@@ -229,43 +229,45 @@ export function WidgetGallery({
           ))}
         </div>
         {needsSource && chosenHome ? (
-          <div className="flex flex-col gap-2" role="group" aria-labelledby={`${listId}-source`}>
+          <div
+            className="flex flex-col gap-2"
+            {...(sourceHomes.length > 1
+              ? { role: "group", "aria-labelledby": `${listId}-source` }
+              : {})}
+          >
             <p id={`${listId}-source`} className="text-body font-medium">
               {t("sourceHome")}
             </p>
             <p className="text-helper text-fg-muted">{t("sourceHomeDescription")}</p>
-            <div className="flex flex-wrap gap-2">
-              {sourceHomes.map((home) => {
-                const selected = home.id === chosenHome.id;
-                const chip = cx(
-                  "min-h-9 rounded-control border px-3 text-helper font-medium",
-                  selected
-                    ? "border-accent bg-accent-subtle text-accent-fg"
-                    : "border-line text-fg hover:bg-accent-subtle",
-                );
-                // One Home: nothing to choose, so a plain label instead of a control.
-                return sourceHomes.length === 1 ? (
-                  <span key={home.id} className={cx(chip, "inline-flex items-center")}>
-                    {home.name}
-                  </span>
-                ) : (
-                  <button
-                    key={home.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => {
-                      setSourceHomeId(home.id);
-                    }}
-                    className={cx(
-                      chip,
-                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-                    )}
-                  >
-                    {home.name}
-                  </button>
-                );
-              })}
-            </div>
+            {sourceHomes.length === 1 ? (
+              // One Home: nothing to choose, so plain text instead of a control.
+              <p className="text-body font-semibold">{chosenHome.name}</p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {sourceHomes.map((home) => {
+                  const selected = home.id === chosenHome.id;
+                  return (
+                    <button
+                      key={home.id}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setSourceHomeId(home.id);
+                      }}
+                      className={cx(
+                        "min-h-10 max-w-full rounded-control border px-3 text-start text-helper font-medium",
+                        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                        selected
+                          ? "border-accent bg-accent-subtle text-accent-fg"
+                          : "border-line text-fg hover:bg-accent-subtle",
+                      )}
+                    >
+                      {home.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         ) : null}
         {full ? <FormAlert tone="info">{t("addFull", { count: MAX_WIDGETS })}</FormAlert> : null}
