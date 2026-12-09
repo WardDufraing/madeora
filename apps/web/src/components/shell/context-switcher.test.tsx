@@ -1,9 +1,10 @@
 import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { NextIntlClientProvider } from "next-intl";
 
 import type { MyHome } from "@/homes/types";
 import { axeViolations } from "@/test/axe";
-import { renderWithIntl } from "@/test/intl";
+import { dictionaries, renderWithIntl } from "@/test/intl";
 
 import { ContextSwitcher } from "./context-switcher";
 
@@ -131,6 +132,44 @@ describe("ContextSwitcher", () => {
     }
   });
 
+  it("does not show a pending state for the page already open or for Create/Join", async () => {
+    navigation.pathname = "/homes/new";
+    const user = userEvent.setup();
+    renderWithIntl(<ContextSwitcher homes={homes} />);
+    await user.click(screen.getByRole("button", { name: /Current context/ }));
+    const create = screen.getByRole("link", { name: "Create a Home" });
+    create.addEventListener("click", (event) => {
+      event.preventDefault();
+    });
+    await user.click(create);
+    expect(screen.getByRole("button", { name: /Current context/ })).toHaveAttribute(
+      "aria-busy",
+      "false",
+    );
+  });
+
+  it("ends the pending state when the new page has opened", async () => {
+    const user = userEvent.setup();
+    const view = renderWithIntl(<ContextSwitcher homes={homes} />);
+    await user.click(screen.getByRole("button", { name: "Current context: Personal" }));
+    const link = screen.getByRole("link", { name: "Thuis Owner" });
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+    });
+    await user.click(link);
+    expect(screen.getByRole("button", { name: /Thuis/ })).toHaveAttribute("aria-busy", "true");
+    navigation.pathname = `/homes/${HOME_A}`;
+    view.rerender(
+      <NextIntlClientProvider locale="en" messages={dictionaries.en} timeZone="UTC">
+        <ContextSwitcher homes={homes} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Current context: Thuis" })).toHaveAttribute(
+      "aria-busy",
+      "false",
+    );
+  });
+
   it("shows the chosen context at once, and goes back to the real one if it never opens", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
@@ -153,7 +192,7 @@ describe("ContextSwitcher", () => {
         "aria-busy",
         "false",
       );
-      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
     } finally {
       vi.useRealTimers();
     }

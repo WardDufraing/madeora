@@ -28,3 +28,10 @@ Model: Sonnet (client switcher + render pipeline; no auth/RLS logic changed).
 
 ## Checks run locally
 prettier, eslint (shell), tsc, vitest shell + i18n: pass. Full suite on CI.
+
+## Review (reviews/steps/fix-space-switch-speed-review.md)
+Verdict CHANGES_REQUIRED (0 BLOCKER, 1 HIGH, 2 MEDIUM, 5 LOW). Fixed and verified locally, no second full review:
+- H1: no pending state when the picked page is the one already open; tests added (same page, success path).
+- M1: live status region moved out of the button (persistent sibling, filled on pick).
+- M2: Create/Join no longer shown as the "current context".
+- L1: redundant startTransition removed; L5 tests added. L2-L4 left as low-risk (prefetch cost, aria-busy).

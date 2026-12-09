@@ -4,7 +4,7 @@ import { ChevronDownIcon } from "@madeora/icons";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type MouseEvent, startTransition, useEffect, useId, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
 
 import { cx } from "@/components/ui/cx";
 import type { MyHome } from "@/homes/types";
@@ -25,6 +25,8 @@ const PENDING_TIMEOUT_MS = 12_000;
 interface PendingPick {
   readonly href: string;
   readonly name: string;
+  /** Shown in the button at once; false for pages that are not a context (Create, Join). */
+  readonly optimistic: boolean;
 }
 
 const homeHref = (home: MyHome) => `/homes/${home.id}`;
@@ -91,9 +93,7 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
     if (refreshedFor.current === homeId) return;
     refreshedFor.current = homeId;
     listAskedAt.current = Date.now();
-    startTransition(() => {
-      router.refresh();
-    });
+    router.refresh();
   }, [homeId, homes, current, router]);
 
   // While open: a pointer press outside closes the list without moving focus, Escape closes it
@@ -133,14 +133,15 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
     if (event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     setOpen(false);
-    // Picking the context already shown changes nothing to wait for.
-    if (target.href !== currentHref) setPending(target);
+    // Only a context that is not already open is pending; Create and Join are not contexts.
+    if (target.href === "/?context=personal" ? !(homeId === null && pathname === "/") : true) {
+      if (target.optimistic && target.href.split("?")[0] !== pathname) setPending(target);
+    }
     requestAnimationFrame(() => {
       document.getElementById("main")?.focus();
     });
   };
 
-  const currentHref = homeId === null ? "/?context=personal" : `/homes/${homeId}`;
   const currentName =
     pending?.name ??
     (homeId === null ? t("personalContext") : (current?.name ?? t("unknownHomeContext")));
@@ -169,9 +170,7 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
               Date.now() - listAskedAt.current > LIST_MAX_AGE_MS
             ) {
               listAskedAt.current = Date.now();
-              startTransition(() => {
-                router.refresh();
-              });
+              router.refresh();
             }
           }
           setOpen((value) => !value);
@@ -180,11 +179,6 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
       >
         <span className="sr-only">{`${t("currentContext")}:`}</span>{" "}
         <bdi className="truncate">{currentName}</bdi>
-        {pending !== null ? (
-          <span role="status" className="sr-only">
-            {t("switchingTo", { name: pending.name })}
-          </span>
-        ) : null}
         <ChevronDownIcon
           size="sm"
           className={cx(
@@ -193,6 +187,9 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
           )}
         />
       </button>
+      <span role="status" className="sr-only">
+        {pending !== null ? t("switchingTo", { name: pending.name }) : ""}
+      </span>
       <div
         id={panelId}
         hidden={!open}
@@ -203,7 +200,11 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
             <li>
               <Link
                 onClick={(event) => {
-                  onPick(event, { href: "/?context=personal", name: t("personalContext") });
+                  onPick(event, {
+                    href: "/?context=personal",
+                    name: t("personalContext"),
+                    optimistic: true,
+                  });
                 }}
                 href="/?context=personal"
                 aria-current={homeId === null && pathname === "/" ? "page" : undefined}
@@ -221,7 +222,7 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
               <li key={home.id}>
                 <Link
                   onClick={(event) => {
-                    onPick(event, { href: homeHref(home), name: home.name });
+                    onPick(event, { href: homeHref(home), name: home.name, optimistic: true });
                   }}
                   href={homeHref(home)}
                   aria-current={pathname === `/homes/${home.id}` ? "page" : undefined}
@@ -244,7 +245,7 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
             <Link
               href="/homes/new"
               onClick={(event) => {
-                onPick(event, { href: "/homes/new", name: t("createHome") });
+                onPick(event, { href: "/homes/new", name: t("createHome"), optimistic: false });
               }}
               className={itemClass}
             >
@@ -253,7 +254,7 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
             <Link
               href="/homes/join"
               onClick={(event) => {
-                onPick(event, { href: "/homes/join", name: t("joinHome") });
+                onPick(event, { href: "/homes/join", name: t("joinHome"), optimistic: false });
               }}
               className={itemClass}
             >

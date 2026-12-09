@@ -1,0 +1,342 @@
+diff --git a/apps/web/src/app/(app)/loading.tsx b/apps/web/src/app/(app)/loading.tsx
+new file mode 100644
+index 0000000..3daac16
+--- /dev/null
++++ b/apps/web/src/app/(app)/loading.tsx
+@@ -0,0 +1,13 @@
++import { getTranslations } from "next-intl/server";
++
++import { PageSkeleton } from "@/components/ui/skeleton";
++
++/**
++ * Shown inside the app shell while a page's data loads, so choosing another context or page
++ * answers at once (the shell and the switcher stay) instead of the old page sitting frozen until
++ * the server has finished.
++ */
++export default async function AppLoading() {
++  const t = await getTranslations("Shell");
++  return <PageSkeleton label={t("loadingPage")} />;
++}
+diff --git a/apps/web/src/components/shell/context-switcher.test.tsx b/apps/web/src/components/shell/context-switcher.test.tsx
+index a9b652a..691d355 100644
+--- a/apps/web/src/components/shell/context-switcher.test.tsx
++++ b/apps/web/src/components/shell/context-switcher.test.tsx
+@@ -1,4 +1,4 @@
+-import { screen, within } from "@testing-library/react";
++import { act, screen, within } from "@testing-library/react";
+ import userEvent from "@testing-library/user-event";
+ 
+ import type { MyHome } from "@/homes/types";
+@@ -7,10 +7,14 @@ import { renderWithIntl } from "@/test/intl";
+ 
+ import { ContextSwitcher } from "./context-switcher";
+ 
+-const navigation = vi.hoisted(() => ({ pathname: "/", refresh: vi.fn() }));
++const navigation = vi.hoisted(() => ({
++  pathname: "/",
++  refresh: vi.fn(),
++  prefetch: vi.fn<(href: string) => void>(),
++}));
+ vi.mock("next/navigation", () => ({
+   usePathname: () => navigation.pathname,
+-  useRouter: () => ({ refresh: navigation.refresh }),
++  useRouter: () => ({ refresh: navigation.refresh, prefetch: navigation.prefetch }),
+ }));
+ 
+ const HOME_A = "6f2c1f0e-1d7a-4b8e-9c55-2b2f6b0a0001";
+@@ -24,6 +28,7 @@ const homes: MyHome[] = [
+ beforeEach(() => {
+   navigation.pathname = "/";
+   navigation.refresh.mockReset();
++  navigation.prefetch.mockReset();
+ });
+ 
+ describe("ContextSwitcher", () => {
+@@ -94,8 +99,64 @@ describe("ContextSwitcher", () => {
+       "aria-current",
+       "page",
+     );
+-    // Only opening the list asked the server for a fresh one.
+-    expect(navigation.refresh).toHaveBeenCalledTimes(1);
++    // Opening a fresh list does not re-render the whole layout (it would race the navigation).
++    expect(navigation.refresh).not.toHaveBeenCalled();
++  });
++
++  it("prefetches every context when opened, so a choice shows its page at once", async () => {
++    const user = userEvent.setup();
++    renderWithIntl(<ContextSwitcher homes={homes} />);
++    await user.click(screen.getByRole("button", { name: "Current context: Personal" }));
++    expect(navigation.prefetch.mock.calls.map(([href]) => href)).toEqual([
++      "/?context=personal",
++      `/homes/${HOME_A}`,
++      `/homes/${HOME_B}`,
++    ]);
++  });
++
++  it("asks the server for the list on opening only once it is old", async () => {
++    vi.useFakeTimers({ shouldAdvanceTime: true });
++    try {
++      const user = userEvent.setup({ advanceTimers: (ms) => void vi.advanceTimersByTime(ms) });
++      renderWithIntl(<ContextSwitcher homes={homes} />);
++      const button = screen.getByRole("button", { name: "Current context: Personal" });
++      await user.click(button);
++      await user.click(button);
++      expect(navigation.refresh).not.toHaveBeenCalled();
++      vi.advanceTimersByTime(61_000);
++      await user.click(button);
++      expect(navigation.refresh).toHaveBeenCalledTimes(1);
++    } finally {
++      vi.useRealTimers();
++    }
++  });
++
++  it("shows the chosen context at once, and goes back to the real one if it never opens", async () => {
++    vi.useFakeTimers({ shouldAdvanceTime: true });
++    try {
++      const user = userEvent.setup({ advanceTimers: (ms) => void vi.advanceTimersByTime(ms) });
++      renderWithIntl(<ContextSwitcher homes={homes} />);
++      await user.click(screen.getByRole("button", { name: "Current context: Personal" }));
++      const link = screen.getByRole("link", { name: "Thuis Owner" });
++      link.addEventListener("click", (event) => {
++        event.preventDefault();
++      });
++      await user.click(link);
++      const button = screen.getByRole("button", { name: /Thuis/ });
++      expect(button).toHaveAttribute("aria-busy", "true");
++      expect(screen.getByRole("status")).toHaveTextContent("Opening Thuis…");
++      // The navigation failed or was superseded: the button tells the truth again.
++      await act(async () => {
++        await vi.advanceTimersByTimeAsync(13_000);
++      });
++      expect(screen.getByRole("button", { name: "Current context: Personal" })).toHaveAttribute(
++        "aria-busy",
++        "false",
++      );
++      expect(screen.queryByRole("status")).not.toBeInTheDocument();
++    } finally {
++      vi.useRealTimers();
++    }
+   });
+ 
+   it("asks the server for the list again once when the open Home is not in it", () => {
+diff --git a/apps/web/src/components/shell/context-switcher.tsx b/apps/web/src/components/shell/context-switcher.tsx
+index 14c2ec4..95cb603 100644
+--- a/apps/web/src/components/shell/context-switcher.tsx
++++ b/apps/web/src/components/shell/context-switcher.tsx
+@@ -4,7 +4,7 @@ import { ChevronDownIcon } from "@madeora/icons";
+ import { useTranslations } from "next-intl";
+ import Link from "next/link";
+ import { usePathname, useRouter } from "next/navigation";
+-import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
++import { type MouseEvent, startTransition, useEffect, useId, useRef, useState } from "react";
+ 
+ import { cx } from "@/components/ui/cx";
+ import type { MyHome } from "@/homes/types";
+@@ -17,6 +17,18 @@ export interface ContextSwitcherProps {
+   readonly homes: readonly MyHome[] | null;
+ }
+ 
++/** The list is only asked for again on opening when it is older than this. */
++const LIST_MAX_AGE_MS = 60_000;
++/** A choice that has not arrived by now is shown as not made, so the button never lies for long. */
++const PENDING_TIMEOUT_MS = 12_000;
++
++interface PendingPick {
++  readonly href: string;
++  readonly name: string;
++}
++
++const homeHref = (home: MyHome) => `/homes/${home.id}`;
++
+ const itemClass =
+   "flex min-h-10 w-full items-center justify-between gap-3 rounded-control px-3 text-start text-body text-fg hover:bg-accent-subtle";
+ 
+@@ -43,21 +55,45 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
+   const homeId = homeIdFromPath(pathname);
+   const current = homeId === null ? null : (homes?.find((home) => home.id === homeId) ?? null);
+ 
+-  // Any navigation closes the list. Adjusted during render, as in MobileNav.
++  // The context just chosen, shown at once while the server renders its page (optimistic).
++  const [pending, setPending] = useState<PendingPick | null>(null);
++
++  // Any navigation closes the list and ends the pending choice. Adjusted during render, as in
++  // MobileNav.
+   const [shownPath, setShownPath] = useState(pathname);
+   if (pathname !== shownPath) {
+     setShownPath(pathname);
+     setOpen(false);
++    setPending(null);
+   }
+ 
++  // A choice that never completes (a failed or superseded navigation) goes back to the real
++  // context instead of staying "opening" for ever.
++  useEffect(() => {
++    if (pending === null) return;
++    const timer = setTimeout(() => {
++      setPending(null);
++    }, PENDING_TIMEOUT_MS);
++    return () => {
++      clearTimeout(timer);
++    };
++  }, [pending]);
++
+   // A Home page this list does not know yet (just created, or joined in another tab): ask the
+   // server for the current list once. The layout is not rendered again on navigation by itself.
+   const refreshedFor = useRef<string | null>(null);
++  const listAskedAt = useRef<number | null>(null);
++  useEffect(() => {
++    listAskedAt.current ??= Date.now();
++  }, []);
+   useEffect(() => {
+     if (homeId === null || homes === null || current !== null) return;
+     if (refreshedFor.current === homeId) return;
+     refreshedFor.current = homeId;
+-    router.refresh();
++    listAskedAt.current = Date.now();
++    startTransition(() => {
++      router.refresh();
++    });
+   }, [homeId, homes, current, router]);
+ 
+   // While open: a pointer press outside closes the list without moving focus, Escape closes it
+@@ -93,17 +129,21 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
+   // A context was chosen: the list closes and focus goes to the page, not to a link in the
+   // hidden list, so keyboard users do not restart from the top (S09-L5). Not `defaultPrevented`:
+   // Link prevents the default itself for a client navigation.
+-  const onPick = (event: MouseEvent<HTMLAnchorElement>) => {
++  const onPick = (event: MouseEvent<HTMLAnchorElement>, target: PendingPick) => {
+     if (event.button !== 0) return;
+     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+     setOpen(false);
++    // Picking the context already shown changes nothing to wait for.
++    if (target.href !== currentHref) setPending(target);
+     requestAnimationFrame(() => {
+       document.getElementById("main")?.focus();
+     });
+   };
+ 
++  const currentHref = homeId === null ? "/?context=personal" : `/homes/${homeId}`;
+   const currentName =
+-    homeId === null ? t("personalContext") : (current?.name ?? t("unknownHomeContext"));
++    pending?.name ??
++    (homeId === null ? t("personalContext") : (current?.name ?? t("unknownHomeContext")));
+ 
+   return (
+     // Below `sm` the panel spans the header (positioned there) instead of this button, so it never
+@@ -113,17 +153,38 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
+         ref={button}
+         type="button"
+         aria-expanded={open}
++        aria-busy={pending !== null}
+         aria-controls={panelId}
+         onClick={() => {
+-          // Opening asks the server for the current list too, so a Home joined or lost in
+-          // another tab shows up without a full reload.
+-          if (!open) router.refresh();
++          if (!open) {
++            // Warm the pages behind the list, so a choice shows its page at once.
++            for (const href of ["/?context=personal", ...(homes ?? []).map(homeHref)]) {
++              router.prefetch(href);
++            }
++            // A Home joined or lost in another tab shows up without a full reload, but only when
++            // the list is old: a refresh re-renders the whole layout and must not compete with the
++            // navigation that follows a quick choice.
++            if (
++              listAskedAt.current !== null &&
++              Date.now() - listAskedAt.current > LIST_MAX_AGE_MS
++            ) {
++              listAskedAt.current = Date.now();
++              startTransition(() => {
++                router.refresh();
++              });
++            }
++          }
+           setOpen((value) => !value);
+         }}
+         className="flex min-h-11 max-w-[60vw] items-center gap-2 rounded-pill border border-line bg-surface px-4 text-body font-semibold text-fg shadow-selected hover:bg-accent-subtle sm:max-w-xs"
+       >
+         <span className="sr-only">{`${t("currentContext")}:`}</span>{" "}
+         <bdi className="truncate">{currentName}</bdi>
++        {pending !== null ? (
++          <span role="status" className="sr-only">
++            {t("switchingTo", { name: pending.name })}
++          </span>
++        ) : null}
+         <ChevronDownIcon
+           size="sm"
+           className={cx(
+@@ -141,7 +202,9 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
+           <ul className="flex flex-col gap-1">
+             <li>
+               <Link
+-                onClick={onPick}
++                onClick={(event) => {
++                  onPick(event, { href: "/?context=personal", name: t("personalContext") });
++                }}
+                 href="/?context=personal"
+                 aria-current={homeId === null && pathname === "/" ? "page" : undefined}
+                 className={cx(itemClass, homeId === null && "font-semibold")}
+@@ -157,8 +220,10 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
+             {homes?.map((home) => (
+               <li key={home.id}>
+                 <Link
+-                  onClick={onPick}
+-                  href={`/homes/${home.id}`}
++                  onClick={(event) => {
++                    onPick(event, { href: homeHref(home), name: home.name });
++                  }}
++                  href={homeHref(home)}
+                   aria-current={pathname === `/homes/${home.id}` ? "page" : undefined}
+                   className={cx(itemClass, home.id === homeId && "font-semibold")}
+                 >
+@@ -176,10 +241,22 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
+             <p className="px-3 py-2 text-helper text-fg-muted">{t("homesUnavailable")}</p>
+           ) : null}
+           <div className="mt-1 border-t border-line pt-1">
+-            <Link href="/homes/new" onClick={onPick} className={itemClass}>
++            <Link
++              href="/homes/new"
++              onClick={(event) => {
++                onPick(event, { href: "/homes/new", name: t("createHome") });
++              }}
++              className={itemClass}
++            >
+               {t("createHome")}
+             </Link>
+-            <Link href="/homes/join" onClick={onPick} className={itemClass}>
++            <Link
++              href="/homes/join"
++              onClick={(event) => {
++                onPick(event, { href: "/homes/join", name: t("joinHome") });
++              }}
++              className={itemClass}
++            >
+               {t("joinHome")}
+             </Link>
+           </div>
+diff --git a/apps/web/src/i18n/messages/en.json b/apps/web/src/i18n/messages/en.json
+index 893e35c..63228f5 100644
+--- a/apps/web/src/i18n/messages/en.json
++++ b/apps/web/src/i18n/messages/en.json
+@@ -3,6 +3,8 @@
+     "pageTitle": "{page} · Madeora"
+   },
+   "Shell": {
++    "loadingPage": "Loading the page…",
++    "switchingTo": "Opening {name}…",
+     "accountMenu": "Account menu",
+     "signedInAs": "Signed in as {name}",
+     "skipToContent": "Skip to main content",
+diff --git a/apps/web/src/i18n/messages/nl.json b/apps/web/src/i18n/messages/nl.json
+index dc7b555..3c32a50 100644
+--- a/apps/web/src/i18n/messages/nl.json
++++ b/apps/web/src/i18n/messages/nl.json
+@@ -3,6 +3,8 @@
+     "pageTitle": "{page} · Madeora"
+   },
+   "Shell": {
++    "loadingPage": "De pagina wordt geladen…",
++    "switchingTo": "{name} wordt geopend…",
+     "accountMenu": "Accountmenu",
+     "signedInAs": "Aangemeld als {name}",
+     "skipToContent": "Naar de hoofdinhoud",
