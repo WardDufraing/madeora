@@ -1,21 +1,19 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
-import { parseShoppingQuantity, shoppingUnits } from "@madeora/domain/shopping";
+import { parseShoppingLine } from "@madeora/domain/shopping";
 
 import { FormAlert } from "@/components/auth/form-alert";
 import { Button } from "@/components/ui/button";
-import { SelectField } from "@/components/ui/select-field";
-import { TextField } from "@/components/ui/text-field";
 import {
   sendShoppingRequest,
   ShoppingRequestError,
   shoppingListEndpoint,
   type ShoppingAddResult,
 } from "@/shopping/api";
-import { itemNameSchema, unitSchema } from "@/shopping/schema";
+import { itemNameSchema } from "@/shopping/schema";
 
 import { useFieldMessage } from "./field-message";
 import { useShoppingFailure, useShoppingTexts } from "./use-shopping-texts";
@@ -48,29 +46,36 @@ type AddOutcome = ShoppingAddResult["outcome"];
 interface Pending {
   readonly value: string;
   readonly extra: { quantity?: string; unit?: string; categoryId?: string };
-  readonly rawQuantity: string;
-  readonly rawUnit: string;
+  /** The line as typed, given back to the field when the add fails. */
+  readonly raw: string;
 }
 
 /**
- * Quick add (S26): only a name; details are edited afterwards. The item's id is kept until it is
- * saved, so Try again after a lost answer never adds it twice. An active item with the same name
- * (ignoring case and accents) asks first: Add anyway or Cancel; nothing is merged.
+ * Quick add (rework): one always-visible line. "2 milk", "500 g pasta" and "1,5 l juice" are read
+ * for a quantity (and unit) when the reading is unambiguous; anything else is the name. Enter
+ * adds; the field stays focused for the next item. A category chosen for one item is kept for the
+ * next. The item's id is kept until it is saved, so Try again after a lost answer never adds it
+ * twice. An active item with the same name (ignoring case and accents) asks first: Add anyway or
+ * Cancel; nothing is merged.
  */
 export function QuickAdd({
   listId,
   categories = [],
+  suggestions = [],
   onAdded,
 }: {
   readonly listId: string;
-  /** The list's categories, offered under Details when there are any. */
+  /** The list's categories, offered next to the field when there are any. */
   readonly categories?: readonly { readonly id: string; readonly name: string }[];
+  /** Names to offer while typing (recently bought items not on the list now). */
+  readonly suggestions?: readonly string[];
   readonly onAdded?: (name: string) => void;
 }) {
   const t = useTranslations("Shopping");
   const failure = useShoppingFailure();
   const message = useFieldMessage();
   const input = useRef<HTMLInputElement>(null);
+  const datalistId = useId();
   const [name, setName] = useState("");
   const [fieldError, setFieldError] = useState<string | undefined>(undefined);
   // Ids of adds that failed or asked about a duplicate, by what was sent: a retry of the same item
@@ -78,20 +83,12 @@ export function QuickAdd({
   const retryIds = useRef(new Map<string, string>());
   const [duplicate, setDuplicate] = useState<Pending | null>(null);
   const texts = useShoppingTexts({ byId: new Map(), selfId: null });
-  // Optional details (quantity, unit, category) stay hidden until asked for; the default entry is
-  // only a name. A category chosen for one item is kept for the next, as list context.
-  const [details, setDetails] = useState(false);
-  const [quantity, setQuantity] = useState("");
-  const [unit, setUnit] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [quantityError, setQuantityError] = useState<string | undefined>(undefined);
 
-  // The fields were cleared when the add started; give back what was typed, unless the person has
+  // The field was cleared when the add started; give back what was typed, unless the person has
   // already started on the next item.
   const restore = (pending: Pending) => {
-    setName((current) => (current === "" ? pending.value : current));
-    setQuantity((current) => (current === "" ? pending.rawQuantity : current));
-    setUnit((current) => (current === "" ? pending.rawUnit : current));
+    setName((current) => (current === "" ? pending.raw : current));
   };
 
   const add = useShoppingMutation(
@@ -133,16 +130,17 @@ export function QuickAdd({
   );
 
   const send = (pending: Pending, allowDuplicate: boolean) => {
-    // Clear the fields at once, so the next item typed while this one saves cannot run into it.
+    // Clear the field at once, so the next item typed while this one saves cannot run into it.
     setName("");
-    setQuantity("");
-    setUnit("");
     add.mutate({ pending, allowDuplicate });
     input.current?.focus();
   };
 
   const submit = () => {
-    const parsed = itemNameSchema.safeParse(name);
+    const line = parseShoppingLine(name);
+    // A certain reading gives quantity (and unit) and name; otherwise the whole line is the name.
+    const read = line.quantity !== null && !line.uncertain ? line : null;
+    const parsed = itemNameSchema.safeParse(read?.name ?? name);
     if (!parsed.success) {
       setFieldError(message(parsed.error.issues[0]?.message));
       input.current?.focus();
@@ -150,113 +148,90 @@ export function QuickAdd({
     }
     setFieldError(undefined);
     const extra: { quantity?: string; unit?: string; categoryId?: string } = {};
-    if (details) {
-      if (quantity.trim() !== "") {
-        const parsedQuantity = parseShoppingQuantity(quantity);
-        if (parsedQuantity === null) {
-          setQuantityError(message("invalidQuantity"));
-          return;
-        }
-        extra.quantity = parsedQuantity;
-      }
-      const parsedUnit = unitSchema.safeParse(unit);
-      if (parsedUnit.success) {
-        if (extra.quantity === undefined) {
-          setQuantityError(message("unitNeedsQuantity"));
-          return;
-        }
-        extra.unit = parsedUnit.data;
-      }
-      if (categoryId !== "") extra.categoryId = categoryId;
+    if (read?.quantity) {
+      extra.quantity = read.quantity;
+      if (read.unit) extra.unit = read.unit;
     }
-    setQuantityError(undefined);
+    if (categoryId !== "") extra.categoryId = categoryId;
     setDuplicate(null);
-    send({ value: parsed.data, extra, rawQuantity: quantity, rawUnit: unit }, false);
+    send({ value: parsed.data, extra, raw: name }, false);
   };
+
+  // What the line will become, shown while typing a quantity so "2 milk" is never a surprise.
+  const preview = (() => {
+    const line = parseShoppingLine(name);
+    if (line.quantity === null || line.uncertain) return null;
+    const amount = texts.amount(line.quantity, line.unit);
+    return amount === null ? null : `${amount} ${line.name}`;
+  })();
 
   return (
     <form
       noValidate
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-1"
       aria-label={t("quickAddLabel")}
       onSubmit={(event) => {
         event.preventDefault();
         submit();
       }}
     >
-      <div className="flex flex-wrap items-end gap-2">
-        <TextField
+      <div className="flex items-center gap-2">
+        <input
           ref={input}
-          label={t("quickAddField")}
-          className="min-w-0 flex-1"
+          type="text"
+          aria-label={t("quickAddField")}
+          placeholder={t("quickAddPlaceholder")}
+          className="min-h-11 min-w-0 flex-1 rounded-control border border-line bg-surface px-3 text-body text-fg placeholder:text-fg-muted"
           autoComplete="off"
+          enterKeyHint="done"
+          list={suggestions.length > 0 ? datalistId : undefined}
           value={name}
-          error={fieldError}
+          aria-invalid={fieldError ? true : undefined}
           aria-busy={add.busy}
           onChange={(event) => {
             setName(event.currentTarget.value);
+            setFieldError(undefined);
             setDuplicate(null);
           }}
           data-testid="shopping-quick-add"
         />
+        {categories.length > 0 ? (
+          <select
+            aria-label={t("fieldCategory")}
+            className="min-h-11 max-w-[40%] rounded-control border border-line bg-surface px-2 text-body text-fg"
+            value={categoryId}
+            onChange={(event) => {
+              setCategoryId(event.currentTarget.value);
+            }}
+            data-testid="shopping-quick-add-category"
+          >
+            <option value="">{t("uncategorized")}</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+        ) : null}
         <Button type="submit" data-testid="shopping-quick-add-submit">
           {t("add")}
         </Button>
       </div>
-      <div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-expanded={details}
-          onClick={() => {
-            setDetails((open) => !open);
-          }}
-          data-testid="shopping-quick-add-details"
-        >
-          {details ? t("quickAddHideDetails") : t("quickAddShowDetails")}
-        </Button>
-      </div>
-      {details ? (
-        <div className="grid gap-3 sm:grid-cols-3" data-testid="shopping-quick-add-extra">
-          <TextField
-            label={t("fieldQuantity")}
-            inputMode="decimal"
-            autoComplete="off"
-            value={quantity}
-            error={quantityError}
-            onChange={(event) => {
-              setQuantity(event.currentTarget.value);
-            }}
-            data-testid="shopping-quick-add-quantity"
-          />
-          <SelectField
-            label={t("fieldUnit")}
-            value={unit}
-            options={[
-              { value: "", label: t("unitNone") },
-              ...shoppingUnits.map((value) => ({ value, label: texts.unit(value) })),
-            ]}
-            onChange={(event) => {
-              setUnit(event.currentTarget.value);
-            }}
-            data-testid="shopping-quick-add-unit"
-          />
-          {categories.length > 0 ? (
-            <SelectField
-              label={t("fieldCategory")}
-              value={categoryId}
-              options={[
-                { value: "", label: t("uncategorized") },
-                ...categories.map((category) => ({ value: category.id, label: category.name })),
-              ]}
-              onChange={(event) => {
-                setCategoryId(event.currentTarget.value);
-              }}
-              data-testid="shopping-quick-add-category"
-            />
-          ) : null}
-        </div>
+      {suggestions.length > 0 ? (
+        <datalist id={datalistId}>
+          {suggestions.map((suggestion) => (
+            <option key={suggestion} value={suggestion} />
+          ))}
+        </datalist>
+      ) : null}
+      {fieldError ? (
+        <p className="text-helper text-danger" role="alert">
+          {fieldError}
+        </p>
+      ) : preview ? (
+        <p className="text-helper text-fg-muted" data-testid="shopping-quick-add-preview">
+          {t("quickAddPreview", { item: preview })}
+        </p>
       ) : null}
       {duplicate !== null ? (
         <FormAlert tone="info" announce>
