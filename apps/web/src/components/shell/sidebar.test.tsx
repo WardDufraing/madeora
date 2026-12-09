@@ -74,6 +74,11 @@ describe("Sidebar", () => {
     expect(screen.getByRole("heading", { name: "Shortcuts" })).toHaveClass("opacity-0");
   });
 
+  it("stacks the sidebar above page content so its tooltips are never covered", () => {
+    const { container } = renderWithIntl(<Sidebar initialState="collapsed" />);
+    expect(container.querySelector("aside")?.className).toMatch(/(^|\s)z-20(\s|$)/);
+  });
+
   it("shows the labels when expanded", () => {
     renderWithIntl(<Sidebar initialState="expanded" />);
     const label = within(screen.getByRole("link", { name: "Calendar" })).getByText("Calendar");

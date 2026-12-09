@@ -150,7 +150,9 @@ export function Sidebar({ initialState }: SidebarProps) {
       data-state={state}
       className={cx(
         // The padding never changes between states; only the width does, so nothing jumps.
-        "sticky top-0 hidden h-dvh shrink-0 p-3 md:flex",
+        "sticky top-0 z-20 hidden h-dvh shrink-0 p-3 md:flex",
+        // A sticky box is its own stacking context: without a z-index the tooltips inside it
+        // paint under positioned page content (e.g. buttons) beside the rail.
         "motion-safe:transition-[width] duration-(--md-duration-slow) ease-standard",
         collapsed ? "w-(--md-shell-sidebar-collapsed)" : "w-(--md-shell-sidebar-expanded)",
       )}
