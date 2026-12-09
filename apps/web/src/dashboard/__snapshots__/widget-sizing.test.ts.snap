@@ -1,0 +1,20 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`scroll rule snapshot > lists exactly the widgets that do not scroll 1`] = `
+[
+  "goal-progress",
+  "habit-insights",
+  "habit-progress",
+  "home-vacation",
+  "mini-ring",
+  "multi-ring",
+  "my-points",
+  "personal-points",
+  "photos",
+  "progress-overview",
+  "quick-actions",
+  "spotify",
+  "weather",
+  "welcome",
+]
+`;

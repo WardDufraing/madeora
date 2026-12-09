@@ -47,7 +47,7 @@ export function DashboardGrid({
   );
   // On a phone a widget that is at most half as wide as the tablet layout (3 of 6 columns) is a small
   // card and shares its row with the next one; a wider widget takes the full width.
-  // Widgets of dense, week-wide content (the habit strips) always take the full width.
+  // Widgets of dense, week-wide content (the habit strips, the weather's day row) always take the full width.
   const isSmall = (id: string): boolean => {
     const type = byId.get(id)?.type;
     if (type !== undefined && PHONE_WIDE.has(type)) return false;
@@ -96,7 +96,7 @@ export function DashboardGrid({
                 "[&:has([data-widget-empty=hide])]:hidden",
                 // On a phone a widget is as tall as its content: nothing is cut off, and nothing
                 // scrolls inside a card (the frame's body is the last child of its article).
-                "@max-[39.99rem]/dashboard:flex @max-[39.99rem]/dashboard:[&>article]:h-auto @max-[39.99rem]/dashboard:[&>article]:flex-1 @max-[39.99rem]/dashboard:[&>article>div:last-child]:overflow-visible",
+                "@max-[39.99rem]/dashboard:[&_[data-scaled-outer]]:[container-type:normal]! @max-[39.99rem]/dashboard:[&_[data-scaled-inner]]:w-full! @max-[39.99rem]/dashboard:flex @max-[39.99rem]/dashboard:[&>article]:h-auto @max-[39.99rem]/dashboard:[&>article]:flex-1 @max-[39.99rem]/dashboard:[&>article>div:last-child]:overflow-visible",
                 "@min-[640px]/dashboard:[grid-column:var(--dash-md-col)] @min-[640px]/dashboard:[grid-row:var(--dash-md-row)]",
                 "@min-[1024px]/dashboard:[grid-column:var(--dash-lg-col)] @min-[1024px]/dashboard:[grid-row:var(--dash-lg-row)]",
               )}

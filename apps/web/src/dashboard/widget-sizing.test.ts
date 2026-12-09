@@ -30,3 +30,12 @@ describe("isScrollableWidget", () => {
     expect(types.filter((type) => isScrollableWidget(type)).length).toBeGreaterThan(0);
   });
 });
+
+describe("scroll rule snapshot", () => {
+  it("lists exactly the widgets that do not scroll", () => {
+    const fixed = (Object.keys(widgetRegistry) as WidgetType[]).filter(
+      (t) => !isScrollableWidget(t),
+    );
+    expect(fixed.sort()).toMatchSnapshot();
+  });
+});

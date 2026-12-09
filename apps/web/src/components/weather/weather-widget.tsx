@@ -59,7 +59,7 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
   if (layout === "compact") {
     return (
       <ScaledBox ratio={weatherRatios.compact} testId="weather-widget">
-        <div className="flex h-full flex-col justify-center gap-[2cqw] pe-[9cqw]">
+        <div className="flex h-full flex-col justify-center gap-[2cqw] pe-[max(2rem,9cqw)]">
           <div className="flex min-w-0 items-center gap-[3cqw]">
             <WeatherIcon
               code={forecast.code}
@@ -68,14 +68,16 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
               className="shrink-0"
             />
             <p
-              className="min-w-0 truncate text-[7cqw] leading-tight font-semibold text-fg"
+              className="min-w-0 truncate text-[max(0.6875rem,7cqw)] leading-tight font-semibold text-fg"
               data-testid="weather-now"
             >
               <span>{degrees(forecast.temperature)}</span>{" "}
-              <span className="text-[4.5cqw] font-normal text-fg-muted">{kind(forecast.code)}</span>
+              <span className="text-[max(0.6875rem,4.5cqw)] font-normal text-fg-muted">
+                {kind(forecast.code)}
+              </span>
             </p>
           </div>
-          <p className="truncate text-[3.6cqw] text-fg-muted">
+          <p className="truncate text-[max(0.6875rem,3.6cqw)] text-fg-muted">
             {place.name} · {credit}
           </p>
         </div>
@@ -93,7 +95,9 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
             weatherTints[weatherKind(forecast.code)].panel,
           )}
         >
-          <p className="truncate pe-[9cqw] text-[3.6cqw] font-medium text-fg-muted">{place.name}</p>
+          <p className="truncate pe-[max(2rem,9cqw)] text-[max(0.6875rem,3.6cqw)] font-medium text-fg-muted">
+            {place.name}
+          </p>
           <div className="flex items-center gap-[3cqw]">
             <WeatherIcon
               code={forecast.code}
@@ -111,13 +115,21 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
                 {degrees(forecast.temperature)}
               </span>
               <span
-                className={cx("truncate text-fg-muted", week ? "text-[4.2cqw]" : "text-[5.5cqw]")}
+                className={cx(
+                  "truncate text-fg-muted",
+                  week ? "text-[max(0.6875rem,4.2cqw)]" : "text-[max(0.6875rem,5.5cqw)]",
+                )}
               >
                 {kind(forecast.code)}
               </span>
             </p>
           </div>
-          <p className={cx("line-clamp-2 text-fg-muted", week ? "text-[3.4cqw]" : "text-[4.2cqw]")}>
+          <p
+            className={cx(
+              "line-clamp-2 text-fg-muted",
+              week ? "text-[max(0.6875rem,3.4cqw)]" : "text-[max(0.6875rem,4.2cqw)]",
+            )}
+          >
             {t("weatherDetails", {
               feels: degrees(forecast.apparent),
               wind: Math.round(forecast.windKmh),
@@ -141,13 +153,17 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
           >
             {next.slice(0, WEEK_DAYS).map((day) => (
               <li key={day.date} className="flex min-w-0 flex-col items-center gap-[0.5cqw]">
-                <span className="text-[3.6cqw] text-fg-muted">
+                <span className="text-[max(0.6875rem,3.6cqw)] text-fg-muted">
                   {weekday.format(new Date(`${day.date}T12:00:00Z`))}
                 </span>
                 <WeatherIcon code={day.code} size="9cqw" className="shrink-0" />
                 <span className="sr-only">{kind(day.code)}</span>
-                <span className="text-[3.8cqw] font-medium tabular-nums">{degrees(day.high)}</span>
-                <span className="text-[3.4cqw] text-fg-muted tabular-nums">{degrees(day.low)}</span>
+                <span className="text-[max(0.6875rem,3.8cqw)] font-medium tabular-nums">
+                  {degrees(day.high)}
+                </span>
+                <span className="text-[max(0.6875rem,3.4cqw)] text-fg-muted tabular-nums">
+                  {degrees(day.low)}
+                </span>
               </li>
             ))}
           </ul>
