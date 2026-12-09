@@ -41,6 +41,7 @@ Inline edit only shows for people with edit rights on an active list and only fo
 ## Review follow-up
 
 Independent review: CHANGES_REQUIRED, 1 HIGH, 6 MEDIUM (`reviews/steps/shopping-list-rework-review.md`). Fixed:
+
 - HIGH-1: an untouched inline field now sends nothing (compared with the line it opened with), so names like "6 appels" or amounts like 1.125 kg are never rewritten by opening and leaving. Test added.
 - MEDIUM-1: the save sends the revision read when the field opened (a live change meanwhile answers conflict).
 - MEDIUM-2: focus returns to the item after Enter or Escape (tested).
@@ -48,4 +49,4 @@ Independent review: CHANGES_REQUIRED, 1 HIGH, 6 MEDIUM (`reviews/steps/shopping-
 - MEDIUM-4: the item button's name is its visible text; the edit hint is a description.
 - MEDIUM-6: leaving the field with an empty line drops the edit instead of pulling focus back (tested). Inline errors are linked with `aria-describedby`.
 - LOW: "Done" no longer announced twice.
-Kept by decision: MEDIUM-5 (quick add has an accessible name plus placeholder rather than a visible label, for compactness; matches Ward's ask for a minimal add line). Other LOWs noted, not changed.
+  Kept by decision: MEDIUM-5 (quick add has an accessible name plus placeholder rather than a visible label, for compactness; matches Ward's ask for a minimal add line). Other LOWs noted, not changed.
