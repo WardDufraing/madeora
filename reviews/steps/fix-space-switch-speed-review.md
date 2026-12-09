@@ -26,4 +26,5 @@ L4. `aria-busy` on a button and on the skeleton's `role="status"` has little/no 
 L5. Test/maintainability gaps: no test that pending clears on pathname change (the success path), none for same-page picks (H1), none for loading.tsx/PageSkeleton rendering; `currentHref` is declared after `onPick` that references it (works, but reorder for readability); the 12 s timeout is silent if a slow-but-successful navigation exceeds it (acceptable, document).
 
 ## Checks
+
 Requirements/done-condition: instant feedback and prefetch met; no refresh/navigation race on open; stuck-state not fully met (H1). Isolation/permissions: unchanged, URL-derived, server membership checks intact. Secrets/input validation: n/a. loading.tsx semantics: placed at (app) segment, wraps page and nested layouts in Suspense, shell/layout persist; fine. i18n: keys in both locales. Performance: fine apart from L3. Remaining risk: untested screen-reader behaviour of the status message.

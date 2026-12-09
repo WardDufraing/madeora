@@ -4,6 +4,7 @@ Ward: "switching from personal to home and back is very slow and sometimes doesn
 Model: Sonnet (client switcher + render pipeline; no auth/RLS logic changed).
 
 ## Causes found
+
 1. No `loading.tsx` anywhere: a switch left the old page frozen until the server finished the whole
    render (layout: 5 queries, then page waterfalls), with zero feedback.
 2. Opening the switcher always called `router.refresh()`, re-rendering the entire layout on every
@@ -13,6 +14,7 @@ Model: Sonnet (client switcher + render pipeline; no auth/RLS logic changed).
 4. No pending state: no indication a choice was registered; a failed navigation left no trace.
 
 ## Changes
+
 - `app/(app)/loading.tsx`: skeleton inside the shell, so the click answers instantly.
 - `context-switcher.tsx`: optimistic pending context (button shows the chosen name, `aria-busy`,
   sr-only status), auto-reverts after 12 s if the navigation never lands; prefetch all contexts on
@@ -22,15 +24,19 @@ Model: Sonnet (client switcher + render pipeline; no auth/RLS logic changed).
   revert after failed navigation.
 
 ## Not changed (deliberately)
+
 - `recordHomeVisit` stays awaited in the Home layout: `after()` cannot use `cookies()` in a Server
   Component, which the Supabase client needs.
 - Home layout/page query waterfalls left for a separate perf step (needs measuring).
 
 ## Checks run locally
+
 prettier, eslint (shell), tsc, vitest shell + i18n: pass. Full suite on CI.
 
 ## Review (reviews/steps/fix-space-switch-speed-review.md)
+
 Verdict CHANGES_REQUIRED (0 BLOCKER, 1 HIGH, 2 MEDIUM, 5 LOW). Fixed and verified locally, no second full review:
+
 - H1: no pending state when the picked page is the one already open; tests added (same page, success path).
 - M1: live status region moved out of the button (persistent sibling, filled on pick).
 - M2: Create/Join no longer shown as the "current context".
