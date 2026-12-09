@@ -13,4 +13,21 @@ describe("WidgetFrame", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Tasks" })).toBeInTheDocument();
     expect(screen.getByText("Body")).toBeInTheDocument();
   });
+
+  it("scrolls its body by default and clips it when the widget must not scroll", () => {
+    const { rerender } = render(
+      <WidgetFrame widget={{ title: "Tasks", unavailable: false }}>
+        <p>Body</p>
+      </WidgetFrame>,
+    );
+    expect(screen.getByText("Body").parentElement?.className).toContain("overflow-auto");
+    rerender(
+      <WidgetFrame widget={{ title: "Weather", unavailable: false }} scroll={false}>
+        <p>Body</p>
+      </WidgetFrame>,
+    );
+    const body = screen.getByText("Body").parentElement;
+    expect(body?.className).toContain("overflow-hidden");
+    expect(body?.className).not.toContain("overflow-auto");
+  });
 });

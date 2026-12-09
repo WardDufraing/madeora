@@ -94,7 +94,8 @@ export function WeatherIcon({
 }: {
   readonly code: number;
   readonly isDay?: boolean;
-  readonly size?: number;
+  /** Pixels, or a CSS length such as `14cqw` so the picture scales with its widget. */
+  readonly size?: number | string;
   readonly className?: string;
 }): ReactElement {
   const kind = weatherKind(code);
@@ -165,8 +166,9 @@ export function WeatherIcon({
   return (
     <svg
       viewBox="0 0 24 24"
-      width={size}
-      height={size}
+      {...(typeof size === "number"
+        ? { width: size, height: size }
+        : { style: { width: size, height: size } })}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"

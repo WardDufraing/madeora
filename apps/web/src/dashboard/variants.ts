@@ -28,9 +28,11 @@ export const widgetVariants: { readonly [T in WidgetType]?: WidgetVariants } = {
   weather: {
     defaultId: "week",
     options: {
-      compact: { lg: { w: 3, h: 2 }, md: { w: 3, h: 2 }, sm: { h: 2 } },
-      today: { lg: { w: 3, h: 3 }, md: { w: 3, h: 3 }, sm: { h: 3 } },
-      week: { lg: { w: 4, h: 5 }, md: { w: 3, h: 5 }, sm: { h: 5 } },
+      // Sized to the fixed ratio each layout keeps (see the weather widget), so the card has little
+      // empty space around it.
+      compact: { lg: { w: 4, h: 2 }, md: { w: 3, h: 2 }, sm: { h: 2 } },
+      today: { lg: { w: 4, h: 3 }, md: { w: 3, h: 3 }, sm: { h: 3 } },
+      week: { lg: { w: 6, h: 4 }, md: { w: 4, h: 4 }, sm: { h: 4 } },
     },
   },
   "upcoming-events": {

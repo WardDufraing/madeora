@@ -15,7 +15,12 @@ import type { WidgetEntry } from "@/dashboard/view-types";
  * up. Widgets follow the reading order of the phone layout (top to bottom) for keyboard and screen
  * reader users, whatever the screen size.
  */
-const PHONE_WIDE: ReadonlySet<string> = new Set(["habits", "habit-insights", "habit-progress"]);
+const PHONE_WIDE: ReadonlySet<string> = new Set([
+  "habits",
+  "habit-insights",
+  "habit-progress",
+  "weather",
+]);
 
 export function DashboardGrid({
   layout,
@@ -120,6 +125,7 @@ export function WidgetFrame({
   className,
   compact = false,
   bare = false,
+  scroll = true,
 }: {
   readonly widget: Pick<WidgetEntry, "title" | "unavailable">;
   readonly children: ReactNode;
@@ -134,6 +140,11 @@ export function WidgetFrame({
    * stays as the card's accessible name and a screen-reader-only heading.
    */
   readonly bare?: boolean;
+  /**
+   * Whether the body may scroll. Only list-like widgets (tasks, shopping …) do; any other widget
+   * fits its card and is clipped rather than given a scrollbar.
+   */
+  readonly scroll?: boolean;
 }) {
   return (
     // An article, not a region: a widget named like a part of the app (Notifications) must not add
@@ -141,8 +152,8 @@ export function WidgetFrame({
     <article
       aria-label={widget.title}
       className={cx(
-        // Not overflow-hidden: the widget menu may reach outside a small card. The body scrolls
-        // by itself, and nothing in the frame has a background that needs clipping.
+        // Not overflow-hidden: the widget menu may reach outside a small card. A list-like body scrolls
+        // by itself, any other body is clipped to the card, and nothing in the frame has a background that needs clipping.
         "@container/widget relative flex h-full flex-col rounded-card border border-line bg-surface text-fg shadow-raised has-[[aria-expanded=true]]:z-30",
         className,
       )}
@@ -165,7 +176,8 @@ export function WidgetFrame({
       )}
       <div
         className={cx(
-          "min-h-0 flex-1 overflow-auto px-4 pb-4 [overflow-wrap:anywhere] @min-[16rem]/widget:px-6 @min-[16rem]/widget:pb-6",
+          "min-h-0 flex-1 px-4 pb-4 [overflow-wrap:anywhere] @min-[16rem]/widget:px-6 @min-[16rem]/widget:pb-6",
+          scroll ? "overflow-auto" : "overflow-hidden",
           compact ? "pt-8" : bare ? "pt-4 @min-[16rem]/widget:pt-5" : "pt-3",
         )}
       >
