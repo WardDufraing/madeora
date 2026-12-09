@@ -4,7 +4,7 @@ import { ChevronDownIcon } from "@madeora/icons";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
+import { type MouseEvent, startTransition, useEffect, useId, useRef, useState } from "react";
 
 import { cx } from "@/components/ui/cx";
 import type { MyHome } from "@/homes/types";
@@ -16,6 +16,18 @@ export interface ContextSwitcherProps {
   /** The Homes the person belongs to now, sorted; `null` when they could not be loaded. */
   readonly homes: readonly MyHome[] | null;
 }
+
+/** The list is only asked for again on opening when it is older than this. */
+const LIST_MAX_AGE_MS = 60_000;
+/** A choice that has not arrived by now is shown as not made, so the button never lies for long. */
+const PENDING_TIMEOUT_MS = 12_000;
+
+interface PendingPick {
+  readonly href: string;
+  readonly name: string;
+}
+
+const homeHref = (home: MyHome) => `/homes/${home.id}`;
 
 const itemClass =
   "flex min-h-10 w-full items-center justify-between gap-3 rounded-control px-3 text-start text-body text-fg hover:bg-accent-subtle";
@@ -43,21 +55,45 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
   const homeId = homeIdFromPath(pathname);
   const current = homeId === null ? null : (homes?.find((home) => home.id === homeId) ?? null);
 
-  // Any navigation closes the list. Adjusted during render, as in MobileNav.
+  // The context just chosen, shown at once while the server renders its page (optimistic).
+  const [pending, setPending] = useState<PendingPick | null>(null);
+
+  // Any navigation closes the list and ends the pending choice. Adjusted during render, as in
+  // MobileNav.
   const [shownPath, setShownPath] = useState(pathname);
   if (pathname !== shownPath) {
     setShownPath(pathname);
     setOpen(false);
+    setPending(null);
   }
+
+  // A choice that never completes (a failed or superseded navigation) goes back to the real
+  // context instead of staying "opening" for ever.
+  useEffect(() => {
+    if (pending === null) return;
+    const timer = setTimeout(() => {
+      setPending(null);
+    }, PENDING_TIMEOUT_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [pending]);
 
   // A Home page this list does not know yet (just created, or joined in another tab): ask the
   // server for the current list once. The layout is not rendered again on navigation by itself.
   const refreshedFor = useRef<string | null>(null);
+  const listAskedAt = useRef<number | null>(null);
+  useEffect(() => {
+    listAskedAt.current ??= Date.now();
+  }, []);
   useEffect(() => {
     if (homeId === null || homes === null || current !== null) return;
     if (refreshedFor.current === homeId) return;
     refreshedFor.current = homeId;
-    router.refresh();
+    listAskedAt.current = Date.now();
+    startTransition(() => {
+      router.refresh();
+    });
   }, [homeId, homes, current, router]);
 
   // While open: a pointer press outside closes the list without moving focus, Escape closes it
@@ -93,17 +129,21 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
   // A context was chosen: the list closes and focus goes to the page, not to a link in the
   // hidden list, so keyboard users do not restart from the top (S09-L5). Not `defaultPrevented`:
   // Link prevents the default itself for a client navigation.
-  const onPick = (event: MouseEvent<HTMLAnchorElement>) => {
+  const onPick = (event: MouseEvent<HTMLAnchorElement>, target: PendingPick) => {
     if (event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     setOpen(false);
+    // Picking the context already shown changes nothing to wait for.
+    if (target.href !== currentHref) setPending(target);
     requestAnimationFrame(() => {
       document.getElementById("main")?.focus();
     });
   };
 
+  const currentHref = homeId === null ? "/?context=personal" : `/homes/${homeId}`;
   const currentName =
-    homeId === null ? t("personalContext") : (current?.name ?? t("unknownHomeContext"));
+    pending?.name ??
+    (homeId === null ? t("personalContext") : (current?.name ?? t("unknownHomeContext")));
 
   return (
     // Below `sm` the panel spans the header (positioned there) instead of this button, so it never
@@ -113,17 +153,38 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
         ref={button}
         type="button"
         aria-expanded={open}
+        aria-busy={pending !== null}
         aria-controls={panelId}
         onClick={() => {
-          // Opening asks the server for the current list too, so a Home joined or lost in
-          // another tab shows up without a full reload.
-          if (!open) router.refresh();
+          if (!open) {
+            // Warm the pages behind the list, so a choice shows its page at once.
+            for (const href of ["/?context=personal", ...(homes ?? []).map(homeHref)]) {
+              router.prefetch(href);
+            }
+            // A Home joined or lost in another tab shows up without a full reload, but only when
+            // the list is old: a refresh re-renders the whole layout and must not compete with the
+            // navigation that follows a quick choice.
+            if (
+              listAskedAt.current !== null &&
+              Date.now() - listAskedAt.current > LIST_MAX_AGE_MS
+            ) {
+              listAskedAt.current = Date.now();
+              startTransition(() => {
+                router.refresh();
+              });
+            }
+          }
           setOpen((value) => !value);
         }}
         className="flex min-h-11 max-w-[60vw] items-center gap-2 rounded-pill border border-line bg-surface px-4 text-body font-semibold text-fg shadow-selected hover:bg-accent-subtle sm:max-w-xs"
       >
         <span className="sr-only">{`${t("currentContext")}:`}</span>{" "}
         <bdi className="truncate">{currentName}</bdi>
+        {pending !== null ? (
+          <span role="status" className="sr-only">
+            {t("switchingTo", { name: pending.name })}
+          </span>
+        ) : null}
         <ChevronDownIcon
           size="sm"
           className={cx(
@@ -141,7 +202,9 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
           <ul className="flex flex-col gap-1">
             <li>
               <Link
-                onClick={onPick}
+                onClick={(event) => {
+                  onPick(event, { href: "/?context=personal", name: t("personalContext") });
+                }}
                 href="/?context=personal"
                 aria-current={homeId === null && pathname === "/" ? "page" : undefined}
                 className={cx(itemClass, homeId === null && "font-semibold")}
@@ -157,8 +220,10 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
             {homes?.map((home) => (
               <li key={home.id}>
                 <Link
-                  onClick={onPick}
-                  href={`/homes/${home.id}`}
+                  onClick={(event) => {
+                    onPick(event, { href: homeHref(home), name: home.name });
+                  }}
+                  href={homeHref(home)}
                   aria-current={pathname === `/homes/${home.id}` ? "page" : undefined}
                   className={cx(itemClass, home.id === homeId && "font-semibold")}
                 >
@@ -176,10 +241,22 @@ export function ContextSwitcher({ homes }: ContextSwitcherProps) {
             <p className="px-3 py-2 text-helper text-fg-muted">{t("homesUnavailable")}</p>
           ) : null}
           <div className="mt-1 border-t border-line pt-1">
-            <Link href="/homes/new" onClick={onPick} className={itemClass}>
+            <Link
+              href="/homes/new"
+              onClick={(event) => {
+                onPick(event, { href: "/homes/new", name: t("createHome") });
+              }}
+              className={itemClass}
+            >
               {t("createHome")}
             </Link>
-            <Link href="/homes/join" onClick={onPick} className={itemClass}>
+            <Link
+              href="/homes/join"
+              onClick={(event) => {
+                onPick(event, { href: "/homes/join", name: t("joinHome") });
+              }}
+              className={itemClass}
+            >
               {t("joinHome")}
             </Link>
           </div>
