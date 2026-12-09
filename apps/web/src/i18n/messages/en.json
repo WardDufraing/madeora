@@ -3,7 +3,6 @@
     "pageTitle": "{page} · Madeora"
   },
   "Shell": {
-    "loadingPage": "Loading the page…",
     "switchingTo": "Opening {name}…",
     "accountMenu": "Account menu",
     "signedInAs": "Signed in as {name}",

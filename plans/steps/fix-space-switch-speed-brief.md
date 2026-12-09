@@ -41,3 +41,10 @@ Verdict CHANGES_REQUIRED (0 BLOCKER, 1 HIGH, 2 MEDIUM, 5 LOW). Fixed and verifie
 - M1: live status region moved out of the button (persistent sibling, filled on pick).
 - M2: Create/Join no longer shown as the "current context".
 - L1: redundant startTransition removed; L5 tests added. L2-L4 left as low-risk (prefetch cost, aria-busy).
+
+## Loading boundary dropped (CI)
+
+A `loading.tsx` skeleton (first at `(app)`, then `homes/[homeId]`) streamed a heading-less, title-less
+placeholder first, which broke E2E status/heading/axe checks (404 as 200, no h1, no document title).
+Removed; instant feedback now comes from the optimistic switcher state, plus prefetch. A loading
+boundary with a proper heading/title can be a separate step.
