@@ -27,7 +27,14 @@ export async function GoalsWidget({
   if (list.status !== "ok") {
     return <ErrorState title={t("widgetFailedTitle")} description={t("widgetFailed")} />;
   }
-  return <GoalsWidgetBody home={home} initialList={list.value} count={config.count} />;
+  return (
+    <GoalsWidgetBody
+      home={home}
+      initialList={list.value}
+      count={config.count}
+      layout={config.layout}
+    />
+  );
 }
 
 /**

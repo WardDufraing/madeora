@@ -1,15 +1,18 @@
-import { getTranslations } from "next-intl/server";
+import { WarningIcon } from "@madeora/icons";
+import { useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { readUpcoming } from "@/calendar/data";
 import { calendarHref, clockTime, newEventPath, occurrencePath } from "@/calendar/format";
-import { GoogleWarnings } from "@/components/google-calendar/google-warnings";
 import { WidgetEmpty } from "@/components/dashboard/widget-empty";
 import { ErrorState } from "@/components/ui/states";
 import type { WidgetConfigs } from "@/dashboard/widgets";
 import type { DateTimeFormats } from "@/invitations/format";
 import { getHomeDirectory } from "@/members/directory";
-import { formatTaskDate } from "@/tasks/format";
+import { settingsPath } from "@/google-calendar/schema";
+import type { GoogleWarning } from "@/google-calendar/shapes";
+import { isoDate } from "@/preferences/regional";
 
 /**
  * The Upcoming events widget (S32; PS L427): the next occurrences of its context within the chosen
@@ -54,7 +57,7 @@ export async function UpcomingEventsWidget({
     // A Google calendar that is not up to date is named even here: "nothing ahead" may not be true.
     return (
       <div className="flex flex-col gap-3">
-        <GoogleWarnings warnings={value.googleWarnings} names={names} formats={formats} compact />
+        <SyncHint warnings={value.googleWarnings} />
         <WidgetEmpty
           // A stale Google calendar warning must stay visible, so then it never hides.
           mode={
@@ -69,42 +72,105 @@ export async function UpcomingEventsWidget({
       </div>
     );
   }
-  const date = (day: string) => formatTaskDate(day, formats);
+  const locale = await getLocale();
+  const compact = config.layout === "compact";
+  const today = isoDate(new Date(), value.timezone);
+  const tomorrow = isoDate(new Date(new Date(`${today}T12:00:00Z`).getTime() + 86_400_000), "UTC");
+  const dayLabel = (day: string) =>
+    day === today
+      ? t("upcomingToday")
+      : day === tomorrow
+        ? t("upcomingTomorrow")
+        : new Intl.DateTimeFormat(locale, {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            timeZone: "UTC",
+          }).format(new Date(`${day}T12:00:00Z`));
+  const groups: { day: string; items: typeof value.occurrences }[] = [];
+  for (const occurrence of value.occurrences) {
+    const last = groups[groups.length - 1];
+    if (last && last.day === occurrence.from) last.items = [...last.items, occurrence];
+    else groups.push({ day: occurrence.from, items: [occurrence] });
+  }
+  const row = (occurrence: (typeof value.occurrences)[number]) => {
+    const time =
+      occurrence.allDay || !occurrence.startsAt
+        ? t("upcomingAllDayShort")
+        : clockTime(occurrence.startsAt, value.timezone, formats);
+    const sharedName = occurrence.sharedBy ? names.get(occurrence.sharedBy) : null;
+    // One quiet second line, only for what is unusual: where it is, who shared it, a pending change.
+    const detail = [
+      occurrence.location,
+      occurrence.googleState ? t(`googleState_${occurrence.googleState}`) : null,
+      occurrence.kind === "shared"
+        ? sharedName
+          ? t("sharedBy", { name: sharedName })
+          : t("sharedByFormer")
+        : null,
+    ]
+      .filter((part): part is string => Boolean(part))
+      .join(" · ");
+    return (
+      <li key={`${occurrence.eventId}:${occurrence.on ?? ""}`}>
+        <Link
+          href={occurrencePath(homeId, occurrence)}
+          className="flex items-start gap-3 rounded-control py-1.5 hover:bg-accent-subtle"
+        >
+          <span className="w-14 shrink-0 pt-0.5 text-helper text-fg-muted tabular-nums">
+            {compact ? (
+              <>
+                <span className="sr-only">{dayLabel(occurrence.from)}, </span>
+                {occurrence.from === today || occurrence.from === tomorrow
+                  ? time
+                  : new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(
+                      new Date(`${occurrence.from}T12:00:00Z`),
+                    )}
+              </>
+            ) : (
+              time
+            )}
+          </span>
+          <span
+            aria-hidden="true"
+            className={`mt-2 size-2 shrink-0 rounded-full ${occurrence.source === "google" ? "bg-info" : "bg-accent"}`}
+          />
+          <span className="flex min-w-0 flex-col">
+            <bdi className="text-body font-medium text-fg">
+              {occurrence.title || t("untitledGoogle")}
+            </bdi>
+            {!compact && detail ? (
+              <span className="text-helper text-fg-muted">{detail}</span>
+            ) : null}
+            {occurrence.source === "google" ? (
+              <span className="sr-only">
+                {t("fromGoogle", { calendar: occurrence.calendar ?? "" })}
+              </span>
+            ) : null}
+          </span>
+        </Link>
+      </li>
+    );
+  };
   return (
-    <div className="flex flex-col gap-3">
-      <GoogleWarnings warnings={value.googleWarnings} names={names} formats={formats} compact />
-      <ul className="flex flex-col gap-2" data-testid="upcoming-events">
-        {value.occurrences.map((occurrence) => {
-          const when =
-            occurrence.allDay || !occurrence.startsAt
-              ? t("upcomingAllDay", { date: date(occurrence.from) })
-              : t("upcomingTimed", {
-                  date: date(occurrence.from),
-                  time: clockTime(occurrence.startsAt, value.timezone, formats),
-                });
-          const sharedName = occurrence.sharedBy ? names.get(occurrence.sharedBy) : null;
-          return (
-            <li key={`${occurrence.eventId}:${occurrence.on ?? ""}`} className="text-body">
-              <Link
-                href={occurrencePath(homeId, occurrence)}
-                className="flex flex-col underline-offset-2 hover:underline"
-              >
-                <bdi className="font-medium text-fg">{occurrence.title || t("untitledGoogle")}</bdi>
-                <span className="text-helper text-fg-muted">
-                  {when}
-                  {occurrence.source === "google"
-                    ? ` · ${t("fromGoogle", { calendar: occurrence.calendar ?? "" })}`
-                    : ""}
-                  {occurrence.googleState ? ` · ${t(`googleState_${occurrence.googleState}`)}` : ""}
-                  {occurrence.kind === "shared"
-                    ? ` · ${sharedName ? t("sharedBy", { name: sharedName }) : t("sharedByFormer")}`
-                    : ""}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+    <div className="flex flex-col gap-4">
+      <SyncHint warnings={value.googleWarnings} />
+      {compact ? (
+        <ul className="flex flex-col" data-testid="upcoming-events">
+          {value.occurrences.map(row)}
+        </ul>
+      ) : (
+        <div className="flex flex-col gap-4" data-testid="upcoming-events">
+          {groups.map((group) => (
+            <section key={group.day} className="flex flex-col gap-1">
+              <h3 className="text-helper font-semibold tracking-wide text-fg-muted uppercase">
+                {dayLabel(group.day)}
+              </h3>
+              <ul className="flex flex-col">{group.items.map(row)}</ul>
+            </section>
+          ))}
+        </div>
+      )}
       <div className="flex flex-wrap gap-x-6 gap-y-2">
         {value.more ? (
           <Link href={calendarHref(homeId, "agenda")} className="text-body link-action">
@@ -114,5 +180,36 @@ export async function UpcomingEventsWidget({
         {add}
       </div>
     </div>
+  );
+}
+
+/**
+ * A calendar that is not up to date is never shown as synced, but it is one quiet line here, not a
+ * warning box: the details (which calendar, since when, why) are in the calendar and its settings.
+ */
+function SyncHint({ warnings }: { readonly warnings: readonly GoogleWarning[] }) {
+  const t = useTranslations("Calendar");
+  // Syncing is normal and says nothing; only a calendar that is behind or broken is worth a line.
+  if (!warnings.some((warning) => warning.state !== "syncing")) return null;
+  const own = warnings.some((warning) => warning.own && warning.state !== "syncing");
+  return (
+    <p
+      className="flex items-center gap-2 text-helper text-warning"
+      role="status"
+      data-testid="google-warnings"
+    >
+      <WarningIcon size="sm" />
+      <span>
+        {t("upcomingSyncHint")}
+        {own ? (
+          <>
+            {" "}
+            <Link href={settingsPath} className="link-action">
+              {t("upcomingSyncSettings")}
+            </Link>
+          </>
+        ) : null}
+      </span>
+    </p>
   );
 }

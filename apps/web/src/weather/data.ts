@@ -72,7 +72,7 @@ export async function readForecast(
     longitude: String(roundCoordinate(longitude)),
     current: "temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m",
     daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
-    forecast_days: "4",
+    forecast_days: "7",
     timezone: "auto",
     temperature_unit: unit,
     wind_speed_unit: "kmh",

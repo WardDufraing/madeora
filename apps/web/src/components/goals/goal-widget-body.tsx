@@ -15,6 +15,10 @@ import {
   type GoalSummary,
 } from "@/goals/api";
 import { goalKeys, goalsPath } from "@/goals/format";
+import { goalProgress } from "@madeora/domain/goals";
+import { toThousandths } from "@madeora/domain/habits";
+
+import { ProgressRing } from "@/components/dashboard/progress-ring";
 
 import { Failure } from "./goal-dialogs";
 import { GoalProgressMeter, GoalStatusLabel, ProgressForm } from "./goal-progress";
@@ -101,15 +105,78 @@ function GoalWidgetItem({ goal, home }: { readonly goal: GoalSummary; readonly h
   );
 }
 
+/** A measurable goal's progress as a whole percent and a 0-1 fraction; null for a completion goal. */
+function progressOf(goal: GoalSummary): { percent: number; fraction: number } | null {
+  if (goal.kind !== "measurable" || goal.target === null) return null;
+  const progress = goalProgress(toThousandths(goal.total), toThousandths(goal.target));
+  return { percent: progress.percent, fraction: progress.fraction };
+}
+
+/** One goal as a ring with its title (the "rings" layout). Read-only: the goal's page has the actions. */
+function GoalRingItem({ goal }: { readonly goal: GoalSummary }) {
+  const t = useTranslations("Goals");
+  const progress = progressOf(goal);
+  return (
+    <Link
+      href={goalsPath(goal.homeId, goal.id)}
+      className="flex flex-col items-center gap-1.5 rounded-control p-1 text-center hover:bg-accent-subtle"
+      data-testid="goal-widget-ring"
+    >
+      {progress ? (
+        <ProgressRing fraction={progress.fraction} size={64}>
+          <span className="text-helper">{t("percent", { percent: progress.percent })}</span>
+        </ProgressRing>
+      ) : (
+        <ProgressRing fraction={0} size={64} />
+      )}
+      <bdi className="line-clamp-2 text-helper font-medium text-fg">{goal.title}</bdi>
+      {progress ? null : <GoalStatusLabel goal={goal} />}
+    </Link>
+  );
+}
+
+/** One goal as a single line with a thin bar (the "compact" layout). */
+function GoalCompactRow({ goal }: { readonly goal: GoalSummary }) {
+  const t = useTranslations("Goals");
+  const progress = progressOf(goal);
+  return (
+    <Link
+      href={goalsPath(goal.homeId, goal.id)}
+      className="flex flex-col gap-1 rounded-control py-1 hover:bg-accent-subtle"
+      data-testid="goal-widget-row"
+    >
+      <span className="flex items-baseline justify-between gap-3">
+        <bdi className="min-w-0 truncate text-body font-medium text-fg">{goal.title}</bdi>
+        <span className="shrink-0 text-helper text-fg-muted tabular-nums">
+          {progress ? t("percent", { percent: progress.percent }) : <GoalStatusLabel goal={goal} />}
+        </span>
+      </span>
+      {progress ? (
+        <span
+          aria-hidden="true"
+          className="h-1.5 w-full overflow-hidden rounded-full border border-line-control bg-track"
+        >
+          <span
+            className="block h-full rounded-full bg-accent"
+            style={{ width: `${String(Math.round(progress.fraction * 100))}%` }}
+          />
+        </span>
+      ) : null}
+    </Link>
+  );
+}
+
 /** The Goals widget's body: the context's active goals, read again every minute. */
 export function GoalsWidgetBody({
   home,
   initialList,
   count,
+  layout = "list",
 }: {
   readonly home: WidgetHome;
   readonly initialList: GoalList;
   readonly count: number;
+  readonly layout?: "list" | "rings" | "compact";
 }) {
   const t = useTranslations("Goals");
   const homeId = home?.id ?? null;
@@ -130,10 +197,25 @@ export function GoalsWidgetBody({
   }
   return (
     <div className="flex flex-col gap-3">
-      <ul className="flex flex-col gap-4" data-testid="goals-widget">
+      <ul
+        className={
+          layout === "rings"
+            ? "grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2"
+            : layout === "compact"
+              ? "flex flex-col gap-1"
+              : "flex flex-col gap-4"
+        }
+        data-testid="goals-widget"
+      >
         {goals.map((goal) => (
           <li key={goal.id}>
-            <GoalWidgetItem goal={goal} home={home} />
+            {layout === "rings" ? (
+              <GoalRingItem goal={goal} />
+            ) : layout === "compact" ? (
+              <GoalCompactRow goal={goal} />
+            ) : (
+              <GoalWidgetItem goal={goal} home={home} />
+            )}
           </li>
         ))}
       </ul>

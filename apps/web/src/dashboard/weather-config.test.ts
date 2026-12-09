@@ -4,7 +4,7 @@ const { config } = widgetRegistry.weather;
 
 describe("weather widget config", () => {
   it("starts without a place, in Celsius", () => {
-    expect(config.parse({})).toEqual({ place: null, unit: "celsius" });
+    expect(config.parse({})).toEqual({ layout: "week", place: null, unit: "celsius" });
   });
 
   it("accepts a named place and refuses impossible coordinates, odd units and extra keys", () => {

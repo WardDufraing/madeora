@@ -138,7 +138,7 @@ async function WelcomeBody({
         : t("greeting");
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-section-title font-semibold text-fg">{heading}</p>
+      <p className="pe-8 text-section-title font-semibold text-fg">{heading}</p>
       {config.showDate ? (
         <p className="text-body text-fg-muted">
           <time dateTime={isoDate(now, timeZone)} data-time-zone={timeZone} data-testid="today">

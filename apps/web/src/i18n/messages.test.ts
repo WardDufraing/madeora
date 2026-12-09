@@ -15,6 +15,8 @@ import {
 } from "@/activity/catalogue";
 import { choreStateKey } from "@/chores/calendar";
 import { weatherKinds } from "@/weather/codes";
+import { variantIds } from "@/dashboard/variants";
+import { widgetTypes } from "@/dashboard/widgets";
 import { stateKey } from "@/components/recovery/recovery-state-text";
 import { staffStateKey } from "@/components/recovery/staff-state-label";
 import { primaryNav, secondaryNav } from "@/components/shell/nav-items";
@@ -333,6 +335,8 @@ describe("message dictionaries", () => {
       Dashboard: [
         // Weather widget: the wording of each kind of weather, chosen from the forecast's code.
         ...withPrefix("weatherKind.", [...weatherKinds]),
+        // Widget layout variants: each declared layout is named in the picker (variants.ts).
+        ...widgetTypes.flatMap((type) => variantIds(type).map((id) => `variant_${type}_${id}`)),
         ...withPrefix("settingEmptyState_", ["full", "compact", "hide"]),
         ...withPrefix("settingPointsView_", ["mine", "shared"]),
         ...withPrefix("settingLeaderboardPeriod_", ["default", "week", "month", "all"]),
