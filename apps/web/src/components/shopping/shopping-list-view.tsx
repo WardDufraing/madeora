@@ -350,11 +350,7 @@ function ItemRow({
         }}
         data-testid="shopping-item-check"
       />
-      <InlineEdit
-        item={item}
-        canEdit={rights.edit && !done}
-        label={t("inlineEditItem", { name: item.name })}
-      >
+      <InlineEdit item={item} canEdit={rights.edit && !done} label={t("inlineEditItem")}>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className={done ? "text-body text-fg-muted line-through" : "text-body text-fg"}>
             {done ? <span className="sr-only">{t("doneLabel")} </span> : null}
@@ -377,11 +373,7 @@ function ItemRow({
           ) : null}
         </span>
       </InlineEdit>
-      {done ? (
-        <span className="sr-only" data-testid="shopping-item-done">
-          {t("doneLabel")}
-        </span>
-      ) : null}
+      {done ? <span hidden data-testid="shopping-item-done" /> : null}
       {done && rights.check ? (
         <Button
           variant="ghost"

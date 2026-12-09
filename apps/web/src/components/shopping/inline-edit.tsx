@@ -65,45 +65,78 @@ export function InlineEdit({
   const [value, setValue] = useState("");
   const [fieldError, setFieldError] = useState<string | undefined>(undefined);
   const input = useRef<HTMLInputElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const finished = useRef(false);
+  // What the field opened with and the revision it was read at: an untouched field sends nothing,
+  // and someone else's change made while the field was open answers conflict instead of being
+  // overwritten.
+  const opened = useRef({ line: "", revision: item.revision });
+  // The line of a save that failed, offered again when the field is reopened.
+  const failedLine = useRef<string | null>(null);
+  const returnFocus = useRef(false);
 
   const save = useShoppingMutation(
     `shopping-item:${item.id}`,
-    (next: { name: string; quantity: string | null; unit: ShoppingUnit | null }) =>
+    (next: { name: string; quantity: string | null; unit: ShoppingUnit | null; line: string }) =>
       sendShoppingRequest<object>("PATCH", shoppingItemEndpoint(item.id), {
-        revision: item.revision,
-        ...next,
+        revision: opened.current.revision,
+        name: next.name,
+        quantity: next.quantity,
+        unit: next.unit,
         packaging: item.packaging,
         notes: item.notes,
         categoryId: item.categoryId,
+      }).catch((error: unknown) => {
+        failedLine.current = next.line;
+        throw error;
       }),
+    () => {
+      failedLine.current = null;
+    },
   );
 
   // Move focus into the field when it opens (the person just pressed the item's text).
   useEffect(() => {
     if (editing) input.current?.focus();
   }, [editing]);
+  // Give focus back to the item after Enter or Escape, so the keyboard stays in the list.
+  useEffect(() => {
+    if (!editing && returnFocus.current) {
+      returnFocus.current = false;
+      button.current?.focus();
+    }
+  }, [editing]);
 
   if (!canEdit) return <>{children}</>;
 
-  const close = () => {
+  const close = (fromKeyboard: boolean) => {
     finished.current = true;
     setEditing(false);
     setFieldError(undefined);
+    returnFocus.current = fromKeyboard;
   };
-  const commit = () => {
+  /** Enter saves; leaving the field saves too, but an invalid line is then dropped, not forced. */
+  const commit = (fromKeyboard: boolean) => {
     if (finished.current) return;
+    // Untouched: send nothing. The item-to-line reading is not lossless for every name.
+    if (value === opened.current.line) {
+      close(fromKeyboard);
+      return;
+    }
     const next = readLine(value, item.unit);
     const parsed = itemNameSchema.safeParse(next.name);
     if (!parsed.success) {
+      if (!fromKeyboard) {
+        close(false);
+        return;
+      }
       setFieldError(message(parsed.error.issues[0]?.message));
-      input.current?.focus();
       return;
     }
     const unchanged =
       parsed.data === item.name && next.quantity === item.quantity && next.unit === item.unit;
-    close();
-    if (!unchanged) save.mutate({ ...next, name: parsed.data });
+    close(fromKeyboard);
+    if (!unchanged) save.mutate({ ...next, name: parsed.data, line: value });
   };
 
   if (editing) {
@@ -116,6 +149,7 @@ export function InlineEdit({
           enterKeyHint="done"
           aria-label={t("inlineEditField", { name: item.name })}
           aria-invalid={fieldError ? true : undefined}
+          aria-describedby={fieldError ? `${item.id}-inline-error` : undefined}
           className="min-h-9 w-full rounded-control border border-accent bg-surface px-2 text-body text-fg"
           value={value}
           onChange={(event) => {
@@ -128,17 +162,19 @@ export function InlineEdit({
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.preventDefault();
-              commit();
+              commit(true);
             } else if (event.key === "Escape") {
               event.preventDefault();
-              close();
+              close(true);
             }
           }}
-          onBlur={commit}
+          onBlur={() => {
+            commit(false);
+          }}
           data-testid="shopping-item-inline-input"
         />
         {fieldError ? (
-          <span className="text-helper text-danger" role="alert">
+          <span id={`${item.id}-inline-error`} className="text-helper text-danger" role="alert">
             {fieldError}
           </span>
         ) : null}
@@ -148,17 +184,23 @@ export function InlineEdit({
   return (
     <>
       <button
+        ref={button}
         type="button"
         className="min-w-0 flex-1 cursor-text rounded-control py-1 text-start hover:bg-surface-sunken focus-visible:outline-2"
-        aria-label={label}
+        aria-describedby={`${item.id}-inline-hint`}
         onClick={() => {
+          const line = editLine(item, locale);
           finished.current = false;
-          setValue(editLine(item, locale));
+          opened.current = { line, revision: item.revision };
+          setValue(failedLine.current ?? line);
           setEditing(true);
         }}
         data-testid="shopping-item-text"
       >
         {children}
+        <span id={`${item.id}-inline-hint`} className="sr-only">
+          {label}
+        </span>
       </button>
       {save.error ? (
         <span className="w-full text-helper text-danger" role="alert">

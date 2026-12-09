@@ -4677,7 +4677,7 @@
     "progress": "{remaining} of {total} left to buy",
     "quickAddPlaceholder": "Add an item, e.g. 2 milk",
     "quickAddPreview": "Will add: {item}",
-    "inlineEditItem": "Edit {name} in place",
+    "inlineEditItem": "Press to edit in place",
     "inlineEditField": "Edit {name}. Enter saves, Escape cancels.",
     "moreItem": "More options for {name}",
     "switcherLabel": "Shopping lists",

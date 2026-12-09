@@ -4677,7 +4677,7 @@
     "progress": "Nog {remaining} van {total} te kopen",
     "quickAddPlaceholder": "Voeg een item toe, bijv. 2 melk",
     "quickAddPreview": "Wordt toegevoegd: {item}",
-    "inlineEditItem": "{name} ter plekke bewerken",
+    "inlineEditItem": "Druk om ter plekke te bewerken",
     "inlineEditField": "{name} bewerken. Enter bewaart, Escape annuleert.",
     "moreItem": "Meer opties voor {name}",
     "switcherLabel": "Boodschappenlijsten",

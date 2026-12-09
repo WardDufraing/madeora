@@ -558,6 +558,44 @@ describe("inline editing", () => {
     expect(screen.queryByTestId("shopping-item-text")).not.toBeInTheDocument();
   });
 
+  it("sends nothing for an untouched field, even when the line would read differently", async () => {
+    const user = userEvent.setup();
+    render(
+      <ShoppingListView
+        list={list({
+          items: [
+            item({ id: MILK, name: "Potatoes", quantity: "1.125", unit: "kg" }),
+            item({ id: BREAD, name: "6 appels", position: 2 }),
+          ],
+        })}
+        homeId={HOME}
+        members={members}
+        formats={formats}
+        today="2026-10-28"
+      />,
+    );
+    for (const row of screen.getAllByTestId("shopping-item")) {
+      await user.click(within(row).getByTestId("shopping-item-text"));
+      await user.keyboard("{Enter}");
+      // Focus goes back to the item after Enter.
+      expect(within(row).getByTestId("shopping-item-text")).toHaveFocus();
+      await user.click(within(row).getByTestId("shopping-item-text"));
+      await user.click(document.body);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("drops an empty line on leaving the field instead of trapping focus", async () => {
+    const user = userEvent.setup();
+    view();
+    const row = screen.getAllByTestId("shopping-item")[1] as HTMLElement;
+    await user.click(within(row).getByTestId("shopping-item-text"));
+    await user.clear(within(row).getByTestId("shopping-item-inline-input"));
+    await user.click(document.body);
+    expect(within(row).queryByTestId("shopping-item-inline-input")).not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("offers recently bought items that are not on the list as suggestions", () => {
     const { container } = view();
     const options = [...container.querySelectorAll("datalist option")].map((o) =>
