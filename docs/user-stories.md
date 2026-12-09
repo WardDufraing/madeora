@@ -132,7 +132,6 @@ As a dashboard owner, I want to configure available widgets and templates so the
 - Widget, draft, template, history and suggestion actions stay within the named Personal space, Home and view; a personal-only widget is never accepted into a Home layout, and a foreign or former Home is not revealed.
 - Empty, loading, unavailable and conflict states are understandable.
 
-
 ### US-052 — Show weather for a chosen place
 
 As a dashboard owner, I want a weather forecast for a place I choose so I can plan without exposing a precise address.
