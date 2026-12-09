@@ -98,6 +98,26 @@ Follow [Google Calendar setup](google-calendar-setup.md). This is separate from 
 
 Check: the Google project has no billing account, the callback exactly matches the canonical production URL, all three variables are present and secret in both runtimes, and Trigger.dev lists `google-calendar-sync`. If the integration is not enabled for the release, leave all three variables unset.
 
+## 7A. Spotify widget (when enabled for the release)
+
+Follow [Spotify setup](spotify-setup.md). The web app uses one owner-controlled Spotify developer app; Trigger.dev does not use these credentials.
+
+1. Create the Spotify app without billing, enable the Web API and register exactly `https://www.madeora.studio/api/v1/integrations/spotify/callback`.
+2. Add every permitted Spotify account in the app's User Management. Development mode is limited to five users, the app owner must have Premium, and playback controls require Premium for the connected user.
+3. Generate a production-only 32-byte base64 encryption key with `openssl rand -base64 32`. Changing it makes stored refresh tokens unreadable and requires every person to reconnect.
+4. Put `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_TOKEN_KEY` in Vercel Production only. Mark the secret and token key Sensitive, leave all three unset in previews, and redeploy after adding or rotating them.
+5. Apply `20261225090000_spotify.sql` before enabling the integration.
+
+Check: the callback matches exactly, all three production variables are present together, the intended accounts are admitted in Spotify, and no billing prompt or extended-quota assumption was accepted. If Spotify is not enabled for the release, leave all three variables unset.
+
+## 7B. Weather widget
+
+The Weather widget calls Open-Meteo's fixed forecast and geocoding hosts through the Madeora server. It needs no provider account, API key, environment variable or browser geolocation. Forecast requests use only the selected place's coordinates rounded to two decimals, forecasts are cached for 15 minutes, place searches for one day, and the widget displays the required attribution.
+
+Before each release, confirm the [provider cost register](provider-cost-register.md) still permits the intended non-commercial traffic and that the free-plan limits remain suitable. Commercial use or higher volume requires a separate provider/budget decision; do not silently add billing.
+
+Check: no weather credential is configured, a place search and forecast work from Production, the attribution link is visible, and provider failure produces the documented unavailable state without blocking the rest of the dashboard.
+
 ## 8. File storage (Cloudflare R2)
 
 Follow [file storage setup](file-storage.md) to create the R2 bucket and a bucket-scoped access key. The production web app and background jobs must use the same production bucket configuration; use different credentials/buckets for other environments.
@@ -155,8 +175,11 @@ In Vercel project `madeora` → **Settings → Environment Variables**, ensure v
 | `GOOGLE_CALENDAR_CLIENT_ID`            | production Calendar OAuth client ID when the integration is enabled                                                    |
 | `GOOGLE_CALENDAR_CLIENT_SECRET`        | production Calendar OAuth client secret; Sensitive and server-only                                                     |
 | `GOOGLE_CALENDAR_TOKEN_KEY`            | production 32-byte base64 token key; Sensitive, server-only, and identical to Trigger.dev Production                   |
+| `SPOTIFY_CLIENT_ID`                    | production Spotify developer-app client ID when the widget is enabled                                                  |
+| `SPOTIFY_CLIENT_SECRET`                | production Spotify client secret; Sensitive and server-only                                                            |
+| `SPOTIFY_TOKEN_KEY`                    | production 32-byte base64 token key; Sensitive, server-only, and unique to Production                                  |
 
-Do not set `EMAIL_FROM`, `RESEND_API_KEY`, Trigger.dev tokens, database passwords, Turnstile secret keys, or Google sign-in OAuth client secrets in Vercel. The separate Google Calendar client secret and token key belong in Vercel only because its server routes perform that integration; keep them Sensitive and server-only. Do not expose the Supabase secret key using a `NEXT_PUBLIC_` name.
+Do not set `EMAIL_FROM`, `RESEND_API_KEY`, Trigger.dev tokens, database passwords, Turnstile secret keys, or Google sign-in OAuth client secrets in Vercel. The separate Google Calendar and Spotify client secrets and token keys belong in Vercel only because server routes perform those integrations; keep them Sensitive and server-only. Do not expose the Supabase secret key or any provider secret using a `NEXT_PUBLIC_` name.
 
 Leave `NODE_USE_ENV_PROXY` unset. Recipe URL import validates and pins a public destination address itself; enabling Node's environment-proxy support could bypass that SSRF control.
 
@@ -172,7 +195,7 @@ Check the verification queries in [Supabase migrations](supabase-migrations.md) 
 
 1. Complete the applicable [release-readiness checklist](release-readiness.md), including the demo-only/real-data gate, provider limits and migration/back-up decision.
 2. Confirm the required Supabase migrations have been applied and the database verification checks pass.
-3. Confirm Turnstile, domain, environment variables and any enabled Google sign-in, Google Calendar, email, storage and job integrations are configured.
+3. Confirm Turnstile, domain, environment variables, the weather-provider check and any enabled Google sign-in, Google Calendar, Spotify, email, storage and job integrations are configured.
 4. Open the release PR from `main` into `production` using [the release procedure](github-setup.md#d-how-a-release-works-production-deploys-since-s06b-adr-0008).
 5. Review the exact diff and commits, wait for every check including **Release source**, then merge the PR.
 6. In Vercel → **Deployments**, confirm the `production` deployment is **Ready** and **Current**.
@@ -190,6 +213,8 @@ Use a private browser window and the canonical production URL.
 - Verify Settings → Security end to end with a production test account: enroll TOTP and save recovery codes; sign in with the second factor; trust and then revoke the browser; revoke another session; change the password after reauthentication; confirm a backup email; and confirm a revoked session is refused on its next protected request.
 - If Google sign-in is enabled, complete one Google sign-in and verify the linked method in Settings.
 - If Google Calendar is enabled, connect a production test user, verify an inbound event appears, create or edit one event from Madeora, run Sync now, and confirm it reaches Google. Verify an unshared calendar and a Google-private event reveal nothing in a Home.
+- Add Weather to a disposable personal dashboard and a test Home dashboard, select a city, switch units and verify the current/three-day forecast and Open-Meteo attribution. Confirm it cannot be configured as a source-Home widget.
+- If Spotify is enabled, connect an admitted adult test account, add the widget to its personal dashboard, verify now-playing and previous/play-pause/next, then disconnect it. Confirm the widget is rejected from a Home dashboard and unavailable to a child or Household Display.
 - If storage is enabled, upload and read a profile picture and a photo-library image; check quota accounting, album sharing/access, derivatives, trash recovery, and that files remain private.
 - If privacy exports are enabled, request and download a personal export after reauthentication; verify the private ZIP contains its manifest and expected selected categories. Grant `exportHomeData` to a production test member, verify only permitted Home data can be exported, then revoke it and confirm further build/download access ends.
 - With synthetic production test data, copy a personal recipe or album into a Home through both a direct and approval-required path; confirm the destination is independent, file copies remain private, and revoking access ends a pending request.
@@ -213,9 +238,9 @@ Use a private browser window and the canonical production URL.
 - **Deletion and Home copies:** monitor `home-copy-files` plus the hourly `purge_due_deletions` and `sweep_home_copies` work. Review recorded purge/copy errors and retry through the documented job recovery flow; never manually delete source objects or bypass the 30-day account/Home recovery period.
 - **Household Displays:** review last-seen status for shared devices, revoke lost or replaced displays promptly, and confirm privacy lock and action settings after layout changes. A display is a restricted device identity, not a Home member.
 - **Ora:** recheck permission-filtered overviews, guided-action confirmation/undo, remembered destinations and celebration claims after module or permission changes. The seven-day interaction history is hidden by age and purged on later writes; celebration claims are ledger-based and membership-scoped. Ora has no separate external AI provider, scheduler or secret in the current implementation.
-- **Costs and limits:** review [provider cost register](provider-cost-register.md), including Vercel commercial-use limits, Supabase quotas, Resend email quotas, Trigger.dev usage and Cloudflare R2 billing.
+- **Costs and limits:** review [provider cost register](provider-cost-register.md), including Vercel commercial-use limits, Supabase quotas, Resend email quotas, Trigger.dev usage, Cloudflare R2 billing, Open-Meteo non-commercial request limits and Spotify's five-user Development-mode cap.
 - **Release and service runbooks:** [release readiness](release-readiness.md), [email](email-setup.md), [file storage](file-storage.md), [background jobs](background-jobs.md), [staff operations](staff-operations.md), [Google sign-in](google-sign-in-setup.md), [Google Calendar](google-calendar-setup.md), and [adult account security](adult-security-setup.md).
 
 ## Never put these in Git, chat or browser-visible variables
 
-Supabase database password or secret/service-role key, Turnstile secret, Resend API key, R2 secret access key, Trigger.dev access token, Google sign-in OAuth client secret, Google Calendar OAuth client secret, or Google Calendar token-encryption key. Store each secret only in the provider/environment named by its guide.
+Supabase database password or secret/service-role key, Turnstile secret, Resend API key, R2 secret access key, Trigger.dev access token, Google sign-in OAuth client secret, Google Calendar OAuth client secret or token-encryption key, Spotify client secret, or Spotify token-encryption key. Store each secret only in the provider/environment named by its guide.
