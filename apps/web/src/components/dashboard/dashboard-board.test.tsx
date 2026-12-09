@@ -362,6 +362,34 @@ describe("DashboardBoard edit mode", () => {
     expect(within(catalogue).getByRole("button", { name: "Add Personal tasks" })).toBeEnabled();
   });
 
+  it("shows a single source Home as plain text, not a control", async () => {
+    renderBoard();
+    const user = await openEditor();
+    await openGallery(user);
+    expect(screen.getByText("Which Home to show")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Which Home to show" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Thuis" })).toBeNull();
+  });
+
+  it("lets the person choose between several source Homes", async () => {
+    renderBoard({
+      sourceHomes: [
+        { id: HOME_ID, name: "Thuis" },
+        { id: "22222222-2222-4222-8222-222222222222", name: "Vakantiehuis" },
+      ],
+    });
+    const user = await openEditor();
+    await openGallery(user);
+    const group = screen.getByRole("group", { name: "Which Home to show" });
+    const first = within(group).getByRole("button", { name: "Thuis" });
+    const second = within(group).getByRole("button", { name: "Vakantiehuis" });
+    expect(first).toHaveAttribute("aria-pressed", "true");
+    expect(second).toHaveAttribute("aria-pressed", "false");
+    await user.click(second);
+    expect(first).toHaveAttribute("aria-pressed", "false");
+    expect(second).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("offers only the widgets a Home dashboard may hold", async () => {
     renderBoard({
       target: { kind: "home", homeId: HOME_ID },
