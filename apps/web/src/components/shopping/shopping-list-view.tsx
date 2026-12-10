@@ -4,6 +4,8 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { shoppingNameKey } from "@madeora/domain/shopping";
+
 import { FormAlert } from "@/components/auth/form-alert";
 import { HydrationGate } from "@/components/tasks/hydration-gate";
 import { Button } from "@/components/ui/button";
@@ -23,6 +25,7 @@ import { shoppingListPath, shoppingRights, type ShoppingRights } from "@/shoppin
 import { memberNames, type MemberOption } from "@/tasks/format";
 
 import { CategoryManager } from "./category-manager";
+import { InlineEdit } from "./inline-edit";
 import { ItemEditor } from "./item-editor";
 import { ListSettings } from "./list-settings";
 import { QuickAdd } from "./quick-add";
@@ -107,6 +110,18 @@ export function ShoppingListView({ list, homeId, members, formats, today }: Shop
     })),
     { id: null, name: t("uncategorized"), items: active.filter((item) => !item.categoryId) },
   ].filter((group) => group.items.length > 0);
+  // Recently bought items that are not on the list now, newest first: offered while typing.
+  const activeKeys = new Set(
+    list.items.filter((item) => !isCompleted(item)).map((item) => shoppingNameKey(item.name)),
+  );
+  const suggestions = [
+    ...new Map(
+      list.items
+        .filter((item) => item.completedAt !== null && !activeKeys.has(shoppingNameKey(item.name)))
+        .sort((a, b) => (b.completedAt ?? "").localeCompare(a.completedAt ?? ""))
+        .map((item) => [shoppingNameKey(item.name), item.name] as const),
+    ).values(),
+  ].slice(0, 20);
   const editingItem = list.items.find((item) => item.id === editing) ?? null;
   const rules = new Map(list.recurrences.map((rule) => [rule.id, rule]));
 
@@ -140,7 +155,7 @@ export function ShoppingListView({ list, homeId, members, formats, today }: Shop
   return (
     <HydrationGate>
       {region}
-      <div className="flex flex-col gap-6" data-testid="shopping-list">
+      <div className="flex flex-col gap-4" data-testid="shopping-list">
         {list.archived ? (
           <FormAlert tone="info">{t("archivedNotice")}</FormAlert>
         ) : list.access === "view" ? (
@@ -158,6 +173,7 @@ export function ShoppingListView({ list, homeId, members, formats, today }: Shop
             <QuickAdd
               listId={list.id}
               categories={list.categories}
+              suggestions={suggestions}
               onAdded={(name) => {
                 announce(t("announceAdded", { name }));
               }}
@@ -191,8 +207,8 @@ export function ShoppingListView({ list, homeId, members, formats, today }: Shop
           {rights.manage ? <ListSettings list={list} homeId={homeId} /> : null}
         </div>
 
-        <section aria-labelledby="shopping-active-heading" className="flex flex-col gap-4">
-          <h2 id="shopping-active-heading" className="text-section-title font-semibold text-fg">
+        <section aria-labelledby="shopping-active-heading" className="flex flex-col gap-2">
+          <h2 id="shopping-active-heading" className="sr-only">
             {t("activeHeading", { count: active.length })}
           </h2>
           {active.length === 0 ? (
@@ -200,43 +216,42 @@ export function ShoppingListView({ list, homeId, members, formats, today }: Shop
               {list.items.length === 0 ? t("listEmpty") : t("allDone")}
             </p>
           ) : (
-            groups.map((group) => (
-              <div
-                key={group.id ?? "uncategorized"}
-                className="flex flex-col gap-2 rounded-card border border-line bg-surface p-widget-padding shadow-raised"
-              >
-                {list.categories.length > 0 ? (
-                  <h3 className="sticky top-0 z-10 -mx-1 bg-surface px-1 py-1 text-body font-semibold text-fg-muted">
-                    <bdi>{group.name}</bdi>
-                  </h3>
-                ) : null}
-                <ul
-                  className="flex flex-col divide-y divide-line"
-                  data-testid="shopping-active-items"
-                >
-                  {group.items.map((item, index) => (
-                    <ItemRow
-                      key={item.id}
-                      item={item}
-                      done={isCompleted(item)}
-                      rights={rights}
-                      reordering={reordering}
-                      first={index === 0}
-                      last={index === group.items.length - 1}
-                      repeats={item.recurrenceId !== null && rules.has(item.recurrenceId)}
-                      amount={texts.amount(item.quantity, item.unit)}
-                      onToggle={toggle}
-                      onRevert={untoggle}
-                      onSettled={settle}
-                      onEdit={() => {
-                        setEditing(item.id);
-                      }}
-                      announce={announce}
-                    />
-                  ))}
-                </ul>
-              </div>
-            ))
+            <div className="flex flex-col gap-1 rounded-card border border-line bg-surface px-3 py-2 shadow-raised">
+              {groups.map((group) => (
+                <div key={group.id ?? "uncategorized"} className="flex flex-col">
+                  {list.categories.length > 0 ? (
+                    <h3 className="mt-1 text-helper font-semibold uppercase tracking-wide text-fg-muted">
+                      <bdi>{group.name}</bdi>
+                    </h3>
+                  ) : null}
+                  <ul
+                    className="flex flex-col divide-y divide-line"
+                    data-testid="shopping-active-items"
+                  >
+                    {group.items.map((item, index) => (
+                      <ItemRow
+                        key={item.id}
+                        item={item}
+                        done={isCompleted(item)}
+                        rights={rights}
+                        reordering={reordering}
+                        first={index === 0}
+                        last={index === group.items.length - 1}
+                        repeats={item.recurrenceId !== null && rules.has(item.recurrenceId)}
+                        amount={texts.amount(item.quantity, item.unit)}
+                        onToggle={toggle}
+                        onRevert={untoggle}
+                        onSettled={settle}
+                        onEdit={() => {
+                          setEditing(item.id);
+                        }}
+                        announce={announce}
+                      />
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           )}
         </section>
 
@@ -318,7 +333,7 @@ function ItemRow({
   const error = complete.error ?? move.error;
   return (
     <li
-      className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
+      className="flex flex-wrap items-center gap-x-2 py-1 first:pt-0 last:pb-0"
       data-testid="shopping-item"
       data-item-name={item.name}
     >
@@ -335,32 +350,33 @@ function ItemRow({
         }}
         data-testid="shopping-item-check"
       />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className={done ? "text-body text-fg-muted line-through" : "text-body text-fg"}>
-          {done ? <span className="sr-only">{t("doneLabel")} </span> : null}
-          {amount ? <span className="font-semibold">{amount} </span> : null}
-          <bdi>{item.name}</bdi>
-          {item.packaging ? (
-            <span className="text-fg-muted">
-              {" "}
-              (<bdi>{item.packaging}</bdi>)
+      <InlineEdit item={item} canEdit={rights.edit && !done} label={t("inlineEditItem")}>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className={done ? "text-body text-fg-muted line-through" : "text-body text-fg"}>
+            {done ? <span className="sr-only">{t("doneLabel")} </span> : null}
+            {amount ? <span className="font-semibold">{amount} </span> : null}
+            <bdi>{item.name}</bdi>
+            {item.packaging ? (
+              <span className="text-fg-muted">
+                {" "}
+                (<bdi>{item.packaging}</bdi>)
+              </span>
+            ) : null}
+            {repeats ? (
+              <span className="text-helper text-fg-muted"> · {t("repeatsBadge")}</span>
+            ) : null}
+          </span>
+          {item.notes ? (
+            <span className="line-clamp-1 whitespace-pre-line text-helper text-fg-muted">
+              {item.notes}
             </span>
           ) : null}
         </span>
-        {item.notes ? (
-          <span className="whitespace-pre-line text-helper text-fg-muted">{item.notes}</span>
-        ) : null}
-        {repeats ? <span className="text-helper text-fg-muted">{t("repeatsBadge")}</span> : null}
-        {done ? (
-          <span className="text-helper font-medium text-fg-muted" data-testid="shopping-item-done">
-            {"\u{2713} "}
-            {t("doneLabel")}
-          </span>
-        ) : null}
-      </div>
+      </InlineEdit>
+      {done ? <span hidden data-testid="shopping-item-done" /> : null}
       {done && rights.check ? (
         <Button
-          variant="secondary"
+          variant="ghost"
           size="sm"
           disabled={complete.busy || !reopenable}
           onClick={() => {
@@ -371,45 +387,43 @@ function ItemRow({
           {t("undo")}
         </Button>
       ) : null}
-      <div className="flex flex-wrap gap-1">
-        {rights.edit && reordering ? (
-          <>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={first || move.busy}
-              aria-label={t("moveItemUp", { name: item.name })}
-              onClick={() => {
-                move.mutate("up");
-              }}
-            >
-              {t("moveUp")}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={last || move.busy}
-              aria-label={t("moveItemDown", { name: item.name })}
-              onClick={() => {
-                move.mutate("down");
-              }}
-            >
-              {t("moveDown")}
-            </Button>
-          </>
-        ) : null}
-        <Button
-          variant="secondary"
-          size="sm"
-          aria-label={
-            rights.edit ? t("editItem", { name: item.name }) : t("itemDetails", { name: item.name })
-          }
-          onClick={onEdit}
-          data-testid="shopping-item-edit"
-        >
-          {rights.edit ? t("edit") : t("details")}
-        </Button>
-      </div>
+      {rights.edit && reordering ? (
+        <>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={first || move.busy}
+            aria-label={t("moveItemUp", { name: item.name })}
+            onClick={() => {
+              move.mutate("up");
+            }}
+          >
+            {t("moveUp")}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={last || move.busy}
+            aria-label={t("moveItemDown", { name: item.name })}
+            onClick={() => {
+              move.mutate("down");
+            }}
+          >
+            {t("moveDown")}
+          </Button>
+        </>
+      ) : null}
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-label={
+          rights.edit ? t("moreItem", { name: item.name }) : t("itemDetails", { name: item.name })
+        }
+        onClick={onEdit}
+        data-testid="shopping-item-edit"
+      >
+        <span aria-hidden="true">{"\u22EF"}</span>
+      </Button>
       {error ? (
         <FormAlert tone="error" announce className="w-full">
           {failure(error.failure)}
@@ -522,10 +536,10 @@ function CompletedSection({
   return (
     <section aria-labelledby="shopping-completed-heading" className="flex flex-col gap-3">
       <details className="flex flex-col gap-3" data-testid="shopping-completed">
-        <summary className="flex min-h-11 cursor-pointer items-center">
+        <summary className="flex min-h-9 cursor-pointer items-center">
           <h2
             id="shopping-completed-heading"
-            className="inline text-section-title font-semibold text-fg"
+            className="inline text-body font-semibold text-fg-muted"
           >
             {t("completedHeading", { count: items.length })}
           </h2>
@@ -636,7 +650,7 @@ function CompletedRow({
   const complete = useCompletion(item, onToggle, onRevert, announce);
   return (
     <li
-      className="flex flex-wrap items-center gap-3 rounded-control px-3 py-2"
+      className="flex flex-wrap items-center gap-2 rounded-control px-1 py-1"
       data-testid="shopping-completed-item"
       data-item-name={item.name}
     >
