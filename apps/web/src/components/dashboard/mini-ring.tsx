@@ -131,7 +131,7 @@ export function RingView({
   labels,
 }: {
   readonly reading: OkReading;
-  readonly size: number;
+  readonly size: number | string;
   readonly labels: { readonly done: string; readonly notDone: string };
 }) {
   return (

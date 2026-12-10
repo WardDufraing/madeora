@@ -71,6 +71,7 @@ import {
 } from "@/dashboard/widgets";
 import { isolate } from "@/invitations/format";
 
+import { isScrollableWidget } from "@/dashboard/widget-sizing";
 import { WidgetFrame } from "./dashboard-grid";
 import { LayoutPreviewView } from "./layout-preview";
 import { LayoutTools } from "./layout-tools";
@@ -845,6 +846,7 @@ export function DashboardEditor({
                 >
                   <WidgetFrame
                     widget={{ title, unavailable: entry?.unavailable ?? false }}
+                    scroll={isScrollableWidget(widget.type)}
                     className={widget.hidden ? "opacity-60" : undefined}
                     actions={
                       <>
@@ -881,7 +883,7 @@ export function DashboardEditor({
                     }
                   >
                     {/* Shown as it is, but not usable: arranging never follows a widget's links. */}
-                    <div inert>
+                    <div inert className="h-full">
                       {entry ? (
                         entry.body
                       ) : (

@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import type { WidgetConfigs } from "@/dashboard/widgets";
 
+import { ScaledBox } from "./scaled-box";
 import { readRing, RingView, type Reading, type WidgetHome } from "./mini-ring";
 
 /**
@@ -26,24 +27,31 @@ export async function MultiRingWidget({
     config.items.map((item) => readRing(item.source, item.targetId, home, percentOf)),
   );
   const labels = { done: t("miniRingDone"), notDone: t("miniRingNotDone") };
+  // The rings share one box of a fixed ratio that follows their count, and scale with it, so all of
+  // them are always visible and nothing scrolls.
+  const columns = Math.min(readings.length, 4);
+  const rows = Math.ceil(readings.length / columns);
   return (
-    <ul
-      className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-x-3 gap-y-4"
-      data-testid="multi-ring"
-    >
-      {readings.map((reading, index) => (
-        <li key={`${config.items[index]?.targetId ?? ""}-${String(index)}`} className="min-w-0">
-          {reading.status === "ok" ? (
-            <RingView reading={reading} size={56} labels={labels} />
-          ) : (
-            <p className="text-center text-helper text-fg-muted">
-              {reading.status === "unavailable"
-                ? t("multiRingItemUnavailable")
-                : t("progressSectionFailed")}
-            </p>
-          )}
-        </li>
-      ))}
-    </ul>
+    <ScaledBox ratio={(columns * 1) / (rows * 1.25)}>
+      <ul
+        className="grid h-full content-center gap-y-[2cqw]"
+        style={{ gridTemplateColumns: `repeat(${String(columns)}, minmax(0, 1fr))` }}
+        data-testid="multi-ring"
+      >
+        {readings.map((reading, index) => (
+          <li key={`${config.items[index]?.targetId ?? ""}-${String(index)}`} className="min-w-0">
+            {reading.status === "ok" ? (
+              <RingView reading={reading} size={`${String(60 / columns)}cqw`} labels={labels} />
+            ) : (
+              <p className="text-center text-helper text-fg-muted">
+                {reading.status === "unavailable"
+                  ? t("multiRingItemUnavailable")
+                  : t("progressSectionFailed")}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </ScaledBox>
   );
 }

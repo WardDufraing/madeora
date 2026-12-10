@@ -616,8 +616,8 @@ export const widgetRegistry = {
   weather: {
     surfaces: ["personal", "home"],
     sizes: sizes(
-      { w: 4, h: 4, minW: 2, maxW: 8, minH: 2, maxH: 7 },
-      { w: 3, h: 4, minW: 2, maxW: 6, minH: 2, maxH: 7 },
+      { w: 6, h: 4, minW: 2, maxW: 8, minH: 2, maxH: 7 },
+      { w: 4, h: 4, minW: 2, maxW: 6, minH: 2, maxH: 7 },
       { h: 4, minH: 2, maxH: 7 },
     ),
     config: weatherConfig,

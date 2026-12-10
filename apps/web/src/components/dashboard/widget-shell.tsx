@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
 import { OverflowMenu, type OverflowMenuItem } from "@/components/ui/overflow-menu";
+import { isScrollableWidget } from "@/dashboard/widget-sizing";
 import { hasSettings } from "@/dashboard/widgets";
 import type { WidgetEntry } from "@/dashboard/view-types";
 
@@ -81,6 +82,7 @@ export function WidgetShell({
       widget={entry}
       compact={entry.type === "mini-ring"}
       bare={isTitleless(entry)}
+      scroll={isScrollableWidget(entry.type)}
       actions={
         items.length > 0 ? (
           <OverflowMenu label={t("menuLabel", { widget: entry.title })} items={items} />

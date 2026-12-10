@@ -18,7 +18,8 @@ export function ProgressRing({
 }: {
   /** 0–1; anything outside is clamped and a non-number reads as 0. */
   readonly fraction: number;
-  readonly size?: number;
+  /** Pixels, or a CSS length such as `10cqw` so the ring scales with its widget. */
+  readonly size?: number | string;
   readonly tone?: "accent" | "success";
   readonly children?: ReactNode;
 }) {
@@ -32,8 +33,8 @@ export function ProgressRing({
     >
       <svg
         viewBox="0 0 100 100"
-        width={size}
-        height={size}
+        width="100%"
+        height="100%"
         aria-hidden="true"
         focusable="false"
         className="-rotate-90"
