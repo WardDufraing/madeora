@@ -219,7 +219,7 @@ export function GoalsWidgetBody({
           </li>
         ))}
       </ul>
-      <Link href={goalsPath(homeId)} className="text-helper link-action">
+      <Link href={goalsPath(homeId)} className="text-helper widget-link">
         {t("widgetAll")}
       </Link>
     </div>

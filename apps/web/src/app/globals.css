@@ -310,6 +310,42 @@
   }
 }
 
+/* The quiet "open" link at the end of a dashboard widget: text and a chevron, no pill. Primary
+   actions (add, save) keep `link-action`. */
+@utility widget-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-pill);
+  color: var(--color-accent-fg);
+  font-weight: 600;
+  text-decoration-line: none;
+  transition-property: color, gap;
+  transition-duration: var(--md-duration-fast);
+  transition-timing-function: var(--md-ease-standard);
+  /* The chevron is drawn with borders so it follows the text colour and flips in right-to-left. */
+  &::after {
+    content: "";
+    flex-shrink: 0;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-inline-end: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    transform: rotate(-45deg);
+    &:dir(rtl) {
+      transform: rotate(135deg);
+    }
+  }
+  &:hover {
+    gap: 0.5rem;
+    text-decoration-line: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
 @utility link-action {
   display: inline-flex;
   align-items: center;

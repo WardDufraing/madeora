@@ -73,7 +73,7 @@ export async function WeeklyPointsWidget({
     to: formatTaskDate(week.endsOn, formats),
   });
   const link = (
-    <Link href={pointsPath(homeId)} className="text-helper link-action">
+    <Link href={pointsPath(homeId)} className="text-helper widget-link">
       {t("widgetOpenPoints")}
     </Link>
   );
@@ -175,7 +175,7 @@ export async function LeaderboardWidget({
         limit={count}
         testId="leaderboard-widget-rows"
       />
-      <Link href={leaderboardPath(homeId)} className="text-helper link-action">
+      <Link href={leaderboardPath(homeId)} className="text-helper widget-link">
         {t("widgetOpenLeaderboard")}
       </Link>
     </div>
@@ -224,7 +224,7 @@ export async function MyPointsWidget({ homeId }: { readonly homeId: string }) {
           </ul>
         </>
       ) : null}
-      <Link href={rewardsPath(homeId)} className="text-helper link-action">
+      <Link href={rewardsPath(homeId)} className="text-helper widget-link">
         {t("widgetOpenRewards")}
       </Link>
     </div>

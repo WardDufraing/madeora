@@ -43,7 +43,7 @@ export async function RecipesWidget({
         initial={data.value}
       />
       <p className="flex flex-wrap gap-x-4 gap-y-1">
-        <Link href={recipesPath(homeId)} className="text-body link-action">
+        <Link href={recipesPath(homeId)} className="text-body widget-link">
           {t("openLibrary")}
         </Link>
         {data.value.available === 0 && config.mode === "recent" ? (

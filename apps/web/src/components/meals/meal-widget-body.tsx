@@ -160,7 +160,7 @@ export function MealWidgetBody({
           </ul>
         </>
       )}
-      <Link href={`${mealsPath(homeId)}?date=${plan.from}`} className="text-body link-action">
+      <Link href={`${mealsPath(homeId)}?date=${plan.from}`} className="text-body widget-link">
         {t("openPlanner")}
       </Link>
       {target ? (

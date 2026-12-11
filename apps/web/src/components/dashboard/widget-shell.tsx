@@ -1,8 +1,20 @@
 "use client";
 
+import {
+  BellIcon,
+  CalendarIcon,
+  ChoresIcon,
+  GoalsIcon,
+  HabitsIcon,
+  MealsIcon,
+  PersonIcon,
+  PetsIcon,
+  ShoppingIcon,
+  TasksIcon,
+} from "@madeora/icons";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useTransition, type ReactNode } from "react";
 
 import { OverflowMenu, type OverflowMenuItem } from "@/components/ui/overflow-menu";
 import { isScrollableWidget } from "@/dashboard/widget-sizing";
@@ -16,6 +28,41 @@ import { WidgetFrame } from "./dashboard-grid";
  * keeps its title, which names that Home.
  */
 const titlelessTypes: ReadonlySet<string> = new Set(["weather", "welcome", "spotify", "photos"]);
+/** The module icon before a widget's quiet title; widgets without a matching module have none. */
+function moduleIcon(type: string): ReactNode {
+  switch (type) {
+    case "tasks":
+      return <TasksIcon size="sm" />;
+    case "my-chores":
+    case "home-chores":
+    case "chore-approvals":
+    case "chore-schedule":
+      return <ChoresIcon size="sm" />;
+    case "shopping":
+      return <ShoppingIcon size="sm" />;
+    case "meal-planner":
+    case "recipes":
+      return <MealsIcon size="sm" />;
+    case "habits":
+    case "habit-insights":
+    case "habit-progress":
+      return <HabitsIcon size="sm" />;
+    case "goals":
+    case "goal-progress":
+      return <GoalsIcon size="sm" />;
+    case "pet-care":
+      return <PetsIcon size="sm" />;
+    case "upcoming-events":
+      return <CalendarIcon size="sm" />;
+    case "notifications":
+      return <BellIcon size="sm" />;
+    case "home-members":
+      return <PersonIcon size="sm" />;
+    default:
+      return null;
+  }
+}
+
 function isTitleless(entry: WidgetEntry): boolean {
   return titlelessTypes.has(entry.type) && !entry.sourceName;
 }
@@ -82,6 +129,7 @@ export function WidgetShell({
       widget={entry}
       compact={entry.type === "mini-ring"}
       bare={isTitleless(entry)}
+      icon={moduleIcon(entry.type)}
       scroll={isScrollableWidget(entry.type)}
       actions={
         items.length > 0 ? (

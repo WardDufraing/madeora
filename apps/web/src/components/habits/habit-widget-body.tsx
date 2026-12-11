@@ -80,7 +80,7 @@ export function HabitsWidgetBody({
           ))}
         </ul>
       )}
-      <Link href={habitsPath(homeId)} className="text-body link-action">
+      <Link href={habitsPath(homeId)} className="text-body widget-link">
         {habits.length > shown.length
           ? t("widgetMore", { count: habits.length - shown.length })
           : t("widgetOpenHabits")}

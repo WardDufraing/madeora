@@ -173,7 +173,7 @@ export async function UpcomingEventsWidget({
       )}
       <div className="flex flex-wrap gap-x-6 gap-y-2">
         {value.more ? (
-          <Link href={calendarHref(homeId, "agenda")} className="text-body link-action">
+          <Link href={calendarHref(homeId, "agenda")} className="text-body widget-link">
             {t("widgetMore")}
           </Link>
         ) : null}
