@@ -21,3 +21,7 @@ format, eslint, tsc and the weather/variants/i18n/board unit tests pass locally;
 ## Decisions
 
 - Minimum size is enforced in the editor (resize handles), not in saved-layout validation, to avoid invalidating existing layouts.
+
+## Review (reviews/steps/weather-restyle-review.md)
+
+Verdict CHANGES_REQUIRED (1 HIGH, 3 MEDIUM, 3 LOW). Fixed: H1 (tall grid kept 7 columns because an inline variable beat the class; the variant now sets grid-template-columns directly), L1 (other days read "High X, low Y" for screen readers). Accepted and documented: M1 (a week widget saved narrower than the editor minimum is still valid and simply clips; no migration), M2/L2/L3 (tight height at 2 rows by design; phone uses the one-row layout).

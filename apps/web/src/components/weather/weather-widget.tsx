@@ -105,6 +105,7 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
         degrees={degrees}
         kind={kind}
         weekday={weekday}
+        highLow={(high, low) => t("weatherHighLow", { high: degrees(high), low: degrees(low) })}
         todayLabel={t("weatherToday")}
         details={details}
         credit={credit}
@@ -160,6 +161,7 @@ function WeekLayout({
   degrees,
   kind,
   weekday,
+  highLow,
   todayLabel,
   details,
   credit,
@@ -169,6 +171,7 @@ function WeekLayout({
   readonly degrees: (value: number) => string;
   readonly kind: (code: number) => string;
   readonly weekday: Intl.DateTimeFormat;
+  readonly highLow: (high: number, low: number) => string;
   readonly todayLabel: string;
   readonly details: string;
   readonly credit: ReactNode;
@@ -190,7 +193,7 @@ function WeekLayout({
         <ul
           className={cx(
             "grid min-h-0 flex-1 gap-1.5 overflow-hidden [grid-template-columns:repeat(var(--weather-columns),minmax(0,1fr))]",
-            "weather-tall:grid-rows-[minmax(0,1fr)_auto] weather-tall:gap-3 weather-tall:[--weather-columns:var(--weather-others)]",
+            "weather-tall:grid-rows-[minmax(0,1fr)_auto] weather-tall:gap-3 weather-tall:[grid-template-columns:repeat(var(--weather-others),minmax(0,1fr))]",
           )}
           style={
             {
@@ -268,8 +271,13 @@ function WeekLayout({
               </span>
               <WeatherIcon code={day.code} size="2rem" className="shrink-0" />
               <span className="sr-only">{kind(day.code)}</span>
-              <span className="text-helper font-medium tabular-nums">{degrees(day.high)}</span>
-              <span className="text-helper text-fg-muted tabular-nums">{degrees(day.low)}</span>
+              <span className="sr-only">{highLow(day.high, day.low)}</span>
+              <span aria-hidden="true" className="text-helper font-medium tabular-nums">
+                {degrees(day.high)}
+              </span>
+              <span aria-hidden="true" className="text-helper text-fg-muted tabular-nums">
+                {degrees(day.low)}
+              </span>
             </li>
           ))}
         </ul>
