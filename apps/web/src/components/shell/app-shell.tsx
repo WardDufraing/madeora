@@ -12,6 +12,9 @@ import { NotificationBell } from "./notification-bell";
 import { OfflineBanner } from "./offline-banner";
 import { Sidebar } from "./sidebar";
 
+/** Id of the top-bar slot pages portal their context actions into. */
+export const HEADER_ACTIONS_ID = "header-actions";
+
 export interface AppShellProps {
   readonly sidebar: SidebarState;
   /** The module shortcuts pinned on this device, `null` until the person chooses (defaults apply). */
@@ -55,6 +58,8 @@ export function AppShell({
             {/* Personal or one Home (S09); the spec requires a clearly identified Personal
                 context even with zero Homes. */}
             <ContextSwitcher homes={homes} />
+            {/* Page actions that belong next to the context (the dashboard's Customize). */}
+            <div id={HEADER_ACTIONS_ID} className="flex shrink-0 items-center gap-2 empty:hidden" />
             <div className="ms-auto flex items-center gap-1 rounded-pill border border-line bg-surface p-1 shadow-selected">
               <NotificationBell unread={unreadNotifications} />
               <AccountMenu displayName={displayName} />

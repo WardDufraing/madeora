@@ -169,6 +169,18 @@ async function openGallery(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("DashboardBoard in normal use", () => {
+  it("puts Customize in the top-bar slot next to the context switcher when the shell has one", () => {
+    const slot = document.createElement("div");
+    slot.id = "header-actions";
+    document.body.appendChild(slot);
+    try {
+      renderBoard();
+      expect(within(slot).getByTestId("dashboard-customize")).toBeInTheDocument();
+    } finally {
+      slot.remove();
+    }
+  });
+
   it("shows the widgets in phone reading order, with working content and no edit controls", () => {
     renderBoard({ canEdit: false });
     const items = screen.getAllByTestId("dashboard-widget");
