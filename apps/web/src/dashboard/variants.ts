@@ -65,6 +65,12 @@ const variantMinimums: {
   };
 } = {
   weather: { week: { lg: { w: 5, h: 2 }, md: { w: 4, h: 2 }, sm: { h: 2 } } },
+  // The full list and the rings need room for at least one whole goal (with its button or ring and
+  // the "All goals" link); only the one-line rows may be as short as two rows.
+  goals: {
+    list: { lg: { h: 3 }, md: { h: 3 }, sm: { h: 3 } },
+    rings: { lg: { h: 3 }, md: { h: 3 }, sm: { h: 3 } },
+  },
 };
 
 /** The editor's minimum size for a widget's chosen layout at a breakpoint (null: the type's own). */

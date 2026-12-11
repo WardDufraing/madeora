@@ -56,6 +56,7 @@ import {
 } from "@/chores/widget-data";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { WidgetDetail, WidgetEmpty } from "./widget-empty";
+import { WidgetLayout, WidgetPinned, WidgetScroll } from "./widget-layout";
 import type { DashboardLayout, DashboardWidget } from "@/dashboard/layout";
 import type { WidgetEntry } from "@/dashboard/view-types";
 import {
@@ -208,47 +209,49 @@ async function NotificationsBody({
   }
   const items = list.value.slice(0, config.count);
   return (
-    <div className="flex flex-col gap-3">
-      {items.length === 0 ? (
-        <WidgetEmpty
-          mode={config.emptyState}
-          title={t("notificationsEmptyTitle")}
-          description={t("notificationsEmpty")}
-        />
-      ) : (
-        <ol className="flex flex-col gap-2">
-          {items.map((item) => (
-            <li key={item.id} className="flex flex-col gap-0.5">
-              <p className="text-body text-fg">
-                {item.readAt === null ? (
-                  <span className="me-2 font-semibold text-accent-fg">
-                    {tNotifications("unread")}.
-                  </span>
-                ) : null}
-                {tNotifications(messageKeyFor(item), {
-                  home: item.homeName ? isolate(item.homeName) : tNotifications("homeFallback"),
-                  date: item.objectionEndsAt
-                    ? formatDateTime(item.objectionEndsAt, scope.formats)
-                    : "",
-                })}
-              </p>
-              <WidgetDetail minSize="m">
-                <p className="text-helper text-fg-muted">
-                  <time dateTime={item.createdAt}>
-                    {formatDateTime(item.createdAt, scope.formats)}
-                  </time>
+    <WidgetLayout>
+      <WidgetScroll>
+        {items.length === 0 ? (
+          <WidgetEmpty
+            mode={config.emptyState}
+            title={t("notificationsEmptyTitle")}
+            description={t("notificationsEmpty")}
+          />
+        ) : (
+          <ol className="flex flex-col gap-2">
+            {items.map((item) => (
+              <li key={item.id} className="flex flex-col gap-0.5">
+                <p className="text-body text-fg">
+                  {item.readAt === null ? (
+                    <span className="me-2 font-semibold text-accent-fg">
+                      {tNotifications("unread")}.
+                    </span>
+                  ) : null}
+                  {tNotifications(messageKeyFor(item), {
+                    home: item.homeName ? isolate(item.homeName) : tNotifications("homeFallback"),
+                    date: item.objectionEndsAt
+                      ? formatDateTime(item.objectionEndsAt, scope.formats)
+                      : "",
+                  })}
                 </p>
-              </WidgetDetail>
-            </li>
-          ))}
-        </ol>
-      )}
-      <p>
+                <WidgetDetail minSize="m">
+                  <p className="text-helper text-fg-muted">
+                    <time dateTime={item.createdAt}>
+                      {formatDateTime(item.createdAt, scope.formats)}
+                    </time>
+                  </p>
+                </WidgetDetail>
+              </li>
+            ))}
+          </ol>
+        )}
+      </WidgetScroll>
+      <p className="shrink-0">
         <Link href="/notifications" className={linkClass}>
           {t("notificationsAll")}
         </Link>
       </p>
-    </div>
+    </WidgetLayout>
   );
 }
 
@@ -275,38 +278,40 @@ async function HomeMembersBody({
     member: "roleMember",
   } as const satisfies Record<HomeRole, string>;
   return (
-    <div className="flex flex-col gap-3">
-      <ul className="flex flex-col gap-2">
-        {directory.members.map((member) => (
-          <li key={member.membershipId} className="flex items-center gap-3">
-            <MemberAvatar
-              name={member.name}
-              accentColor={member.accentColor}
-              locale={locale}
-              avatarFileId={member.avatarFileId ?? null}
-            />
-            <span className="text-body text-fg">
-              {member.name
-                ? isolate(member.name)
-                : member.isSelf
-                  ? t("memberSelfNoName")
-                  : t("memberNoName")}
-              {member.isSelf && member.name ? ` ${t("memberYou")}` : ""}
-            </span>
-            {config.showRoles ? (
-              <span className="ms-auto text-helper text-fg-muted">
-                {tHomes(roleKey[member.role])}
+    <WidgetLayout>
+      <WidgetScroll>
+        <ul className="flex flex-col gap-2">
+          {directory.members.map((member) => (
+            <li key={member.membershipId} className="flex items-center gap-3">
+              <MemberAvatar
+                name={member.name}
+                accentColor={member.accentColor}
+                locale={locale}
+                avatarFileId={member.avatarFileId ?? null}
+              />
+              <span className="text-body text-fg">
+                {member.name
+                  ? isolate(member.name)
+                  : member.isSelf
+                    ? t("memberSelfNoName")
+                    : t("memberNoName")}
+                {member.isSelf && member.name ? ` ${t("memberYou")}` : ""}
               </span>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-      <p>
+              {config.showRoles ? (
+                <span className="ms-auto text-helper text-fg-muted">
+                  {tHomes(roleKey[member.role])}
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </WidgetScroll>
+      <p className="shrink-0">
         <Link href={`/homes/${homeId}/members`} className={linkClass}>
           {t("membersAll")}
         </Link>
       </p>
-    </div>
+    </WidgetLayout>
   );
 }
 
@@ -398,50 +403,54 @@ async function TasksBody({
   const { page } = data;
   const allHref = `${base}?${taskQueryString(data.query)}`;
   return (
-    <div className="flex flex-col gap-3" data-testid="task-widget">
-      <WidgetDetail minSize="m">
-        <p className="text-helper text-fg-muted" data-testid="task-widget-scope">
-          {data.list
-            ? tWidget("scopeList", { list: isolate(data.list.name) })
-            : tWidget("scopeAll")}
-          {filters.length > 0 ? ` · ${filters.join(" · ")}` : ` · ${tWidget("noFilters")}`}
-        </p>
-      </WidgetDetail>
-      {data.missingLabels > 0 ? (
-        <p className="text-helper text-warning">
-          {tWidget("labelsMissing", { count: data.missingLabels })}
-        </p>
-      ) : null}
-      {data.missingMember ? (
-        <p className="text-helper text-warning">{tWidget("memberMissing")}</p>
-      ) : null}
-      {page.tasks.length === 0 ? (
-        <WidgetEmpty
-          // Filtered out is not empty: it keeps its full message so the filters stay explained.
-          mode={
-            data.filtered
-              ? "full"
-              : // A warning about the saved filters must stay visible, so it never hides.
-                (data.missingLabels > 0 || data.missingMember) && config.emptyState === "hide"
-                ? "compact"
-                : config.emptyState
-          }
-          title={data.filtered ? tWidget("emptyFilteredTitle") : tWidget("emptyTitle")}
-          description={data.filtered ? tWidget("emptyFiltered") : tWidget("empty")}
-        />
-      ) : (
-        <CompactTaskList
-          homeId={homeId}
-          rows={page.tasks}
-          labels={data.options.labels}
-          members={data.options.members}
-          dateFormat={formats.dateFormat}
-          showListName={data.list === null}
-          scope={`widget:${homeId ?? "personal"}`}
-          loadedAt={new Date().toISOString()}
-        />
-      )}
-      <p className="flex flex-wrap items-baseline justify-between gap-2">
+    <WidgetLayout data-testid="task-widget">
+      <WidgetPinned className="flex flex-col gap-3 empty:hidden">
+        <WidgetDetail minSize="m">
+          <p className="text-helper text-fg-muted" data-testid="task-widget-scope">
+            {data.list
+              ? tWidget("scopeList", { list: isolate(data.list.name) })
+              : tWidget("scopeAll")}
+            {filters.length > 0 ? ` · ${filters.join(" · ")}` : ` · ${tWidget("noFilters")}`}
+          </p>
+        </WidgetDetail>
+        {data.missingLabels > 0 ? (
+          <p className="text-helper text-warning">
+            {tWidget("labelsMissing", { count: data.missingLabels })}
+          </p>
+        ) : null}
+        {data.missingMember ? (
+          <p className="text-helper text-warning">{tWidget("memberMissing")}</p>
+        ) : null}
+      </WidgetPinned>
+      <WidgetScroll>
+        {page.tasks.length === 0 ? (
+          <WidgetEmpty
+            // Filtered out is not empty: it keeps its full message so the filters stay explained.
+            mode={
+              data.filtered
+                ? "full"
+                : // A warning about the saved filters must stay visible, so it never hides.
+                  (data.missingLabels > 0 || data.missingMember) && config.emptyState === "hide"
+                  ? "compact"
+                  : config.emptyState
+            }
+            title={data.filtered ? tWidget("emptyFilteredTitle") : tWidget("emptyTitle")}
+            description={data.filtered ? tWidget("emptyFiltered") : tWidget("empty")}
+          />
+        ) : (
+          <CompactTaskList
+            homeId={homeId}
+            rows={page.tasks}
+            labels={data.options.labels}
+            members={data.options.members}
+            dateFormat={formats.dateFormat}
+            showListName={data.list === null}
+            scope={`widget:${homeId ?? "personal"}`}
+            loadedAt={new Date().toISOString()}
+          />
+        )}
+      </WidgetScroll>
+      <p className="flex shrink-0 flex-wrap items-baseline justify-between gap-2">
         <Link href={allHref} className={linkClass}>
           {tWidget("openAll")}
         </Link>
@@ -451,7 +460,7 @@ async function TasksBody({
           </span>
         ) : null}
       </p>
-    </div>
+    </WidgetLayout>
   );
 }
 
@@ -535,92 +544,98 @@ async function ChoresBody({
     config.state === "completed" ? tChoreWidget("sortCompleted") : tChoreWidget("sortDue");
   const selfId = names.selfId;
   return (
-    <div className="flex flex-col gap-3" data-testid="chore-widget">
-      <p className="text-helper text-fg-muted" data-testid="chore-widget-scope">
-        {scope.join(" · ")} · {sort} {tDashboard("todayHomeZone", { zone: homeTimeZone })}
-      </p>
-      {data.missingMember ? (
-        <p className="text-helper text-warning">{tChoreWidget("memberMissing")}</p>
-      ) : null}
-      {data.rows.length === 0 ? (
-        <WidgetEmpty
-          mode={config.emptyState}
-          title={tChoreWidget("emptyTitle")}
-          description={tChoreWidget("empty")}
-        />
-      ) : (
-        <ul className="flex flex-col divide-y divide-line">
-          {data.rows.map((row) => {
-            const quick =
-              row.status === "open" &&
-              row.mandatoryOpen === 0 &&
-              selfId !== null &&
-              (row.assignedToMe || row.assigneeIds.length === 0);
-            return (
-              <li
-                key={row.id}
-                className="flex flex-wrap items-center justify-between gap-2 py-2"
-                data-testid="chore-widget-row"
-              >
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <Link
-                    href={`${base}/${row.id}`}
-                    className="text-body font-medium text-fg underline-offset-2 hover:underline"
-                  >
-                    <bdi>{row.title}</bdi>
-                  </Link>
-                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-helper text-fg-muted">
-                    {row.category ? (
-                      <LabelChip name={row.category.name} color={row.category.color} />
-                    ) : null}
-                    {row.status === "completed" && row.completedAt ? (
-                      <span>
-                        {tChores("widgetCompletedBy", {
-                          person: row.contributor?.me
-                            ? tChores("personYou")
-                            : who(row.contributor?.member ?? null),
-                          date: formatDateTime(row.completedAt, formats),
-                        })}
-                      </span>
-                    ) : (
-                      <span className={row.overdue ? "font-semibold text-danger" : undefined}>
-                        {row.overdue
-                          ? tChores("overdueSince", { date: formatTaskDate(row.dueDate, formats) })
-                          : tChores("dueOn", { date: formatTaskDate(row.dueDate, formats) })}
-                      </span>
-                    )}
-                    {row.minutes !== null ? (
-                      <span>{tChores("minutes", { count: row.minutes })}</span>
-                    ) : null}
-                    {kind === "home-chores" ? (
-                      <span>
-                        {row.assigneeIds.length === 0
-                          ? tChores("unassigned")
-                          : row.assigneeIds.map(who).join(", ")}
-                      </span>
-                    ) : null}
-                    {row.status === "pending_approval" ? (
-                      <span className="font-semibold text-fg">{tChores("pendingMark")}</span>
-                    ) : null}
-                    {row.inRework ? (
-                      <span className="font-semibold text-fg">{tChores("reworkMark")}</span>
-                    ) : null}
-                  </p>
-                </div>
-                {quick && selfId ? (
-                  <QuickComplete
-                    occurrenceId={row.id}
-                    title={row.title}
-                    contributor={selfId}
-                    requiresApproval={row.requiresApproval}
-                  />
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <p className="flex flex-wrap items-baseline justify-between gap-2">
+    <WidgetLayout data-testid="chore-widget">
+      <WidgetPinned className="flex flex-col gap-3">
+        <p className="text-helper text-fg-muted" data-testid="chore-widget-scope">
+          {scope.join(" · ")} · {sort} {tDashboard("todayHomeZone", { zone: homeTimeZone })}
+        </p>
+        {data.missingMember ? (
+          <p className="text-helper text-warning">{tChoreWidget("memberMissing")}</p>
+        ) : null}
+      </WidgetPinned>
+      <WidgetScroll>
+        {data.rows.length === 0 ? (
+          <WidgetEmpty
+            mode={config.emptyState}
+            title={tChoreWidget("emptyTitle")}
+            description={tChoreWidget("empty")}
+          />
+        ) : (
+          <ul className="flex flex-col divide-y divide-line">
+            {data.rows.map((row) => {
+              const quick =
+                row.status === "open" &&
+                row.mandatoryOpen === 0 &&
+                selfId !== null &&
+                (row.assignedToMe || row.assigneeIds.length === 0);
+              return (
+                <li
+                  key={row.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2"
+                  data-testid="chore-widget-row"
+                >
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <Link
+                      href={`${base}/${row.id}`}
+                      className="text-body font-medium text-fg underline-offset-2 hover:underline"
+                    >
+                      <bdi>{row.title}</bdi>
+                    </Link>
+                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-helper text-fg-muted">
+                      {row.category ? (
+                        <LabelChip name={row.category.name} color={row.category.color} />
+                      ) : null}
+                      {row.status === "completed" && row.completedAt ? (
+                        <span>
+                          {tChores("widgetCompletedBy", {
+                            person: row.contributor?.me
+                              ? tChores("personYou")
+                              : who(row.contributor?.member ?? null),
+                            date: formatDateTime(row.completedAt, formats),
+                          })}
+                        </span>
+                      ) : (
+                        <span className={row.overdue ? "font-semibold text-danger" : undefined}>
+                          {row.overdue
+                            ? tChores("overdueSince", {
+                                date: formatTaskDate(row.dueDate, formats),
+                              })
+                            : tChores("dueOn", { date: formatTaskDate(row.dueDate, formats) })}
+                        </span>
+                      )}
+                      {row.minutes !== null ? (
+                        <span>{tChores("minutes", { count: row.minutes })}</span>
+                      ) : null}
+                      {kind === "home-chores" ? (
+                        <span>
+                          {row.assigneeIds.length === 0
+                            ? tChores("unassigned")
+                            : row.assigneeIds.map(who).join(", ")}
+                        </span>
+                      ) : null}
+                      {row.status === "pending_approval" ? (
+                        <span className="font-semibold text-fg">{tChores("pendingMark")}</span>
+                      ) : null}
+                      {row.inRework ? (
+                        <span className="font-semibold text-fg">{tChores("reworkMark")}</span>
+                      ) : null}
+                    </p>
+                  </div>
+                  {quick && selfId ? (
+                    <QuickComplete
+                      occurrenceId={row.id}
+                      title={row.title}
+                      contributor={selfId}
+                      requiresApproval={row.requiresApproval}
+                    />
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </WidgetScroll>
+      <p className="flex shrink-0 flex-wrap items-baseline justify-between gap-2">
         <Link href={base} className={linkClass}>
           {tChoreWidget("openChores")}
         </Link>
@@ -630,7 +645,7 @@ async function ChoresBody({
           </span>
         ) : null}
       </p>
-    </div>
+    </WidgetLayout>
   );
 }
 

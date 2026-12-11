@@ -1,0 +1,124 @@
+diff --git a/apps/web/src/components/dashboard/dashboard-editor.tsx b/apps/web/src/components/dashboard/dashboard-editor.tsx
+index c53a317..4058c4c 100644
+--- a/apps/web/src/components/dashboard/dashboard-editor.tsx
++++ b/apps/web/src/components/dashboard/dashboard-editor.tsx
+@@ -73,6 +73,7 @@ import { isolate } from "@/invitations/format";
+ 
+ import { isScrollableWidget } from "@/dashboard/widget-sizing";
+ import { WidgetFrame } from "./dashboard-grid";
++import { isTitleless } from "./widget-shell";
+ import { LayoutPreviewView } from "./layout-preview";
+ import { LayoutTools } from "./layout-tools";
+ import { presetKey, StackEditor } from "./stack-editor";
+@@ -848,6 +849,7 @@ export function DashboardEditor({
+                 >
+                   <WidgetFrame
+                     widget={{ title, unavailable: entry?.unavailable ?? false }}
++                    bare={isTitleless({ type: widget.type, sourceName: entry?.sourceName ?? null })}
+                     scroll={isScrollableWidget(widget.type)}
+                     className={widget.hidden ? "opacity-60" : undefined}
+                     actions={
+diff --git a/apps/web/src/components/dashboard/widget-shell.tsx b/apps/web/src/components/dashboard/widget-shell.tsx
+index 8939e46..3e234d6 100644
+--- a/apps/web/src/components/dashboard/widget-shell.tsx
++++ b/apps/web/src/components/dashboard/widget-shell.tsx
+@@ -63,7 +63,8 @@ function moduleIcon(type: string): ReactNode {
+   }
+ }
+ 
+-function isTitleless(entry: WidgetEntry): boolean {
++/** Whether a widget shows no title row (its content says what it is; the title stays for screen readers). */
++export function isTitleless(entry: Pick<WidgetEntry, "type" | "sourceName">): boolean {
+   return titlelessTypes.has(entry.type) && !entry.sourceName;
+ }
+ 
+diff --git a/apps/web/src/components/weather/weather-icon.tsx b/apps/web/src/components/weather/weather-icon.tsx
+index 8249cb6..2b84cb5 100644
+--- a/apps/web/src/components/weather/weather-icon.tsx
++++ b/apps/web/src/components/weather/weather-icon.tsx
+@@ -1,24 +1,6 @@
+ import type { ReactElement } from "react";
+ 
+-import { weatherKind, type WeatherKind } from "@/weather/codes";
+-
+-/**
+- * The tint of a kind of weather: warm for sun, cool for rain and snow, neutral for grey skies.
+- * Semantic status tokens (not fixed colours), so it holds in light and dark and never replaces the
+- * words, which are always printed next to it.
+- */
+-export const weatherTints: Readonly<Record<WeatherKind, { readonly panel: string }>> = {
+-  clear: { panel: "from-warning-subtle" },
+-  partlyCloudy: { panel: "from-warning-subtle" },
+-  cloudy: { panel: "from-track" },
+-  fog: { panel: "from-track" },
+-  drizzle: { panel: "from-info-subtle" },
+-  rain: { panel: "from-info-subtle" },
+-  showers: { panel: "from-info-subtle" },
+-  snowfall: { panel: "from-info-subtle" },
+-  thunderstorm: { panel: "from-info-subtle" },
+-  unknown: { panel: "from-track" },
+-};
++import { weatherKind } from "@/weather/codes";
+ 
+ const sun = "text-warning";
+ const cloud = "text-fg-muted";
+diff --git a/apps/web/src/components/weather/weather-widget.tsx b/apps/web/src/components/weather/weather-widget.tsx
+index 7ffa6b2..9341768 100644
+--- a/apps/web/src/components/weather/weather-widget.tsx
++++ b/apps/web/src/components/weather/weather-widget.tsx
+@@ -8,7 +8,7 @@ import type { WidgetConfigs } from "@/dashboard/widgets";
+ import { weatherKind } from "@/weather/codes";
+ import { readForecast, type Forecast } from "@/weather/data";
+ 
+-import { WeatherIcon, weatherTints } from "./weather-icon";
++import { WeatherIcon } from "./weather-icon";
+ 
+ /** Days after today the week layout lists. */
+ const WEEK_DAYS = 6;
+@@ -118,8 +118,7 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
+       <div className="flex h-full flex-col gap-[2.5cqw]">
+         <div
+           className={cx(
+-            "flex min-h-0 flex-1 flex-col justify-center gap-[1.5cqw] rounded-card bg-gradient-to-br to-transparent p-[3cqw]",
+-            weatherTints[weatherKind(forecast.code)].panel,
++            "flex min-h-0 flex-1 flex-col justify-center gap-[1.5cqw] rounded-card bg-accent-subtle p-[3cqw]",
+           )}
+         >
+           <p className="truncate pe-[max(2rem,9cqw)] text-[max(0.6875rem,3.6cqw)] font-medium text-fg-muted">
+@@ -133,7 +132,7 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
+               className="shrink-0"
+             />
+             <p className="flex min-w-0 flex-col" data-testid="weather-now">
+-              <span className="text-[14cqw] leading-none font-semibold text-fg">
++              <span className="text-[14cqw] leading-none font-semibold text-accent-fg">
+                 {degrees(forecast.temperature)}
+               </span>
+               <span className="truncate text-[max(0.6875rem,5.5cqw)] text-fg-muted">
+@@ -189,7 +188,7 @@ function WeekLayout({
+         className={cx("flex h-full min-h-0 flex-col gap-1.5 text-fg", "pt-1", "weather-tall:gap-3")}
+         data-scaled-inner
+       >
+-        <p className="truncate pe-8 text-helper font-medium text-fg-muted">{place}</p>
++        <p className="truncate pe-20 text-helper font-medium text-fg-muted">{place}</p>
+         <ul
+           className={cx(
+             "grid min-h-0 flex-1 gap-1.5 overflow-hidden [grid-template-columns:repeat(var(--weather-columns),minmax(0,1fr))]",
+@@ -205,8 +204,7 @@ function WeekLayout({
+         >
+           <li
+             className={cx(
+-              "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-card bg-gradient-to-br to-transparent px-1 py-1 text-center",
+-              weatherTints[weatherKind(forecast.code)].panel,
++              "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-card bg-accent-subtle px-1 py-1 text-center",
+               "weather-tall:col-span-full weather-tall:flex-row weather-tall:justify-start weather-tall:gap-4 weather-tall:overflow-hidden weather-tall:px-4 weather-tall:text-start",
+             )}
+             data-testid="weather-today"
+@@ -230,7 +228,7 @@ function WeekLayout({
+             >
+               <span
+                 className={cx(
+-                  "text-body leading-none font-semibold tabular-nums",
++                  "text-body leading-none font-semibold text-accent-fg tabular-nums",
+                   "weather-tall:text-[2.75rem]",
+                 )}
+               >

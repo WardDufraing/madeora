@@ -16,6 +16,7 @@ import { completionRate, habitKeys, habitsPath } from "@/habits/format";
 import { memberNames, type MemberOption } from "@/tasks/format";
 
 import { ProgressMeter, QuickAddButtons } from "./habit-progress";
+import { WidgetLayout, WidgetPinned, WidgetScroll } from "@/components/dashboard/widget-layout";
 import { HabitToday, HabitWeekProgress } from "./habit-today";
 import { useNumericTexts } from "./use-numeric-texts";
 import { useHabitTexts } from "./use-habit-texts";
@@ -54,38 +55,42 @@ export function HabitsWidgetBody({
   );
   const shown = habits.slice(0, count);
   return (
-    <div className="flex flex-col gap-3" data-testid="habits-widget">
-      {shown.length === 0 ? (
-        <p className="text-body text-fg-muted">{t("widgetNoHabits")}</p>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {shown.map((habit) => (
-            <li
-              key={habit.id}
-              className="flex flex-col gap-1 border-b border-line pb-3 last:border-0"
-            >
-              <Link
-                href={habitsPath(homeId, habit.id)}
-                className="text-body font-medium text-fg underline-offset-4 hover:underline"
+    <WidgetLayout data-testid="habits-widget">
+      <WidgetScroll>
+        {shown.length === 0 ? (
+          <p className="text-body text-fg-muted">{t("widgetNoHabits")}</p>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {shown.map((habit) => (
+              <li
+                key={habit.id}
+                className="flex flex-col gap-1 border-b border-line pb-3 last:border-0"
               >
-                <bdi>{habit.name}</bdi>
-              </Link>
-              <p className="text-helper text-fg-muted">
-                {texts.streak(habit.streak)}
-                {habit.status === "paused" ? ` · ${texts.status(habit)}` : ""}
-              </p>
-              <HabitWeekProgress habit={habit} />
-              <HabitToday habit={habit} names={names} source="widget" compact />
-            </li>
-          ))}
-        </ul>
-      )}
-      <Link href={habitsPath(homeId)} className="text-body widget-link">
-        {habits.length > shown.length
-          ? t("widgetMore", { count: habits.length - shown.length })
-          : t("widgetOpenHabits")}
-      </Link>
-    </div>
+                <Link
+                  href={habitsPath(homeId, habit.id)}
+                  className="text-body font-medium text-fg underline-offset-4 hover:underline"
+                >
+                  <bdi>{habit.name}</bdi>
+                </Link>
+                <p className="text-helper text-fg-muted">
+                  {texts.streak(habit.streak)}
+                  {habit.status === "paused" ? ` · ${texts.status(habit)}` : ""}
+                </p>
+                <HabitWeekProgress habit={habit} />
+                <HabitToday habit={habit} names={names} source="widget" compact />
+              </li>
+            ))}
+          </ul>
+        )}
+      </WidgetScroll>
+      <WidgetPinned>
+        <Link href={habitsPath(homeId)} className="text-body widget-link">
+          {habits.length > shown.length
+            ? t("widgetMore", { count: habits.length - shown.length })
+            : t("widgetOpenHabits")}
+        </Link>
+      </WidgetPinned>
+    </WidgetLayout>
   );
 }
 
