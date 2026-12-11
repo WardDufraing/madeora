@@ -47,6 +47,61 @@
     outline-offset: 2px;
   }
 
+  /* Quiet, themed scrollbars everywhere: thin, a muted thumb on a transparent track, in the colours
+     of the current theme. A component that hides its scrollbar sets its own value. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-control) transparent;
+  }
+
+  /* Every checkbox is round. Drawn here for plain inputs, so none keeps the browser's square box;
+     the Checkbox component draws its own mark and is left alone (.peer). */
+  input[type="checkbox"]:not(.peer) {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0;
+    border: 2px solid var(--color-line-control);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    cursor: pointer;
+    transition-property: background-color, border-color;
+    transition-duration: var(--md-duration-fast);
+    transition-timing-function: var(--md-ease-standard);
+  }
+  input[type="checkbox"]:not(.peer)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-on-accent);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 10.5l3 3 6-6.5'/%3E%3C/svg%3E")
+      center / 100% 100% no-repeat;
+    opacity: 0;
+  }
+  input[type="checkbox"]:not(.peer):checked {
+    border-color: var(--color-accent-edge);
+    background-color: var(--color-accent);
+  }
+  input[type="checkbox"]:not(.peer):checked::after {
+    opacity: 1;
+  }
+  input[type="checkbox"]:not(.peer):disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  @media (forced-colors: active) {
+    input[type="checkbox"]:not(.peer):checked {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+    input[type="checkbox"]:not(.peer):checked::after {
+      background-color: HighlightText;
+    }
+  }
+
   /* The interface must work without the decorative background (spec). */
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
     body {
