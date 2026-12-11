@@ -98,6 +98,8 @@ describe("variantMinimum", () => {
     expect(variantMinimum("weather", { layout: "week" }, "lg")).toEqual({ w: 5, h: 2 });
     expect(variantMinimum("weather", {}, "md")).toEqual({ w: 4, h: 2 });
     expect(variantMinimum("weather", { layout: "compact" }, "lg")).toBeNull();
-    expect(variantMinimum("goals", { layout: "list" }, "lg")).toBeNull();
+    expect(variantMinimum("goals", { layout: "list" }, "lg")).toEqual({ h: 3 });
+    expect(variantMinimum("goals", { layout: "rings" }, "sm")).toEqual({ h: 3 });
+    expect(variantMinimum("goals", { layout: "compact" }, "lg")).toBeNull();
   });
 });

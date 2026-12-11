@@ -1,24 +1,6 @@
 import type { ReactElement } from "react";
 
-import { weatherKind, type WeatherKind } from "@/weather/codes";
-
-/**
- * The tint of a kind of weather: warm for sun, cool for rain and snow, neutral for grey skies.
- * Semantic status tokens (not fixed colours), so it holds in light and dark and never replaces the
- * words, which are always printed next to it.
- */
-export const weatherTints: Readonly<Record<WeatherKind, { readonly panel: string }>> = {
-  clear: { panel: "from-warning-subtle" },
-  partlyCloudy: { panel: "from-warning-subtle" },
-  cloudy: { panel: "from-track" },
-  fog: { panel: "from-track" },
-  drizzle: { panel: "from-info-subtle" },
-  rain: { panel: "from-info-subtle" },
-  showers: { panel: "from-info-subtle" },
-  snowfall: { panel: "from-info-subtle" },
-  thunderstorm: { panel: "from-info-subtle" },
-  unknown: { panel: "from-track" },
-};
+import { weatherKind } from "@/weather/codes";
 
 const sun = "text-warning";
 const cloud = "text-fg-muted";
