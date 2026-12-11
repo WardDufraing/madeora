@@ -13,7 +13,7 @@ describe("WidgetLayout", () => {
           <p>Row</p>
         </WidgetScroll>
         <WidgetPinned>
-          <a href="/x">Open</a>
+          <button type="button">Open</button>
         </WidgetPinned>
       </WidgetLayout>,
     );

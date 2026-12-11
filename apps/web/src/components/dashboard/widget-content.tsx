@@ -209,47 +209,49 @@ async function NotificationsBody({
   }
   const items = list.value.slice(0, config.count);
   return (
-    <div className="flex flex-col gap-3">
-      {items.length === 0 ? (
-        <WidgetEmpty
-          mode={config.emptyState}
-          title={t("notificationsEmptyTitle")}
-          description={t("notificationsEmpty")}
-        />
-      ) : (
-        <ol className="flex flex-col gap-2">
-          {items.map((item) => (
-            <li key={item.id} className="flex flex-col gap-0.5">
-              <p className="text-body text-fg">
-                {item.readAt === null ? (
-                  <span className="me-2 font-semibold text-accent-fg">
-                    {tNotifications("unread")}.
-                  </span>
-                ) : null}
-                {tNotifications(messageKeyFor(item), {
-                  home: item.homeName ? isolate(item.homeName) : tNotifications("homeFallback"),
-                  date: item.objectionEndsAt
-                    ? formatDateTime(item.objectionEndsAt, scope.formats)
-                    : "",
-                })}
-              </p>
-              <WidgetDetail minSize="m">
-                <p className="text-helper text-fg-muted">
-                  <time dateTime={item.createdAt}>
-                    {formatDateTime(item.createdAt, scope.formats)}
-                  </time>
+    <WidgetLayout>
+      <WidgetScroll>
+        {items.length === 0 ? (
+          <WidgetEmpty
+            mode={config.emptyState}
+            title={t("notificationsEmptyTitle")}
+            description={t("notificationsEmpty")}
+          />
+        ) : (
+          <ol className="flex flex-col gap-2">
+            {items.map((item) => (
+              <li key={item.id} className="flex flex-col gap-0.5">
+                <p className="text-body text-fg">
+                  {item.readAt === null ? (
+                    <span className="me-2 font-semibold text-accent-fg">
+                      {tNotifications("unread")}.
+                    </span>
+                  ) : null}
+                  {tNotifications(messageKeyFor(item), {
+                    home: item.homeName ? isolate(item.homeName) : tNotifications("homeFallback"),
+                    date: item.objectionEndsAt
+                      ? formatDateTime(item.objectionEndsAt, scope.formats)
+                      : "",
+                  })}
                 </p>
-              </WidgetDetail>
-            </li>
-          ))}
-        </ol>
-      )}
-      <p>
+                <WidgetDetail minSize="m">
+                  <p className="text-helper text-fg-muted">
+                    <time dateTime={item.createdAt}>
+                      {formatDateTime(item.createdAt, scope.formats)}
+                    </time>
+                  </p>
+                </WidgetDetail>
+              </li>
+            ))}
+          </ol>
+        )}
+      </WidgetScroll>
+      <p className="shrink-0">
         <Link href="/notifications" className={linkClass}>
           {t("notificationsAll")}
         </Link>
       </p>
-    </div>
+    </WidgetLayout>
   );
 }
 
@@ -276,38 +278,40 @@ async function HomeMembersBody({
     member: "roleMember",
   } as const satisfies Record<HomeRole, string>;
   return (
-    <div className="flex flex-col gap-3">
-      <ul className="flex flex-col gap-2">
-        {directory.members.map((member) => (
-          <li key={member.membershipId} className="flex items-center gap-3">
-            <MemberAvatar
-              name={member.name}
-              accentColor={member.accentColor}
-              locale={locale}
-              avatarFileId={member.avatarFileId ?? null}
-            />
-            <span className="text-body text-fg">
-              {member.name
-                ? isolate(member.name)
-                : member.isSelf
-                  ? t("memberSelfNoName")
-                  : t("memberNoName")}
-              {member.isSelf && member.name ? ` ${t("memberYou")}` : ""}
-            </span>
-            {config.showRoles ? (
-              <span className="ms-auto text-helper text-fg-muted">
-                {tHomes(roleKey[member.role])}
+    <WidgetLayout>
+      <WidgetScroll>
+        <ul className="flex flex-col gap-2">
+          {directory.members.map((member) => (
+            <li key={member.membershipId} className="flex items-center gap-3">
+              <MemberAvatar
+                name={member.name}
+                accentColor={member.accentColor}
+                locale={locale}
+                avatarFileId={member.avatarFileId ?? null}
+              />
+              <span className="text-body text-fg">
+                {member.name
+                  ? isolate(member.name)
+                  : member.isSelf
+                    ? t("memberSelfNoName")
+                    : t("memberNoName")}
+                {member.isSelf && member.name ? ` ${t("memberYou")}` : ""}
               </span>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-      <p>
+              {config.showRoles ? (
+                <span className="ms-auto text-helper text-fg-muted">
+                  {tHomes(roleKey[member.role])}
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </WidgetScroll>
+      <p className="shrink-0">
         <Link href={`/homes/${homeId}/members`} className={linkClass}>
           {t("membersAll")}
         </Link>
       </p>
-    </div>
+    </WidgetLayout>
   );
 }
 
