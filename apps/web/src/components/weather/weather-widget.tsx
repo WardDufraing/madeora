@@ -8,7 +8,7 @@ import type { WidgetConfigs } from "@/dashboard/widgets";
 import { weatherKind } from "@/weather/codes";
 import { readForecast, type Forecast } from "@/weather/data";
 
-import { WeatherIcon, weatherTints } from "./weather-icon";
+import { WeatherIcon } from "./weather-icon";
 
 /** Days after today the week layout lists. */
 const WEEK_DAYS = 6;
@@ -118,8 +118,7 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
       <div className="flex h-full flex-col gap-[2.5cqw]">
         <div
           className={cx(
-            "flex min-h-0 flex-1 flex-col justify-center gap-[1.5cqw] rounded-card bg-gradient-to-br to-transparent p-[3cqw]",
-            weatherTints[weatherKind(forecast.code)].panel,
+            "flex min-h-0 flex-1 flex-col justify-center gap-[1.5cqw] rounded-card bg-accent-subtle p-[3cqw]",
           )}
         >
           <p className="truncate pe-[max(2rem,9cqw)] text-[max(0.6875rem,3.6cqw)] font-medium text-fg-muted">
@@ -133,7 +132,7 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
               className="shrink-0"
             />
             <p className="flex min-w-0 flex-col" data-testid="weather-now">
-              <span className="text-[14cqw] leading-none font-semibold text-fg">
+              <span className="text-[14cqw] leading-none font-semibold text-accent-fg">
                 {degrees(forecast.temperature)}
               </span>
               <span className="truncate text-[max(0.6875rem,5.5cqw)] text-fg-muted">
@@ -189,7 +188,7 @@ function WeekLayout({
         className={cx("flex h-full min-h-0 flex-col gap-1.5 text-fg", "pt-1", "weather-tall:gap-3")}
         data-scaled-inner
       >
-        <p className="truncate pe-8 text-helper font-medium text-fg-muted">{place}</p>
+        <p className="truncate pe-20 text-helper font-medium text-fg-muted">{place}</p>
         <ul
           className={cx(
             "grid min-h-0 flex-1 gap-1.5 overflow-hidden [grid-template-columns:repeat(var(--weather-columns),minmax(0,1fr))]",
@@ -205,8 +204,7 @@ function WeekLayout({
         >
           <li
             className={cx(
-              "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-card bg-gradient-to-br to-transparent px-1 py-1 text-center",
-              weatherTints[weatherKind(forecast.code)].panel,
+              "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-card bg-accent-subtle px-1 py-1 text-center",
               "weather-tall:col-span-full weather-tall:flex-row weather-tall:justify-start weather-tall:gap-4 weather-tall:overflow-hidden weather-tall:px-4 weather-tall:text-start",
             )}
             data-testid="weather-today"
@@ -230,7 +228,7 @@ function WeekLayout({
             >
               <span
                 className={cx(
-                  "text-body leading-none font-semibold tabular-nums",
+                  "text-body leading-none font-semibold text-accent-fg tabular-nums",
                   "weather-tall:text-[2.75rem]",
                 )}
               >

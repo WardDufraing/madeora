@@ -63,7 +63,8 @@ function moduleIcon(type: string): ReactNode {
   }
 }
 
-function isTitleless(entry: WidgetEntry): boolean {
+/** Whether a widget shows no title row (its content says what it is; the title stays for screen readers). */
+export function isTitleless(entry: Pick<WidgetEntry, "type" | "sourceName">): boolean {
   return titlelessTypes.has(entry.type) && !entry.sourceName;
 }
 
