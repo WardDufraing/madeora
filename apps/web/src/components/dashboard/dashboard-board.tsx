@@ -17,7 +17,7 @@ import { FormAlert } from "@/components/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/components/ui/use-hydrated";
 import { Dialog } from "@/components/ui/dialog";
-import { HEADER_ACTIONS_ID } from "@/components/shell/app-shell";
+import { HEADER_ACTIONS_ID } from "@/components/shell/header-slot";
 import { DashboardRequestError } from "@/dashboard/api";
 import {
   applyTemplate,
@@ -47,7 +47,8 @@ const subscribeNever = () => () => undefined;
 /**
  * Customize sits in the top bar next to the context switcher (the slot in the app shell), so it
  * stays beside the context it edits on every screen size. Without that slot (tests, other
- * frames) it renders in place.
+ * frames) it renders in place. The slot is rendered by the shell before the page, so it exists
+ * by the time the board renders.
  */
 function CustomizeButton({
   disabled,

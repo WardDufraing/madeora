@@ -6,14 +6,12 @@ import type { SidebarState } from "@/preferences/preferences";
 
 import { AccountMenu } from "./account-menu";
 import { ContextSwitcher } from "./context-switcher";
+import { HEADER_ACTIONS_ID } from "./header-slot";
 import { FavoritesProvider } from "./favorites";
 import { MobileNav } from "./mobile-nav";
 import { NotificationBell } from "./notification-bell";
 import { OfflineBanner } from "./offline-banner";
 import { Sidebar } from "./sidebar";
-
-/** Id of the top-bar slot pages portal their context actions into. */
-export const HEADER_ACTIONS_ID = "header-actions";
 
 export interface AppShellProps {
   readonly sidebar: SidebarState;
