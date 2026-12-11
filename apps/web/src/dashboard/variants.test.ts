@@ -4,7 +4,14 @@ import nl from "@/i18n/messages/nl.json";
 
 import { clampSize } from "./geometry";
 import { breakpoints, defaultConfig, widgetRegistry, widgetTypes } from "./widgets";
-import { variantIds, variantOf, variantSize, widgetVariants, withWidgetConfig } from "./variants";
+import {
+  variantIds,
+  variantMinimum,
+  variantOf,
+  variantSize,
+  widgetVariants,
+  withWidgetConfig,
+} from "./variants";
 
 describe("widget layout variants", () => {
   it("only declares types whose config has a layout field with the same ids and default", () => {
@@ -83,5 +90,14 @@ describe("withWidgetConfig", () => {
     const layout = layoutOf("goals", "list");
     const next = withWidgetConfig(layout, "w1", { layout: "list", count: 10 });
     expect(next.placements).toEqual(layout.placements);
+  });
+});
+
+describe("variantMinimum", () => {
+  it("asks the week forecast for a long row and leaves the other layouts alone", () => {
+    expect(variantMinimum("weather", { layout: "week" }, "lg")).toEqual({ w: 5, h: 2 });
+    expect(variantMinimum("weather", {}, "md")).toEqual({ w: 4, h: 2 });
+    expect(variantMinimum("weather", { layout: "compact" }, "lg")).toBeNull();
+    expect(variantMinimum("goals", { layout: "list" }, "lg")).toBeNull();
   });
 });

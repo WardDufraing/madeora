@@ -480,6 +480,7 @@
     "weatherHighLow": "High {high}, low {low}",
     "weatherRain": "{percent}% chance of rain",
     "weatherCredit": "Weather data by Open-Meteo.com",
+    "weatherToday": "Today",
     "weatherKind": {
       "clear": "Clear",
       "partlyCloudy": "Partly cloudy",
