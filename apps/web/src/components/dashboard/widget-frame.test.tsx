@@ -14,6 +14,15 @@ describe("WidgetFrame", () => {
     expect(screen.getByText("Body")).toBeInTheDocument();
   });
 
+  it("keeps every action link as wide as its label", () => {
+    render(
+      <WidgetFrame widget={{ title: "Habits", unavailable: false }}>
+        <span className="link-action">Open</span>
+      </WidgetFrame>,
+    );
+    expect(screen.getByText("Open").parentElement?.className).toContain("[&_.link-action]:w-fit");
+  });
+
   it("scrolls its body by default and clips it when the widget must not scroll", () => {
     const { rerender } = render(
       <WidgetFrame widget={{ title: "Tasks", unavailable: false }}>

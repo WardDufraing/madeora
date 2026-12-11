@@ -176,7 +176,8 @@ export function WidgetFrame({
       )}
       <div
         className={cx(
-          "min-h-0 flex-1 px-4 pb-4 [overflow-wrap:anywhere] @min-[16rem]/widget:px-6 @min-[16rem]/widget:pb-6",
+          // One rule for every widget action link: as wide as its label, never stretched across the card.
+          "min-h-0 flex-1 px-4 pb-4 [overflow-wrap:anywhere] [&_.link-action]:w-fit @min-[16rem]/widget:px-6 @min-[16rem]/widget:pb-6",
           scroll ? "overflow-auto" : "overflow-hidden",
           compact ? "pt-8" : bare ? "pt-4 @min-[16rem]/widget:pt-5" : "pt-3",
         )}
