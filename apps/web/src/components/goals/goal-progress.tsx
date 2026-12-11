@@ -118,7 +118,11 @@ export function GoalProgressMeter({
  * Adds progress to a goal, with an Undo toast for ten seconds (a reversal of the person's own
  * contribution, checked again by the database).
  */
-export function useAddProgress(goal: GoalSummary, source: "app" | "widget", onDone?: () => void) {
+export function useAddProgress(
+  goal: Pick<GoalSummary, "id" | "title" | "unit" | "unitKind">,
+  source: "app" | "widget",
+  onDone?: () => void,
+) {
   const t = useTranslations("Goals");
   const texts = useGoalTexts();
   const toast = useToast();
