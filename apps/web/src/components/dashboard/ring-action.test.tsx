@@ -6,27 +6,44 @@ import en from "@/i18n/messages/en.json";
 
 import { RingActionButton } from "./ring-action";
 
-const mocks = vi.hoisted(() => ({ goalAdd: vi.fn(), habitAdd: vi.fn(), check: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  goalAdd: vi.fn(),
+  habitAdd: vi.fn(),
+  check: vi.fn(),
+  toast: vi.fn(),
+  goalError: null as { failure: string } | null,
+  habitFailure: null as string | null,
+}));
+
+vi.mock("@/components/ui/toast", () => ({ useToast: () => ({ show: mocks.toast }) }));
 
 vi.mock("@/components/goals/goal-progress", () => ({
-  useAddProgress: () => ({ busy: false, reset: vi.fn(), mutate: mocks.goalAdd }),
+  useAddProgress: () => ({
+    busy: false,
+    error: mocks.goalError,
+    reset: vi.fn(),
+    mutate: mocks.goalAdd,
+  }),
 }));
 vi.mock("@/components/goals/use-goal-mutation", () => ({
-  useGoalMutation: () => ({ busy: false, mutate: vi.fn() }),
+  useGoalMutation: () => ({ busy: false, error: null, mutate: vi.fn() }),
 }));
 vi.mock("@/components/goals/use-goal-texts", () => ({
   useGoalTexts: () => ({
+    failure: (code: string) => `failed:${code}`,
     amount: (n: number, unit: string | null) => `${String(n)} ${unit ?? ""}`.trim(),
   }),
 }));
 vi.mock("@/components/habits/use-habit-contributions", () => ({
   useHabitContributions: () => ({
+    failureText: mocks.habitFailure,
     reset: vi.fn(),
     add: { busy: false, mutate: mocks.habitAdd },
   }),
 }));
 vi.mock("@/components/habits/use-habit-checkins", () => ({
   useHabitCheckins: () => ({
+    failureText: mocks.habitFailure,
     reset: vi.fn(),
     complete: { busy: false, mutate: mocks.check },
   }),
@@ -47,7 +64,7 @@ describe("RingActionButton", () => {
   it("adds one to a goal and names what it adds", async () => {
     show({ kind: "goal-add", goalId: "g1", name: "Run", unit: "days", unitKind: "custom" });
     const button = await screen.findByRole("button", { name: "Add 1 days to Run" });
-    expect(button).toHaveTextContent("+1 days");
+    expect(button).toHaveTextContent("1 days");
     await userEvent.setup().click(button);
     expect(mocks.goalAdd).toHaveBeenCalledWith(expect.objectContaining({ quantity: "1" }));
   });
@@ -78,5 +95,13 @@ describe("RingActionButton", () => {
     expect(mocks.check).toHaveBeenCalledWith(
       expect.objectContaining({ habitId: "h1", onDate: "2026-01-01", source: "widget" }),
     );
+  });
+
+  it("says out loud when a change fails", async () => {
+    mocks.goalError = { failure: "forbidden" };
+    show({ kind: "goal-add", goalId: "g1", name: "Run", unit: "days", unitKind: "custom" });
+    await screen.findByRole("button", { name: "Add 1 days to Run" });
+    expect(mocks.toast).toHaveBeenCalledWith({ title: "failed:forbidden", tone: "error" });
+    mocks.goalError = null;
   });
 });

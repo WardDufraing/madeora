@@ -3,7 +3,7 @@
 import { CheckIcon, PlusIcon } from "@madeora/icons";
 import { thousandthsToDecimal, toThousandths, type HabitUnitKind } from "@madeora/domain/habits";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { useAddProgress } from "@/components/goals/goal-progress";
 import { useGoalMutation } from "@/components/goals/use-goal-mutation";
@@ -11,6 +11,7 @@ import { useGoalTexts } from "@/components/goals/use-goal-texts";
 import { useHabitCheckins } from "@/components/habits/use-habit-checkins";
 import { useHabitContributions } from "@/components/habits/use-habit-contributions";
 import { useNumericTexts } from "@/components/habits/use-numeric-texts";
+import { useToast } from "@/components/ui/toast";
 import { useHydrated } from "@/components/ui/use-hydrated";
 import { goalEndpoint, sendGoalRequest } from "@/goals/api";
 import { newId as newGoalId } from "@/goals/format";
@@ -52,6 +53,16 @@ export type RingAction =
       readonly today: string;
     };
 
+/** Says a failed change out loud: the pill itself has no room for a message. */
+function useFailureToast(text: string | null): void {
+  const toast = useToast();
+  useEffect(() => {
+    if (text) toast.show({ title: text, tone: "error" });
+    // Only a new failure text should toast, not a new toast object.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
+}
+
 /**
  * The pill that progresses a ring. With a mouse it appears over the ring while it is hovered or
  * focused (so the number stays readable); on a touch screen it is always there. It names what it
@@ -82,7 +93,7 @@ function Pill({
       onClick={() => {
         if (!busy) onPress();
       }}
-      className="absolute start-1/2 top-1/2 z-10 inline-flex -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center gap-0.5 rounded-full border border-accent bg-accent px-2 py-1 text-helper font-semibold whitespace-nowrap text-on-accent shadow-raised press-feedback focus-visible:opacity-100 disabled:cursor-not-allowed disabled:opacity-60 rtl:translate-x-1/2 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within/ring:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover/ring:opacity-100"
+      className="absolute start-1/2 top-full z-10 inline-flex -translate-x-1/2 -translate-y-2/3 cursor-pointer items-center gap-0.5 rounded-full border border-accent bg-accent px-2 py-1 text-helper font-semibold whitespace-nowrap text-on-accent shadow-raised press-feedback focus-visible:opacity-100 disabled:cursor-not-allowed disabled:opacity-60 rtl:translate-x-1/2 [@media(hover:hover)_and_(pointer:fine)]:top-1/2 [@media(hover:hover)_and_(pointer:fine)]:-translate-y-1/2 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within/ring:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover/ring:opacity-100"
       data-testid={testId}
     >
       {icon}
@@ -99,12 +110,13 @@ function GoalAdd({ action }: { readonly action: Extract<RingAction, { kind: "goa
     "widget",
   );
   const amount = texts.amount(1, action.unit, action.unitKind);
+  useFailureToast(add.error ? texts.failure(add.error.failure) : null);
   return (
     <Pill
       testId="ring-goal-add"
       name={t("ringGoalAdd", { amount, name: action.name })}
-      icon={<CheckIcon aria-hidden="true" className="size-4" />}
-      label={`+${amount}`}
+      icon={<PlusIcon aria-hidden="true" className="size-4" />}
+      label={amount}
       busy={add.busy}
       onPress={() => {
         add.reset();
@@ -120,12 +132,20 @@ function GoalAchieve({
   readonly action: Extract<RingAction, { kind: "goal-achieve" }>;
 }) {
   const t = useTranslations("Dashboard");
-  const achieve = useGoalMutation(`goal:${action.goalId}`, () =>
-    sendGoalRequest("POST", goalEndpoint(action.goalId, "achievement"), {
-      revision: action.revision,
-      achieved: true,
-    }),
+  const texts = useGoalTexts();
+  const toast = useToast();
+  const achieve = useGoalMutation(
+    `goal:${action.goalId}`,
+    () =>
+      sendGoalRequest("POST", goalEndpoint(action.goalId, "achievement"), {
+        revision: action.revision,
+        achieved: true,
+      }),
+    () => {
+      toast.show({ title: t("ringGoalAchievedToast", { name: action.name }), tone: "success" });
+    },
   );
+  useFailureToast(achieve.error ? texts.failure(achieve.error.failure) : null);
   return (
     <Pill
       testId="ring-goal-achieve"
@@ -145,6 +165,7 @@ function HabitAdd({ action }: { readonly action: Extract<RingAction, { kind: "ha
   const texts = useNumericTexts();
   const contributions = useHabitContributions(`habit:${action.habitId}`);
   const label = texts.amount(action.amount, action.unit, action.unitKind);
+  useFailureToast(contributions.failureText);
   return (
     <Pill
       testId="ring-habit-add"
@@ -173,11 +194,12 @@ function HabitAdd({ action }: { readonly action: Extract<RingAction, { kind: "ha
 function HabitCheck({ action }: { readonly action: Extract<RingAction, { kind: "habit-check" }> }) {
   const t = useTranslations("Dashboard");
   const checkins = useHabitCheckins(`habit:${action.habitId}`);
+  useFailureToast(checkins.failureText);
   return (
     <Pill
       testId="ring-habit-check"
       name={t("ringHabitCheck", { name: action.name })}
-      icon={<PlusIcon aria-hidden="true" className="size-4" />}
+      icon={<CheckIcon aria-hidden="true" className="size-4" />}
       label={null}
       busy={checkins.complete.busy}
       onPress={() => {

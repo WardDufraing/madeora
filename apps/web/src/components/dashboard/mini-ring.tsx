@@ -31,6 +31,8 @@ export type Reading =
   | { readonly status: "failed" };
 
 export type RingDisplay = "percent" | "unit";
+/** Amount against target as the viewer's language prints it. */
+export type AmountOf = (total: number, target: number) => string;
 
 const CHECK = "✓";
 const DASH = "–";
@@ -40,6 +42,7 @@ async function readGoalRing(
   home: WidgetHome,
   percentOf: (percent: number) => string,
   display: RingDisplay,
+  amountOf: AmountOf,
 ): Promise<Reading> {
   const goal = await readGoal(goalId);
   if (goal.status === "not-found") return { status: "unavailable" };
@@ -56,10 +59,7 @@ async function readGoalRing(
       ...base,
       status: "ok",
       fraction: progress.fraction,
-      text:
-        display === "unit"
-          ? `${String(value.total)}/${String(value.target)}`
-          : percentOf(progress.percent),
+      text: display === "unit" ? amountOf(value.total, value.target) : percentOf(progress.percent),
       reached: value.reached,
       action:
         value.actions.contribute && value.status === "active"
@@ -93,6 +93,7 @@ async function readHabitRing(
   home: WidgetHome,
   percentOf: (percent: number) => string,
   display: RingDisplay,
+  amountOf: AmountOf,
 ): Promise<Reading> {
   const habit = await readHabit(habitId);
   if (habit.status === "not-found") return { status: "unavailable" };
@@ -111,7 +112,7 @@ async function readHabitRing(
       fraction,
       text:
         display === "unit"
-          ? `${String(value.progress.total)}/${String(value.progress.target)}`
+          ? amountOf(value.progress.total, value.progress.target)
           : percentOf(Math.floor(fraction * 100)),
       reached: value.progress.met,
       action:
@@ -180,10 +181,11 @@ export function readRing(
   home: WidgetHome,
   percentOf: (percent: number) => string,
   display: RingDisplay = "percent",
+  amountOf: AmountOf = (total, target) => `${String(total)}/${String(target)}`,
 ): Promise<Reading> {
   return source === "goal"
-    ? readGoalRing(targetId, home, percentOf, display)
-    : readHabitRing(targetId, home, percentOf, display);
+    ? readGoalRing(targetId, home, percentOf, display, amountOf)
+    : readHabitRing(targetId, home, percentOf, display, amountOf);
 }
 
 type OkReading = Extract<Reading, { status: "ok" }>;

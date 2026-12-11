@@ -23,9 +23,10 @@ export async function MultiRingWidget({
     return <p className="text-helper text-fg-muted">{t("multiRingChoose")}</p>;
   }
   const percentOf = (percent: number) => t("progressPercent", { percent });
+  const amountOf = (total: number, target: number) => t("ringAmount", { total, target });
   const readings: readonly Reading[] = await Promise.all(
     config.items.map((item) =>
-      readRing(item.source, item.targetId, home, percentOf, config.display),
+      readRing(item.source, item.targetId, home, percentOf, config.display, amountOf),
     ),
   );
   const labels = { done: t("miniRingDone"), notDone: t("miniRingNotDone") };

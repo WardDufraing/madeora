@@ -428,6 +428,8 @@
     "ringGoalAchieve": "Mark {name} achieved",
     "ringHabitAdd": "Add {amount} to {name}",
     "ringHabitCheck": "Complete {name} today",
+    "ringGoalAchievedToast": "{name} achieved",
+    "ringAmount": "{total, number}/{target, number}",
     "ringDisplay": "Show in the ring",
     "ringDisplayPercent": "A percentage",
     "ringDisplayUnit": "The amount against the target",
