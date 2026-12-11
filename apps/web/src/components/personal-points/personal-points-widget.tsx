@@ -42,10 +42,10 @@ export async function PersonalPointsWidget() {
         <p className="text-fg-muted">{t("widgetNothingAffordable")}</p>
       )}
       <p className="flex flex-wrap gap-x-4 text-helper">
-        <Link href={PERSONAL_POINTS_PATH} className="link-action">
+        <Link href={PERSONAL_POINTS_PATH} className="widget-link">
           {t("widgetOpenPoints")}
         </Link>
-        <Link href={PERSONAL_REWARDS_PATH} className="link-action">
+        <Link href={PERSONAL_REWARDS_PATH} className="widget-link">
           {t("widgetOpenRewards")}
         </Link>
       </p>

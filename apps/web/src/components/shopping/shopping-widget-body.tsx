@@ -137,7 +137,7 @@ export function ShoppingWidgetBody({
         ) : null}
         <p className="flex flex-wrap gap-x-4 gap-y-1">
           {single ? (
-            <Link href={shoppingListPath(homeId, single.id)} className="text-body link-action">
+            <Link href={shoppingListPath(homeId, single.id)} className="text-body widget-link">
               {t("openList")}
             </Link>
           ) : (
@@ -145,14 +145,14 @@ export function ShoppingWidgetBody({
               <Link
                 key={list.id}
                 href={shoppingListPath(homeId, list.id)}
-                className="text-body link-action"
+                className="text-body widget-link"
               >
                 {t("openNamedList", { name: list.name })}
               </Link>
             ))
           )}
           {data.lists.length === 0 ? (
-            <Link href={shoppingPath(homeId)} className="text-body link-action">
+            <Link href={shoppingPath(homeId)} className="text-body widget-link">
               {t("openLists")}
             </Link>
           ) : null}

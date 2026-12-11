@@ -39,4 +39,32 @@ describe("WidgetFrame", () => {
     expect(body?.className).toContain("overflow-hidden");
     expect(body?.className).not.toContain("overflow-auto");
   });
+
+  it("shows the module icon decoratively and reveals actions only when asked", () => {
+    const { rerender } = render(
+      <WidgetFrame
+        widget={{ title: "Tasks", unavailable: false }}
+        icon={<svg data-testid="icon" />}
+        actions={<button type="button">Menu</button>}
+        revealActions
+      >
+        Body
+      </WidgetFrame>,
+    );
+    expect(screen.getByTestId("icon").parentElement).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("button", { name: "Menu" }).parentElement?.className).toContain(
+      "group-hover/card",
+    );
+    rerender(
+      <WidgetFrame
+        widget={{ title: "Tasks", unavailable: false }}
+        actions={<button type="button">Menu</button>}
+      >
+        Body
+      </WidgetFrame>,
+    );
+    expect(screen.getByRole("button", { name: "Menu" }).parentElement?.className).not.toContain(
+      "group-hover/card",
+    );
+  });
 });

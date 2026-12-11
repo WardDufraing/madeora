@@ -80,7 +80,7 @@ export function PetCareWidgetBody({
         })}
       </ul>
       {care.hasMore ? (
-        <Link href={petsPath(homeId)} className="text-body link-action">
+        <Link href={petsPath(homeId)} className="text-body widget-link">
           {t("widgetCareMore")}
         </Link>
       ) : null}

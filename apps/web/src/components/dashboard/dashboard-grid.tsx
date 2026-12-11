@@ -122,6 +122,8 @@ export function WidgetFrame({
   widget,
   children,
   actions,
+  revealActions = false,
+  icon,
   className,
   compact = false,
   bare = false,
@@ -129,8 +131,12 @@ export function WidgetFrame({
 }: {
   readonly widget: Pick<WidgetEntry, "title" | "unavailable">;
   readonly children: ReactNode;
+  /** Decorative module icon shown before the title (the title is the accessible name). */
+  readonly icon?: ReactNode;
   /** Edit-mode controls next to the title. */
   readonly actions?: ReactNode;
+  /** Show `actions` only on hover or focus (normal use). Edit-mode controls must stay visible. */
+  readonly revealActions?: boolean;
   readonly className?: string | undefined;
   /** No visible title: a small card such as a Mini ring shows only its content and the menu. */
   readonly compact?: boolean;
@@ -154,7 +160,7 @@ export function WidgetFrame({
       className={cx(
         // Not overflow-hidden: the widget menu may reach outside a small card. A list-like body scrolls
         // by itself, any other body is clipped to the card, and nothing in the frame has a background that needs clipping.
-        "@container/widget relative flex h-full flex-col rounded-card border border-line bg-surface text-fg shadow-raised has-[[aria-expanded=true]]:z-30",
+        "group/card @container/widget relative flex h-full flex-col rounded-card border border-line bg-surface text-fg shadow-raised has-[[aria-expanded=true]]:z-30",
         className,
       )}
     >
@@ -166,12 +172,30 @@ export function WidgetFrame({
           ) : null}
         </>
       ) : (
-        <div className="mx-4 flex items-center gap-2 border-b border-line pt-4 pb-2 @min-[16rem]/widget:mx-6 @min-[16rem]/widget:pt-5">
-          {/* Wraps instead of truncating, so a Home widget's source Home stays readable on a phone. */}
-          <h2 className="min-w-0 flex-1 text-body font-bold break-words @min-[16rem]/widget:text-section-title">
+        <div className="flex items-center gap-2 px-4 pt-4 @min-[16rem]/widget:px-6 @min-[16rem]/widget:pt-5">
+          {icon ? (
+            <span aria-hidden="true" className="shrink-0 text-fg-muted">
+              {icon}
+            </span>
+          ) : null}
+          {/* A quiet label, not a heading bar: the data below is the content. It wraps instead of
+              truncating, so a Home widget's source Home stays readable on a phone. */}
+          <h2 className="min-w-0 flex-1 text-helper font-semibold break-words text-fg-muted">
             {widget.title}
           </h2>
-          {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
+          {actions ? (
+            // On devices with a pointer the menu shows while the card is hovered or has focus; on
+            // touch it is always there. It stays in the layout, so nothing shifts.
+            <div
+              className={cx(
+                "flex shrink-0 items-center gap-1",
+                revealActions &&
+                  "transition-opacity motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within/card:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover/card:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:has-[[aria-expanded=true]]:opacity-100",
+              )}
+            >
+              {actions}
+            </div>
+          ) : null}
         </div>
       )}
       <div
@@ -179,7 +203,7 @@ export function WidgetFrame({
           // One rule for every widget action link: as wide as its label, never stretched across the card.
           "min-h-0 flex-1 px-4 pb-4 [overflow-wrap:anywhere] [&_.link-action]:w-fit @min-[16rem]/widget:px-6 @min-[16rem]/widget:pb-6",
           scroll ? "overflow-auto" : "overflow-hidden",
-          compact ? "pt-8" : bare ? "pt-4 @min-[16rem]/widget:pt-5" : "pt-3",
+          compact ? "pt-8" : bare ? "pt-4 @min-[16rem]/widget:pt-5" : "pt-2",
         )}
       >
         {children}
