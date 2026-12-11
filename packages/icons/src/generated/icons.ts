@@ -37,4 +37,5 @@ export const SkipPreviousIcon = createIcon("SkipPrevious", [["path",{"d":"M18 6v
 export const SpinnerIcon = createIcon("Spinner", [["path",{"d":"M21 12a9 9 0 1 1-6.2-8.56"}]]);
 export const SuccessIcon = createIcon("Success", [["circle",{"cx":"12","cy":"12","r":"9"}],["polyline",{"points":"8 12.5 11 15.5 16 9.5"}]]);
 export const TasksIcon = createIcon("Tasks", [["rect",{"x":"4","y":"4","width":"16","height":"16","rx":"3"}],["polyline",{"points":"8 12 11 15 16 9"}]]);
+export const UnlinkIcon = createIcon("Unlink", [["path",{"d":"M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"}],["path",{"d":"M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"}],["path",{"d":"M4 4l16 16"}]]);
 export const WarningIcon = createIcon("Warning", [["path",{"d":"M10.3 4.3 2.7 17.5a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0Z"}],["path",{"d":"M12 9.5v4"}],["path",{"d":"M12 17h.01"}]]);

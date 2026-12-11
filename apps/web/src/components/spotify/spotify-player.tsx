@@ -1,6 +1,6 @@
 "use client";
 
-import { PauseIcon, PlayIcon, SkipNextIcon, SkipPreviousIcon } from "@madeora/icons";
+import { PauseIcon, PlayIcon, SkipNextIcon, SkipPreviousIcon, UnlinkIcon } from "@madeora/icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -88,12 +88,18 @@ export function SpotifyPlayer({
   }
   if (view.status === "not_connected" || view.status === "expired") {
     return (
-      <p className="text-helper text-fg-muted">
-        {view.status === "expired" ? t("widgetExpired") : t("widgetConnect")}{" "}
+      <div
+        className="flex h-full flex-col items-center justify-center gap-4 text-center"
+        data-testid="spotify-not-connected"
+      >
+        <UnlinkIcon size="lg" className="text-fg-muted" />
+        <p className="text-helper text-fg-muted">
+          {view.status === "expired" ? t("widgetExpired") : t("widgetConnect")}
+        </p>
         <Link href="/settings/spotify" className="link-action">
           {t("widgetSettingsLink")}
         </Link>
-      </p>
+      </div>
     );
   }
   if (view.status === "failed") {

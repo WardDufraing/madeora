@@ -6,6 +6,10 @@
 @import "@fontsource-variable/plus-jakarta-sans/wght.css";
 @import "../components/ora/ora-character.css";
 
+/* The week weather widget: its card is a named size container, and `weather-tall` applies when the
+   card is high enough for today to become the large block on top (see weather-widget.tsx). */
+@custom-variant weather-tall (@container weather (min-height: 14rem));
+
 @layer base {
   html {
     font-family: var(--md-font-sans);

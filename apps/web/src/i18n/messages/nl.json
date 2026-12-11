@@ -480,6 +480,7 @@
     "weatherHighLow": "Max {high}, min {low}",
     "weatherRain": "{percent}% kans op regen",
     "weatherCredit": "Weergegevens van Open-Meteo.com",
+    "weatherToday": "Vandaag",
     "weatherKind": {
       "clear": "Helder",
       "partlyCloudy": "Half bewolkt",

@@ -322,7 +322,8 @@ export function NumericToday({
         </p>
       )}
       {may && compact ? <QuickAddButtons habit={habit} source={source} compact /> : null}
-      {may ? (
+      {/* The widget already links each habit by name and has its own footer link. */}
+      {may && source !== "widget" ? (
         <Link
           href={habitsPath(habit.homeId, habit.id)}
           className="text-body link-action"
