@@ -15,3 +15,7 @@ Remove the gradient from the weather widget and use the user's accent colour ins
 ## Checks
 
 format, eslint, tsc, weather/editor/frame/board unit tests pass locally; full suite on CI.
+
+## Review (reviews/steps/weather-accent-review.md)
+
+PASS (0 BLOCKER/HIGH, 1 MEDIUM, 2 LOW). MEDIUM fixed with a unit test for `isTitleless`; the two LOWs (edit badges can touch the location on very narrow cards, `pe-20` also applies outside the editor) are accepted.
