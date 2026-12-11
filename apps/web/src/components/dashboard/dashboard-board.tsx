@@ -3,12 +3,21 @@
 import { useMutation } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+  type ReactNode,
+} from "react";
 
 import { FormAlert } from "@/components/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/components/ui/use-hydrated";
 import { Dialog } from "@/components/ui/dialog";
+import { HEADER_ACTIONS_ID } from "@/components/shell/header-slot";
 import { DashboardRequestError } from "@/dashboard/api";
 import {
   applyTemplate,
@@ -32,6 +41,45 @@ import { HomeViewLabel, SuggestionsNotice } from "./home-view-controls";
 import { useFailureMessage } from "./use-failure-message";
 import { withWidgetConfig } from "@/dashboard/variants";
 import { WidgetSettingsDialog } from "./widget-settings-dialog";
+
+const subscribeNever = () => () => undefined;
+
+/**
+ * Customize sits in the top bar next to the context switcher (the slot in the app shell), so it
+ * stays beside the context it edits on every screen size. Without that slot (tests, other
+ * frames) it renders in place. The slot is rendered by the shell before the page, so it exists
+ * by the time the board renders.
+ */
+function CustomizeButton({
+  disabled,
+  onClick,
+  buttonRef,
+  label,
+}: {
+  readonly disabled: boolean;
+  readonly onClick: () => void;
+  readonly buttonRef: React.RefObject<HTMLButtonElement | null>;
+  readonly label: string;
+}) {
+  const slot = useSyncExternalStore(
+    subscribeNever,
+    () => document.getElementById(HEADER_ACTIONS_ID),
+    () => null,
+  );
+  const button = (
+    <Button
+      variant="secondary"
+      size="sm"
+      disabled={disabled}
+      onClick={onClick}
+      data-testid="dashboard-customize"
+      ref={buttonRef}
+    >
+      {label}
+    </Button>
+  );
+  return slot ? createPortal(button, slot) : button;
+}
 
 type Notice =
   | { readonly kind: "saved" | "reset" | "undone" | "restored" }
@@ -593,19 +641,16 @@ export function DashboardBoard({
               }}
             />
           ) : null}
-          {canCustomize || noticeText ? (
+          {canCustomize ? (
+            <CustomizeButton
+              disabled={!hydrated || busy}
+              onClick={customize}
+              buttonRef={customizeRef}
+              label={t("customize")}
+            />
+          ) : null}
+          {(canCustomize && otherChoice) || noticeText ? (
             <div className="flex flex-wrap items-center gap-3">
-              {canCustomize ? (
-                <Button
-                  variant="secondary"
-                  disabled={!hydrated || busy}
-                  onClick={customize}
-                  data-testid="dashboard-customize"
-                  ref={customizeRef}
-                >
-                  {t("customize")}
-                </Button>
-              ) : null}
               {canCustomize && otherChoice ? (
                 <Button
                   variant="ghost"

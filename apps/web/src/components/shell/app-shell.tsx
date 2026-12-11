@@ -6,6 +6,7 @@ import type { SidebarState } from "@/preferences/preferences";
 
 import { AccountMenu } from "./account-menu";
 import { ContextSwitcher } from "./context-switcher";
+import { HEADER_ACTIONS_ID } from "./header-slot";
 import { FavoritesProvider } from "./favorites";
 import { MobileNav } from "./mobile-nav";
 import { NotificationBell } from "./notification-bell";
@@ -55,6 +56,8 @@ export function AppShell({
             {/* Personal or one Home (S09); the spec requires a clearly identified Personal
                 context even with zero Homes. */}
             <ContextSwitcher homes={homes} />
+            {/* Page actions that belong next to the context (the dashboard's Customize). */}
+            <div id={HEADER_ACTIONS_ID} className="flex shrink-0 items-center gap-2 empty:hidden" />
             <div className="ms-auto flex items-center gap-1 rounded-pill border border-line bg-surface p-1 shadow-selected">
               <NotificationBell unread={unreadNotifications} />
               <AccountMenu displayName={displayName} />
