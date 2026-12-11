@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { WidgetLayout, WidgetPinned, WidgetScroll } from "@/components/dashboard/widget-layout";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -196,33 +197,37 @@ export function GoalsWidgetBody({
     return <p className="text-body text-fg-muted">{t("widgetEmpty")}</p>;
   }
   return (
-    <div className="flex flex-col gap-3">
-      <ul
-        className={
-          layout === "rings"
-            ? "grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2"
-            : layout === "compact"
-              ? "flex flex-col gap-1"
-              : "flex flex-col gap-4"
-        }
-        data-testid="goals-widget"
-      >
-        {goals.map((goal) => (
-          <li key={goal.id}>
-            {layout === "rings" ? (
-              <GoalRingItem goal={goal} />
-            ) : layout === "compact" ? (
-              <GoalCompactRow goal={goal} />
-            ) : (
-              <GoalWidgetItem goal={goal} home={home} />
-            )}
-          </li>
-        ))}
-      </ul>
-      <Link href={goalsPath(homeId)} className="text-helper widget-link">
-        {t("widgetAll")}
-      </Link>
-    </div>
+    <WidgetLayout>
+      <WidgetScroll>
+        <ul
+          className={
+            layout === "rings"
+              ? "grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2"
+              : layout === "compact"
+                ? "flex flex-col gap-1"
+                : "flex flex-col gap-4"
+          }
+          data-testid="goals-widget"
+        >
+          {goals.map((goal) => (
+            <li key={goal.id}>
+              {layout === "rings" ? (
+                <GoalRingItem goal={goal} />
+              ) : layout === "compact" ? (
+                <GoalCompactRow goal={goal} />
+              ) : (
+                <GoalWidgetItem goal={goal} home={home} />
+              )}
+            </li>
+          ))}
+        </ul>
+      </WidgetScroll>
+      <WidgetPinned>
+        <Link href={goalsPath(homeId)} className="text-helper widget-link">
+          {t("widgetAll")}
+        </Link>
+      </WidgetPinned>
+    </WidgetLayout>
   );
 }
 

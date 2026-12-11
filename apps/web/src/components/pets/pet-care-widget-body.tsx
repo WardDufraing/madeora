@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { WidgetLayout, WidgetPinned, WidgetScroll } from "@/components/dashboard/widget-layout";
 import Link from "next/link";
 
 import type { HomeCare } from "@/pets/care-shapes";
@@ -42,48 +43,52 @@ export function PetCareWidgetBody({
     );
   }
   return (
-    <div className="flex flex-col gap-3" data-testid="pet-care-widget">
-      <ul className="flex flex-col gap-2">
-        {care.rows.map((row) => {
-          const title = texts.careTitle(row.activity);
-          return (
-            <li
-              key={row.id}
-              className="flex flex-wrap items-start justify-between gap-2 rounded-card border border-line bg-surface p-3"
-              data-testid="pet-care-widget-row"
-            >
-              <div className="flex min-w-0 flex-col gap-1">
-                <p className="text-body text-fg">
-                  <Link
-                    href={careActivityPath(homeId, row.petId, row.activityId)}
-                    className="link-action"
-                  >
-                    {title}
-                  </Link>
-                  {" · "}
-                  <Link href={petPath(homeId, row.petId)} className="link-action">
-                    {row.petName}
-                  </Link>
-                </p>
-                <p className="flex flex-wrap items-center gap-2 text-helper text-fg-muted">
-                  <span>{when(row)}</span>
-                  <CareStatus status={row.status} />
-                  <span>{names.list(row.members)}</span>
-                </p>
-              </div>
-              <CompleteButton
-                occurrence={row}
-                label={t("careCompleteLabel", { title, pet: row.petName })}
-              />
-            </li>
-          );
-        })}
-      </ul>
+    <WidgetLayout data-testid="pet-care-widget">
+      <WidgetScroll>
+        <ul className="flex flex-col gap-2">
+          {care.rows.map((row) => {
+            const title = texts.careTitle(row.activity);
+            return (
+              <li
+                key={row.id}
+                className="flex flex-wrap items-start justify-between gap-2 rounded-card border border-line bg-surface p-3"
+                data-testid="pet-care-widget-row"
+              >
+                <div className="flex min-w-0 flex-col gap-1">
+                  <p className="text-body text-fg">
+                    <Link
+                      href={careActivityPath(homeId, row.petId, row.activityId)}
+                      className="link-action"
+                    >
+                      {title}
+                    </Link>
+                    {" · "}
+                    <Link href={petPath(homeId, row.petId)} className="link-action">
+                      {row.petName}
+                    </Link>
+                  </p>
+                  <p className="flex flex-wrap items-center gap-2 text-helper text-fg-muted">
+                    <span>{when(row)}</span>
+                    <CareStatus status={row.status} />
+                    <span>{names.list(row.members)}</span>
+                  </p>
+                </div>
+                <CompleteButton
+                  occurrence={row}
+                  label={t("careCompleteLabel", { title, pet: row.petName })}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      </WidgetScroll>
       {care.hasMore ? (
-        <Link href={petsPath(homeId)} className="text-body widget-link">
-          {t("widgetCareMore")}
-        </Link>
+        <WidgetPinned>
+          <Link href={petsPath(homeId)} className="text-body widget-link">
+            {t("widgetCareMore")}
+          </Link>
+        </WidgetPinned>
       ) : null}
-    </div>
+    </WidgetLayout>
   );
 }

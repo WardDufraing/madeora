@@ -38,7 +38,7 @@ export function Checkbox({ label, description, error, className, ref, ...rest }:
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
             className={cx(
-              "peer size-5 cursor-pointer appearance-none rounded-checkbox border-2 bg-surface",
+              "peer size-5 cursor-pointer appearance-none rounded-full border-2 bg-surface",
               "transition-colors duration-(--md-duration-fast) ease-standard",
               "checked:border-accent-edge checked:bg-accent",
               "forced-colors:forced-color-adjust-none forced-colors:checked:border-[Highlight] forced-colors:checked:bg-[Highlight]",
