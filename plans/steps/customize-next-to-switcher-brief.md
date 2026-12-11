@@ -7,3 +7,5 @@ Design: `AppShell` header renders an empty slot (`#header-actions`, hidden when 
 Tests: dashboard + shell unit tests pass (incl. new slot test); tsc, eslint, prettier clean.
 
 Review (reviews/steps/customize-next-to-switcher-review.md): CHANGES_REQUIRED, 0 BLOCKER, 1 HIGH. Fixed: constant moved to `shell/header-slot.ts` (no shell import in client bundle); switcher button capped at `min(60vw,100%)` so it shrinks beside the button; slot-ordering invariant documented. Not done: no visual check at 320–1024px; brief post-hydration move of the button (disabled until hydrated anyway).
+
+Visual baselines regenerated on CI (header layout changed intentionally).
