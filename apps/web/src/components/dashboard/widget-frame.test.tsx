@@ -29,7 +29,7 @@ describe("WidgetFrame", () => {
         <p>Body</p>
       </WidgetFrame>,
     );
-    expect(screen.getByText("Body").parentElement?.className).toContain("overflow-y-auto");
+    expect(screen.getByText("Body").parentElement?.className).toContain("overflow-auto");
     rerender(
       <WidgetFrame widget={{ title: "Weather", unavailable: false }} scroll={false}>
         <p>Body</p>
@@ -37,7 +37,7 @@ describe("WidgetFrame", () => {
     );
     const body = screen.getByText("Body").parentElement;
     expect(body?.className).toContain("overflow-hidden");
-    expect(body?.className).not.toContain("overflow-y-auto");
+    expect(body?.className).not.toContain("overflow-auto");
   });
 
   it("shows the module icon decoratively and reveals actions only when asked", () => {

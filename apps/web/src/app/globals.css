@@ -56,7 +56,7 @@
 
   /* Every checkbox is round. Drawn here for plain inputs, so none keeps the browser's square box;
      the Checkbox component draws its own mark and is left alone (.peer). */
-  input[type="checkbox"]:not(.peer) {
+  input[type="checkbox"]:not(.peer, [role="switch"]) {
     appearance: none;
     position: relative;
     flex-shrink: 0;
@@ -71,7 +71,7 @@
     transition-duration: var(--md-duration-fast);
     transition-timing-function: var(--md-ease-standard);
   }
-  input[type="checkbox"]:not(.peer)::after {
+  input[type="checkbox"]:not(.peer, [role="switch"])::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -80,24 +80,24 @@
       center / 100% 100% no-repeat;
     opacity: 0;
   }
-  input[type="checkbox"]:not(.peer):checked {
+  input[type="checkbox"]:not(.peer, [role="switch"]):checked {
     border-color: var(--color-accent-edge);
     background-color: var(--color-accent);
   }
-  input[type="checkbox"]:not(.peer):checked::after {
+  input[type="checkbox"]:not(.peer, [role="switch"]):checked::after {
     opacity: 1;
   }
-  input[type="checkbox"]:not(.peer):disabled {
+  input[type="checkbox"]:not(.peer, [role="switch"]):disabled {
     cursor: not-allowed;
     opacity: 0.6;
   }
   @media (forced-colors: active) {
-    input[type="checkbox"]:not(.peer):checked {
+    input[type="checkbox"]:not(.peer, [role="switch"]):checked {
       forced-color-adjust: none;
       border-color: Highlight;
       background-color: Highlight;
     }
-    input[type="checkbox"]:not(.peer):checked::after {
+    input[type="checkbox"]:not(.peer, [role="switch"]):checked::after {
       background-color: HighlightText;
     }
   }

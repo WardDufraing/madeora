@@ -4,7 +4,7 @@ import { cx } from "@/components/ui/cx";
 
 /**
  * The shared layout of a list-like widget: notices and actions stay pinned, only the list scrolls.
- * Inside a scrollable widget frame the root takes the card's height, `WidgetPinned` parts keep their
+ * Inside a scrollable widget frame the root takes the card's height (`h-full`), `WidgetPinned` parts keep their
  * size and the single `WidgetScroll` list takes what is left and scrolls on its own. A widget that
  * does not use these simply keeps scrolling as a whole, as before.
  */
@@ -18,7 +18,7 @@ export function WidgetLayout({
   readonly "data-testid"?: string;
 }) {
   return (
-    <div {...rest} className={cx("flex min-h-0 flex-1 flex-col gap-3", className)}>
+    <div {...rest} className={cx("flex h-full min-h-0 flex-col", className ?? "gap-3")}>
       {children}
     </div>
   );
@@ -32,7 +32,7 @@ export function WidgetPinned({
   readonly children: ReactNode;
   readonly className?: string;
 }) {
-  return <div className={cx("shrink-0", className)}>{children}</div>;
+  return <div className={cx("shrink-0 empty:hidden", className)}>{children}</div>;
 }
 
 /** The part that scrolls. `min-h-0` lets it shrink below its content inside the flex column. */

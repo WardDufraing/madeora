@@ -7,3 +7,5 @@ Scope (Ward, 2026-12-11): in list widgets, notices and action buttons stay visib
 - Not converted (follow-up if wanted): notifications, habits, meals, goals, pets, recipes, points widgets, home members.
 - globals.css base layer: `scrollbar-width: thin` + `scrollbar-color` token for all scrollers; plain `input[type=checkbox]` drawn round (accent, check mark, forced-colors safe). `Checkbox` component uses `rounded-full`.
 - Tests: frame test updated, new layout test; dashboard/shopping/ui/calendar vitest (433) pass, tsc + eslint clean. Full suite on CI.
+
+Review (reviews/steps/widget-pinned-scroll-review.md): HIGH fixed by leaving the frame body unchanged (WidgetLayout uses h-full); empty pinned gap, switch checkboxes and gap override fixed.
