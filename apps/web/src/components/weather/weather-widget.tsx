@@ -1,10 +1,12 @@
+import type { CSSProperties, ReactNode } from "react";
+
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ScaledBox } from "@/components/dashboard/scaled-box";
 import { cx } from "@/components/ui/cx";
 import type { WidgetConfigs } from "@/dashboard/widgets";
 import { weatherKind } from "@/weather/codes";
-import { readForecast } from "@/weather/data";
+import { readForecast, type Forecast } from "@/weather/data";
 
 import { WeatherIcon, weatherTints } from "./weather-icon";
 
@@ -12,10 +14,10 @@ import { WeatherIcon, weatherTints } from "./weather-icon";
 const WEEK_DAYS = 6;
 
 /**
- * Width / height of each layout. The widget keeps this ratio at every size (text and pictures scale
+ * Width / height of the compact and today layouts. They keep this ratio at every size (text and pictures scale
  * with it), so it never needs a scrollbar.
  */
-const weatherRatios = { compact: 1.8, today: 1.1, week: 1.2 } as const;
+const weatherRatios = { compact: 1.8, today: 1.1 } as const;
 
 /**
  * The Weather widget: now and the next days for the chosen place, in the layout chosen in its
@@ -44,7 +46,17 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
   const degrees = (value: number) => t("weatherDegrees", { value: Math.round(value) });
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
   const kind = (code: number) => t(`weatherKind.${weatherKind(code)}`);
-  const [today, ...next] = forecast.days;
+  const [today] = forecast.days;
+  const details = [
+    t("weatherDetails", {
+      feels: degrees(forecast.apparent),
+      wind: Math.round(forecast.windKmh),
+    }),
+    today ? t("weatherHighLow", { high: degrees(today.high), low: degrees(today.low) }) : null,
+    today?.rainChance != null ? t("weatherRain", { percent: today.rainChance }) : null,
+  ]
+    .filter((part) => part !== null)
+    .join(" · ");
   const credit = (
     <a
       href="https://open-meteo.com/"
@@ -85,9 +97,23 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
     );
   }
 
-  const week = layout === "week";
+  if (layout === "week") {
+    return (
+      <WeekLayout
+        place={place.name}
+        forecast={forecast}
+        degrees={degrees}
+        kind={kind}
+        weekday={weekday}
+        todayLabel={t("weatherToday")}
+        details={details}
+        credit={credit}
+      />
+    );
+  }
+
   return (
-    <ScaledBox ratio={week ? weatherRatios.week : weatherRatios.today} testId="weather-widget">
+    <ScaledBox ratio={weatherRatios.today} testId="weather-widget">
       <div className="flex h-full flex-col gap-[2.5cqw]">
         <div
           className={cx(
@@ -102,74 +128,153 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
             <WeatherIcon
               code={forecast.code}
               isDay={forecast.isDay}
-              size={week ? "14cqw" : "22cqw"}
+              size="22cqw"
               className="shrink-0"
             />
             <p className="flex min-w-0 flex-col" data-testid="weather-now">
-              <span
-                className={cx(
-                  "leading-none font-semibold text-fg",
-                  week ? "text-[10cqw]" : "text-[14cqw]",
-                )}
-              >
+              <span className="text-[14cqw] leading-none font-semibold text-fg">
                 {degrees(forecast.temperature)}
               </span>
-              <span
-                className={cx(
-                  "truncate text-fg-muted",
-                  week ? "text-[max(0.6875rem,4.2cqw)]" : "text-[max(0.6875rem,5.5cqw)]",
-                )}
-              >
+              <span className="truncate text-[max(0.6875rem,5.5cqw)] text-fg-muted">
                 {kind(forecast.code)}
               </span>
             </p>
           </div>
-          <p
-            className={cx(
-              "line-clamp-2 text-fg-muted",
-              week ? "text-[max(0.6875rem,3.4cqw)]" : "text-[max(0.6875rem,4.2cqw)]",
-            )}
-          >
-            {t("weatherDetails", {
-              feels: degrees(forecast.apparent),
-              wind: Math.round(forecast.windKmh),
-            })}
-            {today
-              ? ` · ${t("weatherHighLow", { high: degrees(today.high), low: degrees(today.low) })}`
-              : ""}
-            {today?.rainChance != null
-              ? ` · ${t("weatherRain", { percent: today.rainChance })}`
-              : ""}
-          </p>
+          <p className="line-clamp-2 text-[max(0.6875rem,4.2cqw)] text-fg-muted">{details}</p>
         </div>
-        {week && next.length > 0 ? (
-          // All the coming days side by side, one icon each.
-          <ul
-            className="grid shrink-0 gap-[1cqw] text-center"
-            style={{
-              gridTemplateColumns: `repeat(${String(Math.min(next.length, WEEK_DAYS))}, 1fr)`,
-            }}
-            data-testid="weather-days"
-          >
-            {next.slice(0, WEEK_DAYS).map((day) => (
-              <li key={day.date} className="flex min-w-0 flex-col items-center gap-[0.5cqw]">
-                <span className="text-[max(0.6875rem,3.6cqw)] text-fg-muted">
-                  {weekday.format(new Date(`${day.date}T12:00:00Z`))}
-                </span>
-                <WeatherIcon code={day.code} size="9cqw" className="shrink-0" />
-                <span className="sr-only">{kind(day.code)}</span>
-                <span className="text-[max(0.6875rem,3.8cqw)] font-medium tabular-nums">
-                  {degrees(day.high)}
-                </span>
-                <span className="text-[max(0.6875rem,3.4cqw)] text-fg-muted tabular-nums">
-                  {degrees(day.low)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
         <p className="shrink-0 text-[max(0.625rem,3cqw)] text-fg-muted">{credit}</p>
       </div>
     </ScaledBox>
+  );
+}
+
+/**
+ * The week layout, drawn from the raw forecast numbers (no embedded widget). Short and wide: every
+ * day, today first, side by side in one row. Tall: today becomes a large block on top and the other
+ * days sit in a row below it. Only CSS (container height) switches between the two; whichever copy
+ * of a text is hidden is display:none, so assistive technology reads each thing once.
+ */
+function WeekLayout({
+  place,
+  forecast,
+  degrees,
+  kind,
+  weekday,
+  todayLabel,
+  details,
+  credit,
+}: {
+  readonly place: string;
+  readonly forecast: Forecast;
+  readonly degrees: (value: number) => string;
+  readonly kind: (code: number) => string;
+  readonly weekday: Intl.DateTimeFormat;
+  readonly todayLabel: string;
+  readonly details: string;
+  readonly credit: ReactNode;
+}) {
+  const [today, ...next] = forecast.days;
+  const others = next.slice(0, WEEK_DAYS);
+  const columns = others.length + 1;
+  return (
+    <div
+      className="h-full w-full [container:weather/size]"
+      data-scaled-outer
+      data-testid="weather-widget"
+    >
+      <div
+        className={cx("flex h-full min-h-0 flex-col gap-1.5 text-fg", "pt-1", "weather-tall:gap-3")}
+        data-scaled-inner
+      >
+        <p className="truncate pe-8 text-helper font-medium text-fg-muted">{place}</p>
+        <ul
+          className={cx(
+            "grid min-h-0 flex-1 gap-1.5 overflow-hidden [grid-template-columns:repeat(var(--weather-columns),minmax(0,1fr))]",
+            "weather-tall:grid-rows-[minmax(0,1fr)_auto] weather-tall:gap-3 weather-tall:[--weather-columns:var(--weather-others)]",
+          )}
+          style={
+            {
+              "--weather-columns": String(columns),
+              "--weather-others": String(Math.max(others.length, 1)),
+            } as CSSProperties
+          }
+          data-testid="weather-days"
+        >
+          <li
+            className={cx(
+              "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-card bg-gradient-to-br to-transparent px-1 py-1 text-center",
+              weatherTints[weatherKind(forecast.code)].panel,
+              "weather-tall:col-span-full weather-tall:flex-row weather-tall:justify-start weather-tall:gap-4 weather-tall:overflow-hidden weather-tall:px-4 weather-tall:text-start",
+            )}
+            data-testid="weather-today"
+          >
+            <WeatherIcon
+              code={forecast.code}
+              isDay={forecast.isDay}
+              size="2rem"
+              className={cx("shrink-0", "weather-tall:hidden")}
+            />
+            <WeatherIcon
+              code={forecast.code}
+              isDay={forecast.isDay}
+              size="3.75rem"
+              className={cx("hidden shrink-0", "weather-tall:block")}
+            />
+            <span className="text-helper font-medium text-fg-muted">{todayLabel}</span>
+            <p
+              className={cx("flex shrink-0 flex-col items-center", "weather-tall:items-start")}
+              data-testid="weather-now"
+            >
+              <span
+                className={cx(
+                  "text-body leading-none font-semibold tabular-nums",
+                  "weather-tall:text-[2.75rem]",
+                )}
+              >
+                {degrees(forecast.temperature)}
+              </span>
+              <span className={cx("hidden text-body text-fg-muted", "weather-tall:inline")}>
+                {kind(forecast.code)}
+              </span>
+            </p>
+            <span className={cx("sr-only", "weather-tall:hidden")}>{kind(forecast.code)}</span>
+            <p
+              className={cx(
+                "hidden min-w-0 flex-1 text-helper text-fg-muted",
+                "weather-tall:line-clamp-3 weather-tall:block",
+              )}
+            >
+              {details}
+            </p>
+            {today ? (
+              <span
+                className={cx(
+                  "flex items-center gap-1 text-helper tabular-nums",
+                  "weather-tall:hidden",
+                )}
+              >
+                <span className="font-medium">{degrees(today.high)}</span>
+                <span className="text-fg-muted">{degrees(today.low)}</span>
+              </span>
+            ) : null}
+          </li>
+          {others.map((day) => (
+            <li
+              key={day.date}
+              className="flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-card px-1 py-1 text-center"
+            >
+              <span className="text-helper text-fg-muted">
+                {weekday.format(new Date(`${day.date}T12:00:00Z`))}
+              </span>
+              <WeatherIcon code={day.code} size="2rem" className="shrink-0" />
+              <span className="sr-only">{kind(day.code)}</span>
+              <span className="text-helper font-medium tabular-nums">{degrees(day.high)}</span>
+              <span className="text-helper text-fg-muted tabular-nums">{degrees(day.low)}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="shrink-0 text-[0.625rem] text-fg-muted">{credit}</p>
+      </div>
+    </div>
   );
 }

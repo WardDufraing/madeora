@@ -32,7 +32,7 @@ export const widgetVariants: { readonly [T in WidgetType]?: WidgetVariants } = {
       // empty space around it.
       compact: { lg: { w: 4, h: 2 }, md: { w: 3, h: 2 }, sm: { h: 2 } },
       today: { lg: { w: 4, h: 3 }, md: { w: 3, h: 3 }, sm: { h: 3 } },
-      week: { lg: { w: 6, h: 4 }, md: { w: 4, h: 4 }, sm: { h: 4 } },
+      week: { lg: { w: 6, h: 2 }, md: { w: 6, h: 2 }, sm: { h: 3 } },
     },
   },
   "upcoming-events": {
@@ -51,6 +51,31 @@ export const widgetVariants: { readonly [T in WidgetType]?: WidgetVariants } = {
     },
   },
 };
+
+/**
+ * Smallest size a layout can be resized to in the editor, where that is tighter than the type's own
+ * bounds (the type bounds stay the saved-layout limits, so nothing saved earlier becomes invalid).
+ * The week forecast needs a long row: seven days side by side.
+ */
+const variantMinimums: {
+  readonly [T in WidgetType]?: {
+    readonly [id: string]: {
+      readonly [B in Breakpoint]?: { readonly w?: number; readonly h?: number };
+    };
+  };
+} = {
+  weather: { week: { lg: { w: 5, h: 2 }, md: { w: 4, h: 2 }, sm: { h: 2 } } },
+};
+
+/** The editor's minimum size for a widget's chosen layout at a breakpoint (null: the type's own). */
+export function variantMinimum(
+  type: WidgetType,
+  config: unknown,
+  breakpoint: Breakpoint,
+): { readonly w?: number; readonly h?: number } | null {
+  const id = variantOf(type, config);
+  return (id !== null && variantMinimums[type]?.[id]?.[breakpoint]) || null;
+}
 
 /** The layout ids a type offers, or an empty list when it has no variants. */
 export function variantIds(type: WidgetType): readonly string[] {

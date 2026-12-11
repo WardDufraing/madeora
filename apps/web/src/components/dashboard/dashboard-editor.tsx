@@ -54,7 +54,7 @@ import {
 import type { DashboardTarget } from "@/dashboard/schema";
 import { layoutPreview } from "@/dashboard/preview";
 import { starterLayout } from "@/dashboard/starter";
-import { variantOf, withWidgetConfig } from "@/dashboard/variants";
+import { variantMinimum, variantOf, withWidgetConfig } from "@/dashboard/variants";
 import type { SourceHome, TemplateOption, WidgetEntry } from "@/dashboard/view-types";
 import {
   breakpointColumns,
@@ -584,10 +584,12 @@ export function DashboardEditor({
   const rglLayouts = Object.fromEntries(
     breakpoints.map((bp) => {
       const types = new Map(draft.widgets.map((w) => [w.id, w.type]));
+      const configs = new Map(draft.widgets.map((w) => [w.id, w.config]));
       const items = draft.placements[bp].flatMap((p): LayoutItem[] => {
         const type = types.get(p.id);
         if (!type) return [];
         const bounds = widgetRegistry[type].sizes[bp];
+        const least = variantMinimum(type, configs.get(p.id), bp);
         return [
           {
             i: p.id,
@@ -595,9 +597,9 @@ export function DashboardEditor({
             y: p.y,
             w: p.w,
             h: p.h,
-            minW: bounds.minW,
+            minW: Math.max(bounds.minW, least?.w ?? 0),
             maxW: Math.min(bounds.maxW, breakpointColumns[bp]),
-            minH: bounds.minH,
+            minH: Math.max(bounds.minH, least?.h ?? 0),
             maxH: bounds.maxH,
           },
         ];

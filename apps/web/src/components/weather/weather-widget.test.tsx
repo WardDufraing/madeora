@@ -86,4 +86,32 @@ describe("WeatherWidget", () => {
     ).toBeTruthy();
     expect(screen.queryByTestId("weather-now")).toBeNull();
   });
+
+  it("draws the week as one row of every day, today first, with a large-today variant in CSS", async () => {
+    forecast.current = {
+      temperature: 4.2,
+      apparent: 1,
+      code: 3,
+      isDay: true,
+      windKmh: 8,
+      days: Array.from({ length: 7 }, (_, index) => ({
+        date: `2026-12-${String(11 + index).padStart(2, "0")}`,
+        code: index % 2 === 0 ? 3 : 61,
+        high: 8 + index,
+        low: 3 + index,
+        rainChance: 79,
+      })),
+    };
+    const { container } = render(await WeatherWidget({ config: ghent }));
+    const days = screen.getByTestId("weather-days").querySelectorAll(":scope > li");
+    expect(days).toHaveLength(7);
+    expect(days[0]?.getAttribute("data-testid")).toBe("weather-today");
+    expect(days[0]?.textContent).toContain("Today");
+    expect(days[0]?.textContent).toContain("4°");
+    // The place, the credit and the data stay; no embedded third-party widget.
+    expect(screen.getByText("Ghent, Belgium")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Weather data by Open-Meteo.com" })).toBeTruthy();
+    expect(container.querySelector("iframe, script")).toBeNull();
+    expect(await axeViolations(container)).toEqual([]);
+  });
 });
