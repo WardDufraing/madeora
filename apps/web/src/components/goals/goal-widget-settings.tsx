@@ -13,7 +13,7 @@ type Config = WidgetConfigs["goal-progress"];
 
 /**
  * The Goal progress widget's setting (S30): which goal of the widget's context it shows, from the
- * viewer's active and completed goals there. A chosen goal that is gone stays shown as unavailable
+ * viewer's active and completed goals there, and the achieved current period of a recurring goal. A chosen goal that is gone stays shown as unavailable
  * until another is chosen. The server checks the goal again on every render.
  */
 export function GoalProgressWidgetSettings({
@@ -51,7 +51,15 @@ export function GoalProgressWidgetSettings({
       </FormAlert>
     );
   }
-  const goals = [...active.data.list.goals, ...completed.data.list.goals];
+  // A recurring goal's period that is achieved is in neither view (the completed view holds one-off
+  // goals only), but its series still names it as the current period: keep it selectable.
+  const listed = [...active.data.list.goals, ...completed.data.list.goals];
+  const periods = active.data.list.series.flatMap((series) =>
+    series.current?.status === "achieved" && !listed.some((goal) => goal.id === series.current?.id)
+      ? [{ id: series.current.id, title: series.title, status: series.current.status }]
+      : [],
+  );
+  const goals = [...listed, ...periods];
   const known = config.goalId === null || goals.some((goal) => goal.id === config.goalId);
   return (
     <SelectField
