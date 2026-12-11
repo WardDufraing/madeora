@@ -11,6 +11,7 @@ import {
   MINI_RING_LABEL_MAX,
   MULTI_RING_MAX_ITEMS,
   miniRingSources,
+  ringDisplays,
   type WidgetConfigs,
 } from "@/dashboard/widgets";
 import { GOALS_ENDPOINT, sendGoalRequest, type GoalList } from "@/goals/api";
@@ -60,7 +61,18 @@ export function MultiRingWidgetSettings({
     retry: false,
   });
 
-  const goalOptions = goals.data?.list.goals.map((goal) => ({ id: goal.id, name: goal.title }));
+  const goalOptions = goals.data
+    ? [
+        ...goals.data.list.goals.map((goal) => ({ id: goal.id, name: goal.title })),
+        // A recurring goal's achieved current period is in no list: its series still names it.
+        ...goals.data.list.series.flatMap((series) =>
+          series.current?.status === "achieved" &&
+          !goals.data.list.goals.some((goal) => goal.id === series.current?.id)
+            ? [{ id: series.current.id, name: series.title }]
+            : [],
+        ),
+      ]
+    : undefined;
   const habitOptions = habits.data?.list.habits.map((habit) => ({
     id: habit.id,
     name: habit.name,
@@ -87,6 +99,21 @@ export function MultiRingWidgetSettings({
           onChange({ ...config, title: event.currentTarget.value });
         }}
         data-testid="multi-ring-title"
+      />
+      <SelectField
+        label={t("ringDisplay")}
+        value={config.display}
+        options={ringDisplays.map((display) => ({
+          value: display,
+          label: display === "unit" ? t("ringDisplayUnit") : t("ringDisplayPercent"),
+        }))}
+        onChange={(event) => {
+          onChange({
+            ...config,
+            display: event.currentTarget.value === "unit" ? "unit" : "percent",
+          });
+        }}
+        data-testid="ring-display"
       />
       <fieldset className="flex flex-col gap-2">
         <legend className="text-body font-medium">{t("multiRingItems")}</legend>

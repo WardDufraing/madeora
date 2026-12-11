@@ -21,6 +21,13 @@ vi.mock("next-intl/server", async () => {
       ),
   };
 });
+vi.mock("./ring-action", () => ({
+  RingActionButton: ({ action }: { action: { kind: string } }) => (
+    <button type="button" data-testid="ring-action" data-kind={action.kind}>
+      {action.kind}
+    </button>
+  ),
+}));
 vi.mock("@/goals/data", () => ({ readGoal: () => Promise.resolve(state.goal) }));
 vi.mock("@/habits/data", () => ({ readHabit: () => Promise.resolve(state.habit) }));
 
@@ -39,6 +46,7 @@ const goal = {
     target: 100,
     total: 25,
     reached: false,
+    actions: { contribute: true, achieve: true },
   },
 };
 const habit = {
@@ -51,6 +59,10 @@ const habit = {
     progress: null,
     week: null,
     todayState: "completed",
+    access: "edit",
+    todayBlock: null,
+    todayCheckin: null,
+    today: "2026-01-01",
   },
 };
 

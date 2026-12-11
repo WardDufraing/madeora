@@ -24,7 +24,9 @@ export async function MultiRingWidget({
   }
   const percentOf = (percent: number) => t("progressPercent", { percent });
   const readings: readonly Reading[] = await Promise.all(
-    config.items.map((item) => readRing(item.source, item.targetId, home, percentOf)),
+    config.items.map((item) =>
+      readRing(item.source, item.targetId, home, percentOf, config.display),
+    ),
   );
   const labels = { done: t("miniRingDone"), notDone: t("miniRingNotDone") };
   // The rings share one box of a fixed ratio that follows their count, and scale with it, so all of

@@ -21,6 +21,13 @@ vi.mock("next-intl/server", async () => {
       ),
   };
 });
+vi.mock("./ring-action", () => ({
+  RingActionButton: ({ action }: { action: { kind: string } }) => (
+    <button type="button" data-testid="ring-action" data-kind={action.kind}>
+      {action.kind}
+    </button>
+  ),
+}));
 vi.mock("@/goals/data", () => ({ readGoal: () => Promise.resolve(state.goal) }));
 vi.mock("@/habits/data", () => ({ readHabit: () => Promise.resolve(state.habit) }));
 
@@ -47,6 +54,10 @@ const goal = (over: Record<string, unknown> = {}) =>
     target: 100,
     total: 25,
     reached: false,
+    revision: 3,
+    unit: "km",
+    unitKind: "preset",
+    actions: { contribute: true, achieve: true },
     ...over,
   });
 const habit = (over: Record<string, unknown> = {}) =>
@@ -58,6 +69,13 @@ const habit = (over: Record<string, unknown> = {}) =>
     progress: null,
     week: null,
     todayState: "open",
+    access: "edit",
+    revision: 2,
+    todayBlock: null,
+    contributionBlock: null,
+    todayCheckin: null,
+    today: "2026-01-01",
+    tracking: { unit: null, unitKind: null, quickAdds: [] },
     ...over,
   });
 
@@ -109,6 +127,61 @@ describe("MiniRingWidget", () => {
     state.habit = habit({ todayState: "completed" });
     await show({ source: "habit", targetId: ID });
     expect(screen.getByText("✓")).toBeInTheDocument();
+  });
+
+  it("can print the amount against the target instead of a percentage", async () => {
+    state.goal = goal();
+    await show({ source: "goal", targetId: ID, display: "unit" });
+    expect(screen.getByText("25/100")).toBeInTheDocument();
+  });
+
+  it("offers the action the viewer may take on the ring", async () => {
+    state.goal = goal();
+    const first = render(
+      <>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>,
+    );
+    expect(screen.getByTestId("ring-action")).toHaveAttribute("data-kind", "goal-add");
+    first.unmount();
+    state.goal = goal({ kind: "completion", target: null, total: 0 });
+    const second = render(
+      <>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>,
+    );
+    expect(screen.getByTestId("ring-action")).toHaveAttribute("data-kind", "goal-achieve");
+    second.unmount();
+    state.habit = habit({
+      progress: { total: 1, target: 4, met: false },
+      tracking: { unit: "ml", unitKind: "preset", quickAdds: [250] },
+    });
+    const third = render(
+      <>
+        {await MiniRingWidget({ home: null, config: { ...base, source: "habit", targetId: ID } })}
+      </>,
+    );
+    expect(screen.getByTestId("ring-action")).toHaveAttribute("data-kind", "habit-add");
+    third.unmount();
+    state.habit = habit();
+    await show({ source: "habit", targetId: ID });
+    expect(screen.getByTestId("ring-action")).toHaveAttribute("data-kind", "habit-check");
+  });
+
+  it("offers nothing to someone who may only view, or once done today", async () => {
+    state.goal = goal({ actions: { contribute: false, achieve: false } });
+    const first = render(
+      <>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>,
+    );
+    expect(screen.queryByTestId("ring-action")).not.toBeInTheDocument();
+    first.unmount();
+    state.habit = habit({ access: "view" });
+    const second = render(
+      <>
+        {await MiniRingWidget({ home: null, config: { ...base, source: "habit", targetId: ID } })}
+      </>,
+    );
+    expect(screen.queryByTestId("ring-action")).not.toBeInTheDocument();
+    second.unmount();
+    state.habit = habit({ todayState: "completed" });
+    await show({ source: "habit", targetId: ID });
+    expect(screen.queryByTestId("ring-action")).not.toBeInTheDocument();
   });
 
   it("says so for a goal or habit that is gone, archived or from another context", async () => {

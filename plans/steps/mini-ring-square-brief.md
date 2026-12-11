@@ -18,3 +18,18 @@ dashboard-grid.tsx, widget-shell.tsx, mini-ring.tsx, widgets.ts, geometry.test.t
 ## Tests
 
 Local: tsc, eslint, prettier, vitest (src/dashboard, src/components/dashboard) pass. Not checked visually in a browser.
+
+## Part 2: progress from the ring (Ward, 2026-12-11)
+
+Ward: progress a habit or goal from the ring, in Mini ring and Multi ring. Goal: day counter, hover shows a check to complete it for today. Habit: a plus that adds a basic step, shows how much it adds, percentage/unit switch in settings.
+
+Readings chosen (the goal model has no per-day concept, so this is the closest fit):
+
+- Measurable goal: counter is `total/target` (unit display); the hover/focus pill adds +1 of the goal's unit (existing add-progress API, Undo toast). Completion goal: the check marks it achieved.
+- Numeric habit: plus pill adds the first quick-add amount, else the whole daily target; label shows the amount. Habit completed once / weekly: plus completes today.
+- Pill shows on hover/focus with a mouse, always on touch. Hidden when the viewer may only view, or already done today.
+- New widget setting `display` (percent | unit) on both widgets, default percent.
+- Mini/Multi ring pickers now also list a recurring goal's achieved current period (same gap PR 217 fixed for Goal progress).
+- Not done: one-per-day guard for goal check (no per-day data in the goal model).
+
+Files: ring-action.tsx(+test), mini-ring.tsx, multi-ring.tsx, both settings, widgets.ts, goal-progress.tsx (hook type), en/nl messages, tests.
