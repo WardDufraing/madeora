@@ -123,4 +123,18 @@ describe("MultiRingWidget", () => {
     expect(parse(Array.from({ length: 7 }, () => item)).success).toBe(false);
     expect(parse([{ source: "goal", targetId: "nope" }]).success).toBe(false);
   });
+
+  it("puts at most two rings side by side on a phone, however many there are", async () => {
+    state.goal = goal;
+    state.habit = habit;
+    await show([
+      { source: "goal", targetId: GOAL },
+      { source: "habit", targetId: HABIT },
+      { source: "goal", targetId: GOAL },
+    ]);
+    const list = screen.getByTestId("multi-ring");
+    expect(list.style.getPropertyValue("--cols-phone")).toBe("2");
+    expect(list.style.getPropertyValue("--cols-wide")).toBe("3");
+    expect(list).toHaveClass("justify-center", "flex-wrap");
+  });
 });

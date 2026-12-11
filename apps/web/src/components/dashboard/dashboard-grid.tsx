@@ -20,6 +20,7 @@ const PHONE_WIDE: ReadonlySet<string> = new Set([
   "habit-insights",
   "habit-progress",
   "weather",
+  "multi-ring",
 ]);
 
 export function DashboardGrid({

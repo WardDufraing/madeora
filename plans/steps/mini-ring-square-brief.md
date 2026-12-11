@@ -35,3 +35,7 @@ Readings chosen (the goal model has no per-day concept, so this is the closest f
 Files: ring-action.tsx(+test), mini-ring.tsx, multi-ring.tsx, both settings, widgets.ts, goal-progress.tsx (hook type), en/nl messages, tests.
 
 Review (reviews/steps/mini-ring-progress-review.md): CHANGES_REQUIRED with 2 HIGH, both fixed and checked by me (no second review round): failures and goal-achieve success now toast; unit text is locale-formatted via ICU numbers. Also swapped icons (plus adds, check completes), pill sits on the ring's lower edge on touch. Left as is: percent/unit setting does not change once-a-day/weekly habit rings; no e2e.
+
+## Part 3: Multi ring on mobile (Ward)
+
+Full width on a phone (added to the phone-wide list), at most 2 rings per row, centred odd last ring (flex-wrap + justify-center, item width `100%/--cols`), height follows from a phone-specific aspect ratio (`ScaledBox` got `phoneRatio`). Tablet/desktop unchanged (up to 4 per row). Not checked in a browser. Checked by me, not re-reviewed.

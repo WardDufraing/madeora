@@ -16,14 +16,23 @@ export function ScaledBox({
   children,
   className,
   testId,
+  phoneRatio,
 }: {
   /** Width divided by height. */
   readonly ratio: number;
   readonly children: ReactNode;
   readonly className?: string | undefined;
   readonly testId?: string | undefined;
+  /** A different ratio on the phone layout (a narrow dashboard), for content that reflows there. */
+  readonly phoneRatio?: number | undefined;
 }) {
-  const style = { aspectRatio: String(ratio), "--box-ratio": String(ratio) } as CSSProperties;
+  const style = (phoneRatio === undefined
+    ? { aspectRatio: String(ratio), "--box-ratio": String(ratio) }
+    : {
+        aspectRatio: "var(--box-ratio)",
+        "--box-ratio-wide": String(ratio),
+        "--box-ratio-phone": String(phoneRatio),
+      }) as Record<string, string> as CSSProperties;
   return (
     <div
       className="flex h-full w-full items-center justify-center [container-type:size]"
@@ -32,6 +41,8 @@ export function ScaledBox({
       <div
         className={cx(
           "@container/scaled w-[min(100cqw,calc(100cqh*var(--box-ratio)))] overflow-hidden",
+          phoneRatio !== undefined &&
+            "[--box-ratio:var(--box-ratio-wide)] @max-[39.99rem]/dashboard:[--box-ratio:var(--box-ratio-phone)]",
           className,
         )}
         style={style}
