@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import { accessAllows } from "@madeora/domain/permissions";
 
 import { FormAlert } from "@/components/auth/form-alert";
+import { WidgetLayout, WidgetPinned, WidgetScroll } from "@/components/dashboard/widget-layout";
 import { HydrationGate } from "@/components/tasks/hydration-gate";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import type { WidgetConfigs } from "@/dashboard/widgets";
@@ -81,47 +82,56 @@ export function ShoppingWidgetBody({
     <HydrationGate>
       {region}
       <ShoppingLive contextId={contextId} version={version} refreshPage={false} />
-      <div className="flex flex-col gap-3" data-testid="shopping-widget">
-        {data.unavailable > 0 ? (
-          <FormAlert tone="info">
-            <span data-testid="shopping-widget-unavailable">{t("listUnavailable")}</span>
-          </FormAlert>
+      <WidgetLayout data-testid="shopping-widget">
+        {data.unavailable > 0 || query.isError ? (
+          <WidgetPinned className="flex flex-col gap-3">
+            {data.unavailable > 0 ? (
+              <FormAlert tone="info">
+                <span data-testid="shopping-widget-unavailable">{t("listUnavailable")}</span>
+              </FormAlert>
+            ) : null}
+            {query.isError ? <p className="text-helper text-fg-muted">{t("staleNotice")}</p> : null}
+          </WidgetPinned>
         ) : null}
-        {query.isError ? <p className="text-helper text-fg-muted">{t("staleNotice")}</p> : null}
-        {data.items.length === 0 ? (
-          <p className="text-body text-fg-muted">
-            {data.lists.length === 0 ? t("noListsLeft") : t("nothingToBuy")}
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-1" data-testid="shopping-widget-items">
-            {data.items.map((item) => {
-              const list = lists.get(item.listId);
-              return (
-                <WidgetRow
-                  key={item.id}
-                  item={item}
-                  canCheck={list ? accessAllows(list.access, false, "shopping.check") : false}
-                  amount={texts.amount(item.quantity, item.unit)}
-                  source={
-                    combined && list
-                      ? repeated(list.name)
-                        ? t("sourceWithPosition", { name: list.name, position: list.position + 1 })
-                        : list.name
-                      : null
-                  }
-                  announce={announce}
-                />
-              );
-            })}
-          </ul>
-        )}
-        {data.total > data.items.length ? (
-          <p className="text-helper text-fg-muted">
-            {t("more", { count: data.total - data.items.length })}
-          </p>
-        ) : null}
+        <WidgetScroll className="flex flex-col gap-3">
+          {data.items.length === 0 ? (
+            <p className="text-body text-fg-muted">
+              {data.lists.length === 0 ? t("noListsLeft") : t("nothingToBuy")}
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-1" data-testid="shopping-widget-items">
+              {data.items.map((item) => {
+                const list = lists.get(item.listId);
+                return (
+                  <WidgetRow
+                    key={item.id}
+                    item={item}
+                    canCheck={list ? accessAllows(list.access, false, "shopping.check") : false}
+                    amount={texts.amount(item.quantity, item.unit)}
+                    source={
+                      combined && list
+                        ? repeated(list.name)
+                          ? t("sourceWithPosition", {
+                              name: list.name,
+                              position: list.position + 1,
+                            })
+                          : list.name
+                        : null
+                    }
+                    announce={announce}
+                  />
+                );
+              })}
+            </ul>
+          )}
+          {data.total > data.items.length ? (
+            <p className="text-helper text-fg-muted">
+              {t("more", { count: data.total - data.items.length })}
+            </p>
+          ) : null}
+        </WidgetScroll>
         {canQuickAdd ? (
-          <div className="flex flex-col gap-1">
+          <WidgetPinned className="flex flex-col gap-1">
             {combined ? (
               <p className="text-helper text-fg-muted">
                 {t("quickAddTo", { name: destination.name })}
@@ -133,9 +143,9 @@ export function ShoppingWidgetBody({
                 announce(t("announceAdded", { name }));
               }}
             />
-          </div>
+          </WidgetPinned>
         ) : null}
-        <p className="flex flex-wrap gap-x-4 gap-y-1">
+        <p className="flex shrink-0 flex-wrap gap-x-4 gap-y-1">
           {single ? (
             <Link href={shoppingListPath(homeId, single.id)} className="text-body widget-link">
               {t("openList")}
@@ -157,7 +167,7 @@ export function ShoppingWidgetBody({
             </Link>
           ) : null}
         </p>
-      </div>
+      </WidgetLayout>
     </HydrationGate>
   );
 }

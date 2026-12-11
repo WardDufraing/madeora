@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { WidgetLayout, WidgetScroll } from "@/components/dashboard/widget-layout";
 import Link from "next/link";
 
 import { getVerifiedUser } from "@/auth/identity";
@@ -33,16 +34,18 @@ export async function RecipesWidget({
     return <ErrorState title={t("failedTitle")} description={t("failed")} />;
   }
   return (
-    <div className="flex flex-col gap-3" data-testid="recipe-widget">
-      <RecipeWidgetCards
-        userId={user.id}
-        homeId={homeId}
-        mode={config.mode}
-        count={count}
-        seed={widgetId}
-        initial={data.value}
-      />
-      <p className="flex flex-wrap gap-x-4 gap-y-1">
+    <WidgetLayout data-testid="recipe-widget">
+      <WidgetScroll>
+        <RecipeWidgetCards
+          userId={user.id}
+          homeId={homeId}
+          mode={config.mode}
+          count={count}
+          seed={widgetId}
+          initial={data.value}
+        />
+      </WidgetScroll>
+      <p className="flex shrink-0 flex-wrap gap-x-4 gap-y-1">
         <Link href={recipesPath(homeId)} className="text-body widget-link">
           {t("openLibrary")}
         </Link>
@@ -52,6 +55,6 @@ export async function RecipesWidget({
           </Link>
         ) : null}
       </p>
-    </div>
+    </WidgetLayout>
   );
 }

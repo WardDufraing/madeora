@@ -6,6 +6,7 @@ import Link from "next/link";
 import { readUpcoming } from "@/calendar/data";
 import { calendarHref, clockTime, newEventPath, occurrencePath } from "@/calendar/format";
 import { WidgetEmpty } from "@/components/dashboard/widget-empty";
+import { WidgetLayout, WidgetPinned, WidgetScroll } from "@/components/dashboard/widget-layout";
 import { ErrorState } from "@/components/ui/states";
 import type { WidgetConfigs } from "@/dashboard/widgets";
 import type { DateTimeFormats } from "@/invitations/format";
@@ -56,8 +57,10 @@ export async function UpcomingEventsWidget({
   if (value.occurrences.length === 0) {
     // A Google calendar that is not up to date is named even here: "nothing ahead" may not be true.
     return (
-      <div className="flex flex-col gap-3">
-        <SyncHint warnings={value.googleWarnings} />
+      <WidgetLayout>
+        <WidgetPinned>
+          <SyncHint warnings={value.googleWarnings} />
+        </WidgetPinned>
         <WidgetEmpty
           // A stale Google calendar warning must stay visible, so then it never hides.
           mode={
@@ -69,7 +72,7 @@ export async function UpcomingEventsWidget({
           description={t("widgetEmpty", { days: config.days })}
           action={add}
         />
-      </div>
+      </WidgetLayout>
     );
   }
   const locale = await getLocale();
@@ -153,33 +156,37 @@ export async function UpcomingEventsWidget({
     );
   };
   return (
-    <div className="flex flex-col gap-4">
-      <SyncHint warnings={value.googleWarnings} />
-      {compact ? (
-        <ul className="flex flex-col" data-testid="upcoming-events">
-          {value.occurrences.map(row)}
-        </ul>
-      ) : (
-        <div className="flex flex-col gap-4" data-testid="upcoming-events">
-          {groups.map((group) => (
-            <section key={group.day} className="flex flex-col gap-1">
-              <h3 className="text-helper font-semibold tracking-wide text-fg-muted uppercase">
-                {dayLabel(group.day)}
-              </h3>
-              <ul className="flex flex-col">{group.items.map(row)}</ul>
-            </section>
-          ))}
-        </div>
-      )}
-      <div className="flex flex-wrap gap-x-6 gap-y-2">
+    <WidgetLayout className="gap-4">
+      <WidgetPinned>
+        <SyncHint warnings={value.googleWarnings} />
+      </WidgetPinned>
+      <WidgetScroll>
+        {compact ? (
+          <ul className="flex flex-col" data-testid="upcoming-events">
+            {value.occurrences.map(row)}
+          </ul>
+        ) : (
+          <div className="flex flex-col gap-4" data-testid="upcoming-events">
+            {groups.map((group) => (
+              <section key={group.day} className="flex flex-col gap-1">
+                <h3 className="text-helper font-semibold tracking-wide text-fg-muted uppercase">
+                  {dayLabel(group.day)}
+                </h3>
+                <ul className="flex flex-col">{group.items.map(row)}</ul>
+              </section>
+            ))}
+          </div>
+        )}
+      </WidgetScroll>
+      <WidgetPinned className="flex flex-wrap gap-x-6 gap-y-2">
         {value.more ? (
           <Link href={calendarHref(homeId, "agenda")} className="text-body widget-link">
             {t("widgetMore")}
           </Link>
         ) : null}
         {add}
-      </div>
-    </div>
+      </WidgetPinned>
+    </WidgetLayout>
   );
 }
 

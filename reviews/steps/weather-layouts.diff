@@ -1,0 +1,140 @@
+diff --git a/apps/web/src/components/weather/weather-widget.tsx b/apps/web/src/components/weather/weather-widget.tsx
+index 9341768..34d3727 100644
+--- a/apps/web/src/components/weather/weather-widget.tsx
++++ b/apps/web/src/components/weather/weather-widget.tsx
+@@ -2,7 +2,6 @@ import type { CSSProperties, ReactNode } from "react";
+ 
+ import { getLocale, getTranslations } from "next-intl/server";
+ 
+-import { ScaledBox } from "@/components/dashboard/scaled-box";
+ import { cx } from "@/components/ui/cx";
+ import type { WidgetConfigs } from "@/dashboard/widgets";
+ import { weatherKind } from "@/weather/codes";
+@@ -13,12 +12,6 @@ import { WeatherIcon } from "./weather-icon";
+ /** Days after today the week layout lists. */
+ const WEEK_DAYS = 6;
+ 
+-/**
+- * Width / height of the compact and today layouts. They keep this ratio at every size (text and pictures scale
+- * with it), so it never needs a scrollbar.
+- */
+-const weatherRatios = { compact: 1.8, today: 1.1 } as const;
+-
+ /**
+  * The Weather widget: now and the next days for the chosen place, in the layout chosen in its
+  * settings (compact: one line; today: today in detail; week: today and the days after). The
+@@ -69,31 +62,31 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
+   );
+ 
+   if (layout === "compact") {
++    // One line of weather: picture, temperature and words, then the place and credit, centred in
++    // the card. Text wraps rather than being cut off, at any width.
+     return (
+-      <ScaledBox ratio={weatherRatios.compact} testId="weather-widget">
+-        <div className="flex h-full flex-col justify-center gap-[2cqw] pe-[max(2rem,9cqw)]">
+-          <div className="flex min-w-0 items-center gap-[3cqw]">
+-            <WeatherIcon
+-              code={forecast.code}
+-              isDay={forecast.isDay}
+-              size="14cqw"
+-              className="shrink-0"
+-            />
+-            <p
+-              className="min-w-0 truncate text-[max(0.6875rem,7cqw)] leading-tight font-semibold text-fg"
+-              data-testid="weather-now"
+-            >
+-              <span>{degrees(forecast.temperature)}</span>{" "}
+-              <span className="text-[max(0.6875rem,4.5cqw)] font-normal text-fg-muted">
+-                {kind(forecast.code)}
+-              </span>
+-            </p>
+-          </div>
+-          <p className="truncate text-[max(0.6875rem,3.6cqw)] text-fg-muted">
+-            {place.name} · {credit}
++      <div
++        className="flex h-full w-full flex-col justify-center gap-1 text-fg"
++        data-scaled-outer
++        data-testid="weather-widget"
++      >
++        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pe-8" data-scaled-inner>
++          <WeatherIcon
++            code={forecast.code}
++            isDay={forecast.isDay}
++            size="2.5rem"
++            className="shrink-0"
++          />
++          <p className="flex flex-wrap items-baseline gap-x-2" data-testid="weather-now">
++            <span className="text-title leading-none font-semibold text-accent-fg tabular-nums">
++              {degrees(forecast.temperature)}
++            </span>
++            <span className="text-body text-fg-muted">{kind(forecast.code)}</span>
+           </p>
+         </div>
+-      </ScaledBox>
++        <p className="text-helper font-medium text-fg-muted">{place.name}</p>
++        <p className="text-[0.6875rem] text-fg-muted">{credit}</p>
++      </div>
+     );
+   }
+ 
+@@ -113,38 +106,32 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
+     );
+   }
+ 
++  // Today in detail: one accent panel that fills the card, its content centred.
+   return (
+-    <ScaledBox ratio={weatherRatios.today} testId="weather-widget">
+-      <div className="flex h-full flex-col gap-[2.5cqw]">
+-        <div
+-          className={cx(
+-            "flex min-h-0 flex-1 flex-col justify-center gap-[1.5cqw] rounded-card bg-accent-subtle p-[3cqw]",
+-          )}
+-        >
+-          <p className="truncate pe-[max(2rem,9cqw)] text-[max(0.6875rem,3.6cqw)] font-medium text-fg-muted">
+-            {place.name}
++    <div className="h-full w-full" data-scaled-outer data-testid="weather-widget">
++      <div
++        className="flex h-full min-h-0 flex-col justify-center gap-2 rounded-card bg-accent-subtle px-4 py-3 text-fg"
++        data-scaled-inner
++      >
++        <p className="pe-8 text-helper font-medium text-fg-muted">{place.name}</p>
++        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
++          <WeatherIcon
++            code={forecast.code}
++            isDay={forecast.isDay}
++            size="4rem"
++            className="shrink-0"
++          />
++          <p className="flex flex-col" data-testid="weather-now">
++            <span className="text-[2.5rem] leading-none font-semibold text-accent-fg tabular-nums">
++              {degrees(forecast.temperature)}
++            </span>
++            <span className="text-body text-fg-muted">{kind(forecast.code)}</span>
+           </p>
+-          <div className="flex items-center gap-[3cqw]">
+-            <WeatherIcon
+-              code={forecast.code}
+-              isDay={forecast.isDay}
+-              size="22cqw"
+-              className="shrink-0"
+-            />
+-            <p className="flex min-w-0 flex-col" data-testid="weather-now">
+-              <span className="text-[14cqw] leading-none font-semibold text-accent-fg">
+-                {degrees(forecast.temperature)}
+-              </span>
+-              <span className="truncate text-[max(0.6875rem,5.5cqw)] text-fg-muted">
+-                {kind(forecast.code)}
+-              </span>
+-            </p>
+-          </div>
+-          <p className="line-clamp-2 text-[max(0.6875rem,4.2cqw)] text-fg-muted">{details}</p>
+         </div>
+-        <p className="shrink-0 text-[max(0.625rem,3cqw)] text-fg-muted">{credit}</p>
++        <p className="text-helper text-fg-muted">{details}</p>
++        <p className="text-[0.6875rem] text-fg-muted">{credit}</p>
+       </div>
+-    </ScaledBox>
++    </div>
+   );
+ }
+ 
