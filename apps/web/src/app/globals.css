@@ -323,7 +323,7 @@
   color: var(--color-accent-fg);
   font-weight: 600;
   text-decoration-line: none;
-  transition-property: color, gap;
+  transition-property: color;
   transition-duration: var(--md-duration-fast);
   transition-timing-function: var(--md-ease-standard);
   /* The chevron is drawn with borders so it follows the text colour and flips in right-to-left. */
@@ -335,14 +335,17 @@
     border-inline-end: 2px solid currentColor;
     border-block-end: 2px solid currentColor;
     transform: rotate(-45deg);
-    &:dir(rtl) {
-      transform: rotate(135deg);
-    }
+  }
+  :where([dir="rtl"]) &::after {
+    transform: rotate(45deg);
   }
   &:hover {
-    gap: 0.5rem;
     text-decoration-line: underline;
     text-underline-offset: 0.25em;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 

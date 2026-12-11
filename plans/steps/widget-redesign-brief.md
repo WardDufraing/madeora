@@ -59,3 +59,8 @@ PR open, CI green.
 ## Progress notes
 
 (filled in as the work proceeds)
+
+- Review (`reviews/steps/widget-redesign-review.md`): CHANGES_REQUIRED, 2 HIGH fixed and verified: menu reveal is opt-in
+  (`revealActions`, only normal-use `WidgetShell`; edit-mode controls stay visible) and the RTL chevron uses
+  `[dir=rtl]`. MEDIUM fixes: fine-pointer-only reveal, reduced motion, focus-visible outline, no gap animation.
+  Test added in `widget-frame.test.tsx`. Visual baselines need regenerating on CI (label `update-visual-baselines`).

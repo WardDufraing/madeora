@@ -122,6 +122,7 @@ export function WidgetFrame({
   widget,
   children,
   actions,
+  revealActions = false,
   icon,
   className,
   compact = false,
@@ -134,6 +135,8 @@ export function WidgetFrame({
   readonly icon?: ReactNode;
   /** Edit-mode controls next to the title. */
   readonly actions?: ReactNode;
+  /** Show `actions` only on hover or focus (normal use). Edit-mode controls must stay visible. */
+  readonly revealActions?: boolean;
   readonly className?: string | undefined;
   /** No visible title: a small card such as a Mini ring shows only its content and the menu. */
   readonly compact?: boolean;
@@ -183,7 +186,13 @@ export function WidgetFrame({
           {actions ? (
             // On devices with a pointer the menu shows while the card is hovered or has focus; on
             // touch it is always there. It stays in the layout, so nothing shifts.
-            <div className="flex shrink-0 items-center gap-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/card:opacity-100 [@media(hover:hover)]:group-hover/card:opacity-100 [@media(hover:hover)]:has-[[aria-expanded=true]]:opacity-100">
+            <div
+              className={cx(
+                "flex shrink-0 items-center gap-1",
+                revealActions &&
+                  "transition-opacity motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within/card:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover/card:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:has-[[aria-expanded=true]]:opacity-100",
+              )}
+            >
               {actions}
             </div>
           ) : null}

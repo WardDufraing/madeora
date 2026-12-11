@@ -130,6 +130,7 @@ export function WidgetShell({
       compact={entry.type === "mini-ring"}
       bare={isTitleless(entry)}
       icon={moduleIcon(entry.type)}
+      revealActions
       scroll={isScrollableWidget(entry.type)}
       actions={
         items.length > 0 ? (
