@@ -583,7 +583,12 @@ export const widgetRegistry = {
   },
   "goal-progress": {
     surfaces: ["personal", "home", "home-source"],
-    sizes: habitSizes,
+    // One goal (title, meter, Add progress) is compact: a short card, never the big habit-sized one.
+    sizes: sizes(
+      { w: 4, h: 3, minW: 3, maxW: 12, minH: 3, maxH: 10 },
+      { w: 3, h: 3, minW: 3, maxW: 6, minH: 3, maxH: 10 },
+      { h: 3, minH: 3, maxH: 10 },
+    ),
     config: goalProgressConfig,
   },
   "progress-overview": {
