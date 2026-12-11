@@ -73,6 +73,7 @@ import { isolate } from "@/invitations/format";
 
 import { isScrollableWidget } from "@/dashboard/widget-sizing";
 import { WidgetFrame } from "./dashboard-grid";
+import { isTitleless } from "./widget-shell";
 import { LayoutPreviewView } from "./layout-preview";
 import { LayoutTools } from "./layout-tools";
 import { presetKey, StackEditor } from "./stack-editor";
@@ -848,6 +849,7 @@ export function DashboardEditor({
                 >
                   <WidgetFrame
                     widget={{ title, unavailable: entry?.unavailable ?? false }}
+                    bare={isTitleless({ type: widget.type, sourceName: entry?.sourceName ?? null })}
                     scroll={isScrollableWidget(widget.type)}
                     className={widget.hidden ? "opacity-60" : undefined}
                     actions={

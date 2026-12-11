@@ -69,8 +69,14 @@ describe("WeatherWidget", () => {
     expect(screen.getByTestId("weather-now").textContent).toContain("3°");
     expect(compact.container.querySelector("[data-weather-kind]")).not.toBeNull();
     expect(screen.queryByText(/Feels like/)).toBeNull();
+    expect(screen.getByText("Ghent, Belgium")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Weather data by Open-Meteo.com" })).toBeTruthy();
+    expect(await axeViolations(compact.container)).toEqual([]);
     compact.unmount();
     const today = render(await WeatherWidget({ config: { ...ghent, layout: "today" } }));
+    expect(screen.getByText("Ghent, Belgium")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Weather data by Open-Meteo.com" })).toBeTruthy();
+    expect(await axeViolations(today.container)).toEqual([]);
     expect(screen.getByText(/Feels like 1°/)).toBeTruthy();
     expect(screen.queryByText("Cloudy")).toBeNull();
     today.unmount();

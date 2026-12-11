@@ -2,22 +2,15 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { ScaledBox } from "@/components/dashboard/scaled-box";
 import { cx } from "@/components/ui/cx";
 import type { WidgetConfigs } from "@/dashboard/widgets";
 import { weatherKind } from "@/weather/codes";
 import { readForecast, type Forecast } from "@/weather/data";
 
-import { WeatherIcon, weatherTints } from "./weather-icon";
+import { WeatherIcon } from "./weather-icon";
 
 /** Days after today the week layout lists. */
 const WEEK_DAYS = 6;
-
-/**
- * Width / height of the compact and today layouts. They keep this ratio at every size (text and pictures scale
- * with it), so it never needs a scrollbar.
- */
-const weatherRatios = { compact: 1.8, today: 1.1 } as const;
 
 /**
  * The Weather widget: now and the next days for the chosen place, in the layout chosen in its
@@ -69,31 +62,33 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
   );
 
   if (layout === "compact") {
+    // One line of weather: picture, temperature and words, then the place and credit, centred in
+    // the card. Text wraps rather than being cut off, at any width.
     return (
-      <ScaledBox ratio={weatherRatios.compact} testId="weather-widget">
-        <div className="flex h-full flex-col justify-center gap-[2cqw] pe-[max(2rem,9cqw)]">
-          <div className="flex min-w-0 items-center gap-[3cqw]">
-            <WeatherIcon
-              code={forecast.code}
-              isDay={forecast.isDay}
-              size="14cqw"
-              className="shrink-0"
-            />
-            <p
-              className="min-w-0 truncate text-[max(0.6875rem,7cqw)] leading-tight font-semibold text-fg"
-              data-testid="weather-now"
-            >
-              <span>{degrees(forecast.temperature)}</span>{" "}
-              <span className="text-[max(0.6875rem,4.5cqw)] font-normal text-fg-muted">
-                {kind(forecast.code)}
-              </span>
-            </p>
-          </div>
-          <p className="truncate text-[max(0.6875rem,3.6cqw)] text-fg-muted">
-            {place.name} · {credit}
+      <div
+        className="flex h-full w-full flex-col justify-center gap-1 text-fg"
+        data-testid="weather-widget"
+      >
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pe-8">
+          <WeatherIcon
+            code={forecast.code}
+            isDay={forecast.isDay}
+            size="2.5rem"
+            className="shrink-0"
+          />
+          <p
+            className="flex flex-wrap items-baseline gap-x-2 [overflow-wrap:normal]"
+            data-testid="weather-now"
+          >
+            <span className="text-title leading-none font-semibold text-accent-fg tabular-nums">
+              {degrees(forecast.temperature)}
+            </span>{" "}
+            <span className="text-body text-fg-muted">{kind(forecast.code)}</span>
           </p>
         </div>
-      </ScaledBox>
+        <p className="text-helper font-medium text-fg-muted">{place.name}</p>
+        <p className="text-[0.6875rem] text-fg-muted">{credit}</p>
+      </div>
     );
   }
 
@@ -113,39 +108,29 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
     );
   }
 
+  // Today in detail: one accent panel that fills the card, its content centred.
   return (
-    <ScaledBox ratio={weatherRatios.today} testId="weather-widget">
-      <div className="flex h-full flex-col gap-[2.5cqw]">
-        <div
-          className={cx(
-            "flex min-h-0 flex-1 flex-col justify-center gap-[1.5cqw] rounded-card bg-gradient-to-br to-transparent p-[3cqw]",
-            weatherTints[weatherKind(forecast.code)].panel,
-          )}
-        >
-          <p className="truncate pe-[max(2rem,9cqw)] text-[max(0.6875rem,3.6cqw)] font-medium text-fg-muted">
-            {place.name}
+    <div className="h-full w-full" data-scaled-outer data-testid="weather-widget">
+      <div className="flex h-full min-h-0 flex-col justify-center gap-2 rounded-card bg-accent-subtle px-3 py-2 text-fg">
+        <p className="pe-8 text-helper font-medium text-fg-muted">{place.name}</p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <WeatherIcon
+            code={forecast.code}
+            isDay={forecast.isDay}
+            size="3rem"
+            className="shrink-0"
+          />
+          <p className="flex flex-col [overflow-wrap:normal]" data-testid="weather-now">
+            <span className="text-[2rem] leading-none font-semibold text-accent-fg tabular-nums">
+              {degrees(forecast.temperature)}
+            </span>{" "}
+            <span className="text-body text-fg-muted">{kind(forecast.code)}</span>
           </p>
-          <div className="flex items-center gap-[3cqw]">
-            <WeatherIcon
-              code={forecast.code}
-              isDay={forecast.isDay}
-              size="22cqw"
-              className="shrink-0"
-            />
-            <p className="flex min-w-0 flex-col" data-testid="weather-now">
-              <span className="text-[14cqw] leading-none font-semibold text-fg">
-                {degrees(forecast.temperature)}
-              </span>
-              <span className="truncate text-[max(0.6875rem,5.5cqw)] text-fg-muted">
-                {kind(forecast.code)}
-              </span>
-            </p>
-          </div>
-          <p className="line-clamp-2 text-[max(0.6875rem,4.2cqw)] text-fg-muted">{details}</p>
         </div>
-        <p className="shrink-0 text-[max(0.625rem,3cqw)] text-fg-muted">{credit}</p>
+        <p className="text-helper text-fg-muted">{details}</p>
+        <p className="text-[0.6875rem] text-fg-muted">{credit}</p>
       </div>
-    </ScaledBox>
+    </div>
   );
 }
 
@@ -189,7 +174,7 @@ function WeekLayout({
         className={cx("flex h-full min-h-0 flex-col gap-1.5 text-fg", "pt-1", "weather-tall:gap-3")}
         data-scaled-inner
       >
-        <p className="truncate pe-8 text-helper font-medium text-fg-muted">{place}</p>
+        <p className="truncate pe-20 text-helper font-medium text-fg-muted">{place}</p>
         <ul
           className={cx(
             "grid min-h-0 flex-1 gap-1.5 overflow-hidden [grid-template-columns:repeat(var(--weather-columns),minmax(0,1fr))]",
@@ -205,8 +190,7 @@ function WeekLayout({
         >
           <li
             className={cx(
-              "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-card bg-gradient-to-br to-transparent px-1 py-1 text-center",
-              weatherTints[weatherKind(forecast.code)].panel,
+              "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-card bg-accent-subtle px-1 py-1 text-center",
               "weather-tall:col-span-full weather-tall:flex-row weather-tall:justify-start weather-tall:gap-4 weather-tall:overflow-hidden weather-tall:px-4 weather-tall:text-start",
             )}
             data-testid="weather-today"
@@ -230,7 +214,7 @@ function WeekLayout({
             >
               <span
                 className={cx(
-                  "text-body leading-none font-semibold tabular-nums",
+                  "text-body leading-none font-semibold text-accent-fg tabular-nums",
                   "weather-tall:text-[2.75rem]",
                 )}
               >
