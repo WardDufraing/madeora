@@ -67,20 +67,22 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
     return (
       <div
         className="flex h-full w-full flex-col justify-center gap-1 text-fg"
-        data-scaled-outer
         data-testid="weather-widget"
       >
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pe-8" data-scaled-inner>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pe-8">
           <WeatherIcon
             code={forecast.code}
             isDay={forecast.isDay}
             size="2.5rem"
             className="shrink-0"
           />
-          <p className="flex flex-wrap items-baseline gap-x-2" data-testid="weather-now">
+          <p
+            className="flex flex-wrap items-baseline gap-x-2 [overflow-wrap:normal]"
+            data-testid="weather-now"
+          >
             <span className="text-title leading-none font-semibold text-accent-fg tabular-nums">
               {degrees(forecast.temperature)}
-            </span>
+            </span>{" "}
             <span className="text-body text-fg-muted">{kind(forecast.code)}</span>
           </p>
         </div>
@@ -109,22 +111,19 @@ export async function WeatherWidget({ config }: { readonly config: WidgetConfigs
   // Today in detail: one accent panel that fills the card, its content centred.
   return (
     <div className="h-full w-full" data-scaled-outer data-testid="weather-widget">
-      <div
-        className="flex h-full min-h-0 flex-col justify-center gap-2 rounded-card bg-accent-subtle px-4 py-3 text-fg"
-        data-scaled-inner
-      >
+      <div className="flex h-full min-h-0 flex-col justify-center gap-2 rounded-card bg-accent-subtle px-3 py-2 text-fg">
         <p className="pe-8 text-helper font-medium text-fg-muted">{place.name}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <WeatherIcon
             code={forecast.code}
             isDay={forecast.isDay}
-            size="4rem"
+            size="3rem"
             className="shrink-0"
           />
-          <p className="flex flex-col" data-testid="weather-now">
-            <span className="text-[2.5rem] leading-none font-semibold text-accent-fg tabular-nums">
+          <p className="flex flex-col [overflow-wrap:normal]" data-testid="weather-now">
+            <span className="text-[2rem] leading-none font-semibold text-accent-fg tabular-nums">
               {degrees(forecast.temperature)}
-            </span>
+            </span>{" "}
             <span className="text-body text-fg-muted">{kind(forecast.code)}</span>
           </p>
         </div>

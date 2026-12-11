@@ -19,3 +19,7 @@ format, eslint, tsc, weather/editor/frame/board unit tests pass locally; full su
 ## Review (reviews/steps/weather-accent-review.md)
 
 PASS (0 BLOCKER/HIGH, 1 MEDIUM, 2 LOW). MEDIUM fixed with a unit test for `isTitleless`; the two LOWs (edit badges can touch the location on very narrow cards, `pe-20` also applies outside the editor) are accepted.
+
+## Round 2: compact and today layouts (Ward: "look very bad")
+
+Both layouts no longer use the fixed-ratio ScaledBox: they fill the card, are centred, use the accent panel, and wrap text instead of truncating (place, details, credit). Review (reviews/steps/weather-layouts-review.md): CHANGES_REQUIRED (1 HIGH, 2 MEDIUM, 3 LOW). Fixed: tighter padding and smaller icon/temperature in today so it fits narrow cards, `overflow-wrap:normal` on the temperature group (no mid-word breaks), space between temperature and condition, misleading scaled-box hooks removed, tests for place, credit link and axe in both layouts. Accepted: pe-8 on the compact icon row.
