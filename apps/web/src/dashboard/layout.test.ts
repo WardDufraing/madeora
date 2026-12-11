@@ -354,21 +354,21 @@ describe("readLayout", () => {
   });
 });
 
-describe("saved mini rings from before the wider minimum", () => {
-  it("reads a 2-column mini ring as a valid layout without overlap", () => {
+describe("saved mini rings of either width", () => {
+  it("keeps a 2-column and a 3-column mini ring valid without overlap", () => {
     const layout = withWidget(withWidget(emptyLayout(), "mini-ring"), "welcome");
     const [ring] = layout.widgets.map((w) => w.id);
     const old = {
       ...layout,
       placements: {
         ...layout.placements,
-        lg: layout.placements.lg.map((p) => (p.id === ring ? { ...p, w: 2 } : p)),
+        lg: layout.placements.lg.map((p) => (p.id === ring ? { ...p, w: 3 } : p)),
         md: layout.placements.md.map((p) => (p.id === ring ? { ...p, w: 2 } : p)),
       },
     };
     const read = readLayout(old, "personal").layout;
     expect(read.placements.lg.find((p) => p.id === ring)?.w).toBe(3);
-    expect(read.placements.md.find((p) => p.id === ring)?.w).toBe(3);
+    expect(read.placements.md.find((p) => p.id === ring)?.w).toBe(2);
     expect(checkLayout(read, personal).ok).toBe(true);
   });
 });

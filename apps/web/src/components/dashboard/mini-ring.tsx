@@ -192,7 +192,7 @@ export async function MiniRingWidget({
   return (
     <RingView
       reading={reading}
-      size={56}
+      size="36cqw"
       labels={{ done: t("miniRingDone"), notDone: t("miniRingNotDone") }}
     />
   );

@@ -186,13 +186,13 @@ describe("placeNew (first free spot)", () => {
   const a = { id: "a", x: 0, y: 0, w: 6, h: 2 };
   it("fills the first gap that fits on the desktop grid, beside related widgets", () => {
     const next = placeNew([a], "n", "mini-ring", "lg");
-    expect(next.find((p) => p.id === "n")).toMatchObject({ x: 6, y: 0, w: 3 });
+    expect(next.find((p) => p.id === "n")).toMatchObject({ x: 6, y: 0, w: 2 });
     expect(hasOverlap(next)).toBe(false);
   });
 
   it("fills the first gap on the tablet grid too", () => {
     const next = placeNew([{ id: "a", x: 0, y: 0, w: 3, h: 2 }], "n", "mini-ring", "md");
-    expect(next.find((p) => p.id === "n")).toMatchObject({ x: 3, y: 0, w: 3 });
+    expect(next.find((p) => p.id === "n")).toMatchObject({ x: 3, y: 0, w: 2 });
   });
 
   it("goes below everything when nothing fits, and always on the phone list", () => {

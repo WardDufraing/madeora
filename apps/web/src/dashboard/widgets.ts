@@ -598,8 +598,8 @@ export const widgetRegistry = {
   "mini-ring": {
     surfaces: ["personal", "home", "home-source"],
     sizes: sizes(
-      { w: 3, h: 2, minW: 3, maxW: 4, minH: 2, maxH: 3 },
-      { w: 3, h: 2, minW: 3, maxW: 3, minH: 2, maxH: 3 },
+      { w: 2, h: 2, minW: 2, maxW: 4, minH: 2, maxH: 4 },
+      { w: 2, h: 2, minW: 2, maxW: 3, minH: 2, maxH: 3 },
       { h: 3, minH: 2, maxH: 4 },
     ),
     config: miniRingConfig,
