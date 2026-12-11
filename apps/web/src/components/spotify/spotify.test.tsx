@@ -92,8 +92,12 @@ describe("SpotifyPlayer", () => {
       "href",
       "/settings/spotify",
     );
+    const box = screen.getByTestId("spotify-not-connected");
+    expect(box).toHaveClass("items-center", "justify-center", "text-center");
+    expect(box.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     unmount();
     renderWithQuery(<SpotifyPlayer userId={USER} initial={{ status: "expired" }} />, "nl");
+    expect(screen.getByTestId("spotify-not-connected").querySelector("svg")).not.toBeNull();
     expect(screen.getByText(/Spotify vraagt je opnieuw te koppelen/)).toBeInTheDocument();
   });
 

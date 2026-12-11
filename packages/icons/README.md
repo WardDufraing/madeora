@@ -28,6 +28,7 @@ All icons were drawn for Madeora on 13 October 2026 (S04 and S05; `chevron-down.
 | `DashboardIcon`       | `dashboard.svg`        | Dashboard navigation item                                       |
 | `CalendarIcon`        | `calendar.svg`         | Calendar navigation item                                        |
 | `TasksIcon`           | `tasks.svg`            | Tasks navigation item                                           |
+| `UnlinkIcon`          | `unlink.svg`           | Not connected / not signed in to an integration                 |
 | `ChoresIcon`          | `chores.svg`           | Chores navigation item                                          |
 | `MealsIcon`           | `meals.svg`            | Meals navigation item                                           |
 | `ShoppingIcon`        | `shopping.svg`         | Shopping navigation item                                        |
