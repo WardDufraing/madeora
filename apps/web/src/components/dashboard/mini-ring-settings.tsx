@@ -6,7 +6,12 @@ import { useTranslations } from "next-intl";
 import { FormAlert } from "@/components/auth/form-alert";
 import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
-import { MINI_RING_LABEL_MAX, miniRingSources, type WidgetConfigs } from "@/dashboard/widgets";
+import {
+  MINI_RING_LABEL_MAX,
+  miniRingSources,
+  ringDisplays,
+  type WidgetConfigs,
+} from "@/dashboard/widgets";
 import { GOALS_ENDPOINT, sendGoalRequest, type GoalList } from "@/goals/api";
 import { goalKeys } from "@/goals/format";
 import { HABITS_ENDPOINT, sendHabitRequest, type HabitList } from "@/habits/api";
@@ -60,7 +65,18 @@ export function MiniRingWidgetSettings({
   const query = config.source === "goal" ? goals : habits;
   const options: readonly Option[] | null =
     config.source === "goal"
-      ? (goals.data?.list.goals.map((goal) => ({ id: goal.id, name: goal.title })) ?? null)
+      ? goals.data
+        ? [
+            ...goals.data.list.goals.map((goal) => ({ id: goal.id, name: goal.title })),
+            // A recurring goal's achieved current period is in no list: its series still names it.
+            ...goals.data.list.series.flatMap((series) =>
+              series.current?.status === "achieved" &&
+              !goals.data.list.goals.some((goal) => goal.id === series.current?.id)
+                ? [{ id: series.current.id, name: series.title }]
+                : [],
+            ),
+          ]
+        : null
       : (habits.data?.list.habits.map((habit) => ({ id: habit.id, name: habit.name })) ?? null);
 
   return (
@@ -106,6 +122,21 @@ export function MiniRingWidgetSettings({
           data-testid="mini-ring-target"
         />
       )}
+      <SelectField
+        label={t("ringDisplay")}
+        value={config.display}
+        options={ringDisplays.map((display) => ({
+          value: display,
+          label: display === "unit" ? t("ringDisplayUnit") : t("ringDisplayPercent"),
+        }))}
+        onChange={(event) => {
+          onChange({
+            ...config,
+            display: event.currentTarget.value === "unit" ? "unit" : "percent",
+          });
+        }}
+        data-testid="ring-display"
+      />
       <TextField
         label={t("miniRingLabel")}
         description={t("miniRingLabelHelp")}

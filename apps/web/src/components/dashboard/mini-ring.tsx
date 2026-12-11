@@ -4,12 +4,14 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import type { WidgetConfigs } from "@/dashboard/widgets";
+
 import { readGoal } from "@/goals/data";
 import { goalsPath } from "@/goals/format";
 import { readHabit } from "@/habits/data";
 import { habitsPath } from "@/habits/format";
 
 import { ProgressRing } from "./progress-ring";
+import { RingActionButton, type RingAction } from "./ring-action";
 
 export type WidgetHome = { readonly id: string; readonly name: string } | null;
 
@@ -22,9 +24,15 @@ export type Reading =
       /** What the ring prints: a percentage, "3/5", a check mark or a dash. */
       readonly text: string;
       readonly reached: boolean;
+      /** What the viewer can do to it from the ring right now, or null. */
+      readonly action: RingAction | null;
     }
   | { readonly status: "unavailable" }
   | { readonly status: "failed" };
+
+export type RingDisplay = "percent" | "unit";
+/** Amount against target as the viewer's language prints it. */
+export type AmountOf = (total: number, target: number) => string;
 
 const CHECK = "✓";
 const DASH = "–";
@@ -33,6 +41,8 @@ async function readGoalRing(
   goalId: string,
   home: WidgetHome,
   percentOf: (percent: number) => string,
+  display: RingDisplay,
+  amountOf: AmountOf,
 ): Promise<Reading> {
   const goal = await readGoal(goalId);
   if (goal.status === "not-found") return { status: "unavailable" };
@@ -49,8 +59,18 @@ async function readGoalRing(
       ...base,
       status: "ok",
       fraction: progress.fraction,
-      text: percentOf(progress.percent),
+      text: display === "unit" ? amountOf(value.total, value.target) : percentOf(progress.percent),
       reached: value.reached,
+      action:
+        value.actions.contribute && value.status === "active"
+          ? {
+              kind: "goal-add",
+              goalId: value.id,
+              name: value.title,
+              unit: value.unit,
+              unitKind: value.unitKind,
+            }
+          : null,
     };
   }
   // A completion goal has no number: it is full once achieved.
@@ -61,6 +81,10 @@ async function readGoalRing(
     fraction: achieved ? 1 : 0,
     text: achieved ? CHECK : DASH,
     reached: achieved,
+    action:
+      value.actions.achieve && !achieved
+        ? { kind: "goal-achieve", goalId: value.id, name: value.title, revision: value.revision }
+        : null,
   };
 }
 
@@ -68,6 +92,8 @@ async function readHabitRing(
   habitId: string,
   home: WidgetHome,
   percentOf: (percent: number) => string,
+  display: RingDisplay,
+  amountOf: AmountOf,
 ): Promise<Reading> {
   const habit = await readHabit(habitId);
   if (habit.status === "not-found") return { status: "unavailable" };
@@ -84,8 +110,26 @@ async function readHabitRing(
       ...base,
       status: "ok",
       fraction,
-      text: percentOf(Math.floor(fraction * 100)),
+      text:
+        display === "unit"
+          ? amountOf(value.progress.total, value.progress.target)
+          : percentOf(Math.floor(fraction * 100)),
       reached: value.progress.met,
+      action:
+        value.access !== "view" &&
+        value.contributionBlock === null &&
+        value.tracking.unit !== null &&
+        value.tracking.unitKind !== null
+          ? {
+              kind: "habit-add",
+              habitId: value.id,
+              name: value.name,
+              revision: value.revision,
+              amount: value.tracking.quickAdds[0] ?? value.progress.target,
+              unit: value.tracking.unit,
+              unitKind: value.tracking.unitKind,
+            }
+          : null,
     };
   }
   // A weekly-target habit: this week's check-ins against the target.
@@ -97,6 +141,7 @@ async function readHabitRing(
       fraction: Math.max(0, Math.min(1, completions / target)),
       text: `${String(completions)}/${String(target)}`,
       reached: completions >= target,
+      action: checkAction(value),
     };
   }
   // A daily habit: done today or not yet.
@@ -107,7 +152,26 @@ async function readHabitRing(
     fraction: done ? 1 : 0,
     text: done ? CHECK : DASH,
     reached: done,
+    action: checkAction(value),
   };
+}
+
+/** Completing a habit that is completed once, when the viewer may and today is still open. */
+function checkAction(
+  value: Awaited<ReturnType<typeof readHabit>> extends infer R
+    ? R extends { status: "ok"; value: infer V }
+      ? V
+      : never
+    : never,
+): RingAction | null {
+  const open =
+    value.access !== "view" &&
+    value.todayBlock === null &&
+    value.todayCheckin?.status !== "active" &&
+    value.todayState !== "completed";
+  return open
+    ? { kind: "habit-check", habitId: value.id, name: value.name, today: value.today }
+    : null;
 }
 
 /** Reads one goal or habit as a ring, with the viewer's own session. */
@@ -116,10 +180,12 @@ export function readRing(
   targetId: string,
   home: WidgetHome,
   percentOf: (percent: number) => string,
+  display: RingDisplay = "percent",
+  amountOf: AmountOf = (total, target) => `${String(total)}/${String(target)}`,
 ): Promise<Reading> {
   return source === "goal"
-    ? readGoalRing(targetId, home, percentOf)
-    : readHabitRing(targetId, home, percentOf);
+    ? readGoalRing(targetId, home, percentOf, display, amountOf)
+    : readHabitRing(targetId, home, percentOf, display, amountOf);
 }
 
 type OkReading = Extract<Reading, { status: "ok" }>;
@@ -136,23 +202,26 @@ export function RingView({
 }) {
   return (
     <div className="flex flex-col items-center gap-1 text-center" data-testid="mini-ring">
-      <ProgressRing
-        size={size}
-        fraction={reading.fraction}
-        tone={reading.reached ? "success" : "accent"}
-      >
-        <span
-          className="text-body"
-          {...(reading.text === CHECK || reading.text === DASH
-            ? {
-                role: "img",
-                "aria-label": reading.text === CHECK ? labels.done : labels.notDone,
-              }
-            : {})}
+      <span className="group/ring relative inline-flex">
+        <ProgressRing
+          size={size}
+          fraction={reading.fraction}
+          tone={reading.reached ? "success" : "accent"}
         >
-          {reading.text}
-        </span>
-      </ProgressRing>
+          <span
+            className="text-body"
+            {...(reading.text === CHECK || reading.text === DASH
+              ? {
+                  role: "img",
+                  "aria-label": reading.text === CHECK ? labels.done : labels.notDone,
+                }
+              : {})}
+          >
+            {reading.text}
+          </span>
+        </ProgressRing>
+        {reading.action ? <RingActionButton action={reading.action} /> : null}
+      </span>
       <Link
         title={reading.name}
         href={reading.href}
@@ -182,7 +251,7 @@ export async function MiniRingWidget({
     return <p className="text-helper text-fg-muted">{t("miniRingChoose")}</p>;
   }
   const percentOf = (percent: number) => t("progressPercent", { percent });
-  const reading = await readRing(config.source, config.targetId, home, percentOf);
+  const reading = await readRing(config.source, config.targetId, home, percentOf, config.display);
   if (reading.status === "unavailable") {
     return <p className="text-helper text-fg-muted">{t("miniRingUnavailable")}</p>;
   }
@@ -192,7 +261,7 @@ export async function MiniRingWidget({
   return (
     <RingView
       reading={reading}
-      size={56}
+      size="36cqw"
       labels={{ done: t("miniRingDone"), notDone: t("miniRingNotDone") }}
     />
   );

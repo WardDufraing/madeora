@@ -129,6 +129,7 @@ export function WidgetShell({
     <WidgetFrame
       widget={entry}
       compact={entry.type === "mini-ring"}
+      square={entry.type === "mini-ring"}
       bare={isTitleless(entry)}
       icon={moduleIcon(entry.type)}
       revealActions

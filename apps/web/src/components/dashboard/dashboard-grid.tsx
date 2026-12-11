@@ -20,6 +20,7 @@ const PHONE_WIDE: ReadonlySet<string> = new Set([
   "habit-insights",
   "habit-progress",
   "weather",
+  "multi-ring",
 ]);
 
 export function DashboardGrid({
@@ -126,6 +127,7 @@ export function WidgetFrame({
   icon,
   className,
   compact = false,
+  square = false,
   bare = false,
   scroll = true,
 }: {
@@ -141,6 +143,12 @@ export function WidgetFrame({
   /** No visible title: a small card such as a Mini ring shows only its content and the menu. */
   readonly compact?: boolean;
   /**
+   * A card that stays a square at any size (a Mini ring): on the tablet and desktop grids it is the
+   * largest square that fits its cell, centred, so resizing the cell never makes it wider than
+   * tall. On the phone it is as wide as its column and as tall as its content.
+   */
+  readonly square?: boolean;
+  /**
    * No visible title row, for a widget that explains itself (weather, greeting, photos): only the
    * menu floats in the corner, and the widget keeps its end of its first row free for it. The title
    * stays as the card's accessible name and a screen-reader-only heading.
@@ -152,7 +160,7 @@ export function WidgetFrame({
    */
   readonly scroll?: boolean;
 }) {
-  return (
+  const article = (
     // An article, not a region: a widget named like a part of the app (Notifications) must not add
     // a second landmark of that name.
     <article
@@ -161,6 +169,7 @@ export function WidgetFrame({
         // Not overflow-hidden: the widget menu may reach outside a small card. A list-like body scrolls
         // by itself, any other body is clipped to the card, and nothing in the frame has a background that needs clipping.
         "group/card @container/widget relative flex h-full flex-col rounded-card border border-line bg-surface text-fg shadow-raised has-[[aria-expanded=true]]:z-30",
+        square && "@min-[640px]/dashboard:size-[min(100cqw,100cqh)]",
         className,
       )}
     >
@@ -209,5 +218,12 @@ export function WidgetFrame({
         {children}
       </div>
     </article>
+  );
+  if (!square) return article;
+  // The wrapper measures the grid cell; on the phone it lets the card follow its content instead.
+  return (
+    <div className="flex h-full w-full items-center justify-center @min-[640px]/dashboard:[container-type:size] @max-[39.99rem]/dashboard:[&>article]:h-auto @max-[39.99rem]/dashboard:[&>article]:flex-1 @max-[39.99rem]/dashboard:[&>article>div:last-child]:overflow-visible">
+      {article}
+    </div>
   );
 }

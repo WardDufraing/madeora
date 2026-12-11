@@ -337,20 +337,23 @@ const progressOverviewConfig = z.strictObject({
 
 /**
  * The Mini ring widget: one goal or one habit as a small card with just a progress ring and its
- * number, so several sit side by side (two to a row on a phone). Read-only. `targetId` is the
+ * number, so several sit side by side (two to a row on a phone). The ring can progress its goal or habit. `targetId` is the
  * chosen goal or habit (null: not chosen yet); `label` is an optional short title for the card.
  */
 export const miniRingSources = ["goal", "habit"] as const;
 export const MINI_RING_LABEL_MAX = 24;
+/** What a ring prints inside: a percentage, or the amount against its target ("3/10"). */
+export const ringDisplays = ["percent", "unit"] as const;
 const miniRingConfig = z.strictObject({
   source: z.enum(miniRingSources).default("goal"),
   targetId: z.uuid().nullable().default(null),
   label: z.string().trim().max(MINI_RING_LABEL_MAX).default(""),
+  display: z.enum(ringDisplays).default("percent"),
 });
 
 /**
  * The Multi ring widget: several goals and habits as small rings together in one card (Mini rings
- * side by side, but in a single card with one title). Read-only. Each item is one goal or habit;
+ * side by side, but in a single card with one title). Each ring can progress its goal or habit. Each item is one goal or habit;
  * `title` is an optional short title for the card.
  */
 export const MULTI_RING_MAX_ITEMS = 6;
@@ -365,6 +368,7 @@ const multiRingConfig = z.strictObject({
     .max(MULTI_RING_MAX_ITEMS)
     .default([]),
   title: z.string().trim().max(MINI_RING_LABEL_MAX).default(""),
+  display: z.enum(ringDisplays).default("percent"),
 });
 
 /**
@@ -603,8 +607,8 @@ export const widgetRegistry = {
   "mini-ring": {
     surfaces: ["personal", "home", "home-source"],
     sizes: sizes(
-      { w: 3, h: 2, minW: 3, maxW: 4, minH: 2, maxH: 3 },
-      { w: 3, h: 2, minW: 3, maxW: 3, minH: 2, maxH: 3 },
+      { w: 2, h: 2, minW: 2, maxW: 4, minH: 2, maxH: 4 },
+      { w: 2, h: 2, minW: 2, maxW: 3, minH: 2, maxH: 3 },
       { h: 3, minH: 2, maxH: 4 },
     ),
     config: miniRingConfig,
