@@ -2,7 +2,7 @@
 
 **Purpose:** Map the user-facing workflows represented in the current repository and give contributors concise acceptance checks.  
 **Scope:** Implementation-aligned documentation, not a replacement for approved product requirements.  
-**Last reviewed:** 9 December 2026
+**Last reviewed:** 16 December 2026
 
 > **Source of truth:** `docs/product/Project-entry.md`, `Modules.md`, and `Project-specification.md` remain the binding product documents. This file summarizes workflows visible in the repository. A listed story does not mean every product-level requirement or edge case is complete. When code, tests, and this summary disagree, verify the behavior and update this file; do not silently change the binding product requirements.
 
@@ -127,6 +127,12 @@ As a dashboard owner, I want to configure available widgets and templates so the
 - Finishing edit mode commits the draft atomically. I can preview templates, duplicate a saved template with a distinct name, review up to ten saved layout versions, preview one without exposing widget settings, and restore it as a new version after confirmation.
 - I can preview and apply the implemented built-in layouts for the relevant Personal or Home dashboard, including compact, focus, planner, habits-and-goals and Home-chores/progress arrangements. Applying one uses the existing confirmed template flow and remains undoable.
 - I can add a Progress Overview that independently shows permitted task completion/open/overdue totals, measurable-goal progress and summaries, and current habit streaks; I choose which sections appear and whether three or five goals/streaks are shown. A Mini ring can show one selected goal or habit, while a Multi ring card can contain up to six selected goals and habits under one optional title; every ring uses its applicable percentage, count, completion mark or not-yet-done state.
+- The dashboard Customize action is available beside the Personal/Home context switcher when the shell header provides its action slot; when rendered without that shell slot, it remains available in the board. It is disabled until hydration and while dashboard changes are busy.
+- A Mini ring remains square within tablet/desktop grid cells; on a phone it follows its column and content. Multi ring uses at most two columns on phones (centring an odd final ring) and up to four columns on wider layouts, with its height adapting to the phone arrangement.
+- In a Multi ring or Mini ring configuration, I can choose the supported unit or percentage display where that setting applies. The selected display does not imply that daily/weekly habit rings have a numeric unit mode.
+- The Goal progress picker includes an achieved current period of a recurring goal as well as active and completed goals, without duplicating an open current period. The server still rechecks the selected goal in the widget's own Personal or Home context.
+- Goal list and rings layouts cannot be reduced below their three-row editor minimum; compact goal layouts retain their smaller supported minimum. A single-goal progress widget uses its compact three-row default while preserving the saved-layout bounds.
+- In scrollable list widgets, the content area scrolls independently while applicable sync/status hints and footer actions remain pinned and reachable.
 - Progress widgets read through my session and the existing task, goal and habit access paths. They refuse a target from another Personal space or Home, do not substitute a different target when one becomes archived or unavailable, and keep an unreadable section isolated without exposing hidden data or breaking the remaining sections.
 - In a Home, a member can create and edit only their own view, return it to the shared default, and dismiss suggestions for that view. Editing the shared Home default and its history remains limited to members with the applicable dashboard permission.
 - Widget, draft, template, history and suggestion actions stay within the named Personal space, Home and view; a personal-only widget is never accepted into a Home layout, and a foreign or former Home is not revealed.
