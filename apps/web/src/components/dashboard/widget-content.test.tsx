@@ -384,8 +384,9 @@ describe("renderWidgets on the personal dashboard", () => {
     const entries = await renderWidgets(withHomeWidget(HOME_ID), personalScope());
     await show(entries);
     const region = screen.getByRole("region", { name: "Home members · ⁨Thuis⁩" });
-    // Once in the compact avatar row and once in the list (only one of them is displayed).
-    expect(within(region).getAllByText("You")).toHaveLength(2);
+    expect(within(region).getByText("You")).toBeInTheDocument();
+    // The compact avatar row names the viewer as an image label, not as a second text node.
+    expect(within(region).getByRole("img", { name: "You" })).toBeInTheDocument();
     expect(within(region).queryByText(/without a name/)).not.toBeInTheDocument();
   });
 

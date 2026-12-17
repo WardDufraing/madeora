@@ -308,19 +308,25 @@ async function HomeMembersBody({
               className="-ms-2"
               title={member.name ? isolate(member.name) : undefined}
             >
-              <MemberAvatar
-                name={member.name}
-                accentColor={member.accentColor}
-                locale={locale}
-                avatarFileId={member.avatarFileId ?? null}
-                className="ring-2 ring-surface"
-              />
-              <span className="sr-only">
-                {member.name
-                  ? isolate(member.name)
-                  : member.isSelf
-                    ? t("memberSelfNoName")
-                    : t("memberNoName")}
+              {/* The name is the image's label, not text: the list below shows the same text. */}
+              <span
+                role="img"
+                aria-label={
+                  member.name
+                    ? isolate(member.name)
+                    : member.isSelf
+                      ? t("memberSelfNoName")
+                      : t("memberNoName")
+                }
+                className="inline-flex"
+              >
+                <MemberAvatar
+                  name={member.name}
+                  accentColor={member.accentColor}
+                  locale={locale}
+                  avatarFileId={member.avatarFileId ?? null}
+                  className="ring-2 ring-surface"
+                />
               </span>
             </li>
           ))}
