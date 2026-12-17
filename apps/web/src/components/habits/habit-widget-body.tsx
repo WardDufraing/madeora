@@ -72,11 +72,13 @@ export function HabitsWidgetBody({
                 >
                   <bdi>{habit.name}</bdi>
                 </Link>
-                <p className="text-helper text-fg-muted">
-                  {texts.streak(habit.streak)}
-                  {habit.status === "paused" ? ` · ${texts.status(habit)}` : ""}
-                </p>
-                <HabitWeekProgress habit={habit} />
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-helper text-fg-muted">
+                  <HabitWeekProgress habit={habit} dots />
+                  <span>
+                    {texts.streak(habit.streak)}
+                    {habit.status === "paused" ? ` · ${texts.status(habit)}` : ""}
+                  </span>
+                </div>
                 <HabitToday habit={habit} names={names} source="widget" compact />
               </li>
             ))}

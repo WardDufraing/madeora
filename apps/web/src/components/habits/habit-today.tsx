@@ -104,16 +104,47 @@ function CompleteToday({ habit, names, source, compact = false }: HabitTodayProp
 }
 
 /** A weekly habit's progress this week, as text ("2 of 3 this week"), or nothing. */
-export function HabitWeekProgress({ habit }: { readonly habit: HabitSummary }) {
+export function HabitWeekProgress({
+  habit,
+  dots = false,
+}: {
+  readonly habit: HabitSummary;
+  /** Shows the week as a row of dots (filled = done) and keeps the text for assistive tech. */
+  readonly dots?: boolean;
+}) {
   const t = useTranslations("Habits");
   if (!habit.week) return null;
   const { completions, adjusted, target } = habit.week;
+  const text = `${
+    adjusted === 0 ? t("weekPaused") : t("weekProgress", { done: completions, target: adjusted })
+  }${adjusted !== target && adjusted > 0 ? ` ${t("weekAdjusted", { target })}` : ""}`;
+  if (dots && adjusted > 0) {
+    return (
+      <span
+        role="img"
+        aria-label={text}
+        title={text}
+        className="flex items-center gap-1"
+        data-testid="habit-week-dots"
+      >
+        {Array.from({ length: Math.min(adjusted, 7) }, (_, index) => (
+          <span
+            key={index}
+            aria-hidden="true"
+            data-state={index < completions ? "done" : "todo"}
+            className={
+              index < completions
+                ? "size-2.5 rounded-full border border-accent-edge bg-accent"
+                : "size-2.5 rounded-full border border-line-control"
+            }
+          />
+        ))}
+      </span>
+    );
+  }
   return (
     <p className="text-helper text-fg-muted" data-testid="habit-week-progress">
-      {adjusted === 0
-        ? t("weekPaused")
-        : t("weekProgress", { done: completions, target: adjusted })}
-      {adjusted !== target && adjusted > 0 ? ` ${t("weekAdjusted", { target })}` : ""}
+      {text}
     </p>
   );
 }

@@ -11,6 +11,7 @@ import { axeViolations } from "@/test/axe";
 import { renderWithQuery } from "@/test/intl";
 
 import { HabitReminderActions } from "./habit-reminder-actions";
+import { HabitWeekProgress } from "./habit-today";
 import { HabitsView } from "./habits-view";
 
 const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn() }));
@@ -197,6 +198,44 @@ describe("the habit list", () => {
     expect(screen.getByTestId("habit-week-progress")).toHaveTextContent(
       "1 of 2 this week (target 3, fewer days this week)",
     );
+  });
+
+  it("draws the week as dots with the same words for assistive tech", () => {
+    const habit = habitSummary({
+      week: {
+        weekOn: "2026-11-09",
+        firstOn: "2026-11-09",
+        lastOn: "2026-11-15",
+        completions: 1,
+        target: 3,
+        adjusted: 3,
+        outcome: "pending",
+      },
+    });
+    renderWithQuery(<HabitWeekProgress habit={habit} dots />);
+    const dots = screen.getByRole("img", { name: "1 of 3 this week" });
+    expect(dots.children).toHaveLength(3);
+    expect(dots.querySelectorAll("[data-state=done]")).toHaveLength(1);
+  });
+
+  it("caps the dots at seven and falls back to text for a paused week", () => {
+    const week = (adjusted: number) => ({
+      weekOn: "2026-11-09",
+      firstOn: "2026-11-09",
+      lastOn: "2026-11-15",
+      completions: 0,
+      target: 7,
+      adjusted,
+      outcome: "pending" as const,
+    });
+    const { unmount } = renderWithQuery(
+      <HabitWeekProgress habit={habitSummary({ week: week(9) })} dots />,
+    );
+    expect(screen.getByTestId("habit-week-dots").children).toHaveLength(7);
+    unmount();
+    renderWithQuery(<HabitWeekProgress habit={habitSummary({ week: week(0) })} dots />);
+    expect(screen.queryByTestId("habit-week-dots")).toBeNull();
+    expect(screen.getByTestId("habit-week-progress")).toHaveTextContent("Paused this week");
   });
 
   it("shows nothing to complete on a day that is not scheduled", () => {
