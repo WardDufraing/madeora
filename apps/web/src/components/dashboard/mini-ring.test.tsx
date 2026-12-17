@@ -6,10 +6,15 @@ import { axeViolations } from "@/test/axe";
 import { MiniRingWidget } from "./mini-ring";
 
 interface State {
+  entries: unknown;
   goal: unknown;
   habit: unknown;
 }
-const state = vi.hoisted((): State => ({ goal: null, habit: null }));
+const state = vi.hoisted((): State => ({
+  entries: { status: "ok", value: { entries: [], hasMore: false } },
+  goal: null,
+  habit: null,
+}));
 
 vi.mock("next-intl/server", async () => {
   const { createTranslator } = await import("next-intl");
@@ -28,7 +33,10 @@ vi.mock("./ring-action", () => ({
     </button>
   ),
 }));
-vi.mock("@/goals/data", () => ({ readGoal: () => Promise.resolve(state.goal) }));
+vi.mock("@/goals/data", () => ({
+  readGoal: () => Promise.resolve(state.goal),
+  readGoalEntries: () => Promise.resolve(state.entries),
+}));
 vi.mock("@/habits/data", () => ({ readHabit: () => Promise.resolve(state.habit) }));
 
 const ID = "6c0f6d0e-0000-4000-8000-000000000001";
@@ -39,7 +47,7 @@ async function show(
   over: Partial<typeof base>,
   home: { id: string; name: string } | null = null,
 ): Promise<HTMLElement> {
-  const node = await MiniRingWidget({ home, config: { ...base, ...over } });
+  const node = await MiniRingWidget({ home, timeZone: "UTC", config: { ...base, ...over } });
   return render(<>{node}</>).container;
 }
 
@@ -96,7 +104,9 @@ describe("MiniRingWidget", () => {
   it("fills a reached goal and a completion goal once achieved", async () => {
     state.goal = goal({ total: 120, reached: true });
     const { unmount } = render(
-      <>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>,
+      <>
+        {await MiniRingWidget({ home: null, timeZone: "UTC", config: { ...base, targetId: ID } })}
+      </>,
     );
     expect(screen.getByTestId("progress-ring")).toHaveAttribute("data-fraction", "1.000");
     unmount();
@@ -111,7 +121,11 @@ describe("MiniRingWidget", () => {
     });
     const first = render(
       <>
-        {await MiniRingWidget({ home: null, config: { ...base, source: "habit", targetId: ID } })}
+        {await MiniRingWidget({
+          home: null,
+          timeZone: "UTC",
+          config: { ...base, source: "habit", targetId: ID },
+        })}
       </>,
     );
     expect(screen.getByText("75%")).toBeInTheDocument();
@@ -119,7 +133,11 @@ describe("MiniRingWidget", () => {
     state.habit = habit({ week: { completions: 2, target: 5 } });
     const second = render(
       <>
-        {await MiniRingWidget({ home: null, config: { ...base, source: "habit", targetId: ID } })}
+        {await MiniRingWidget({
+          home: null,
+          timeZone: "UTC",
+          config: { ...base, source: "habit", targetId: ID },
+        })}
       </>,
     );
     expect(screen.getByText("2/5")).toBeInTheDocument();
@@ -138,13 +156,17 @@ describe("MiniRingWidget", () => {
   it("offers the action the viewer may take on the ring", async () => {
     state.goal = goal();
     const first = render(
-      <>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>,
+      <>
+        {await MiniRingWidget({ home: null, timeZone: "UTC", config: { ...base, targetId: ID } })}
+      </>,
     );
     expect(screen.getByTestId("ring-action")).toHaveAttribute("data-kind", "goal-add");
     first.unmount();
     state.goal = goal({ kind: "completion", target: null, total: 0 });
     const second = render(
-      <>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>,
+      <>
+        {await MiniRingWidget({ home: null, timeZone: "UTC", config: { ...base, targetId: ID } })}
+      </>,
     );
     expect(screen.getByTestId("ring-action")).toHaveAttribute("data-kind", "goal-achieve");
     second.unmount();
@@ -154,7 +176,11 @@ describe("MiniRingWidget", () => {
     });
     const third = render(
       <>
-        {await MiniRingWidget({ home: null, config: { ...base, source: "habit", targetId: ID } })}
+        {await MiniRingWidget({
+          home: null,
+          timeZone: "UTC",
+          config: { ...base, source: "habit", targetId: ID },
+        })}
       </>,
     );
     expect(screen.getByTestId("ring-action")).toHaveAttribute("data-kind", "habit-add");
@@ -167,14 +193,20 @@ describe("MiniRingWidget", () => {
   it("offers nothing to someone who may only view, or once done today", async () => {
     state.goal = goal({ actions: { contribute: false, achieve: false } });
     const first = render(
-      <>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>,
+      <>
+        {await MiniRingWidget({ home: null, timeZone: "UTC", config: { ...base, targetId: ID } })}
+      </>,
     );
     expect(screen.queryByTestId("ring-action")).not.toBeInTheDocument();
     first.unmount();
     state.habit = habit({ access: "view" });
     const second = render(
       <>
-        {await MiniRingWidget({ home: null, config: { ...base, source: "habit", targetId: ID } })}
+        {await MiniRingWidget({
+          home: null,
+          timeZone: "UTC",
+          config: { ...base, source: "habit", targetId: ID },
+        })}
       </>,
     );
     expect(screen.queryByTestId("ring-action")).not.toBeInTheDocument();
@@ -193,7 +225,9 @@ describe("MiniRingWidget", () => {
   it("does not show a goal of another context or an archived one", async () => {
     state.goal = goal({ homeId: HOME.id });
     const first = render(
-      <>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>,
+      <>
+        {await MiniRingWidget({ home: null, timeZone: "UTC", config: { ...base, targetId: ID } })}
+      </>,
     );
     expect(screen.getByText("This goal or habit is no longer available.")).toBeInTheDocument();
     first.unmount();
@@ -207,5 +241,56 @@ describe("MiniRingWidget", () => {
     const container = await show({ targetId: ID });
     expect(screen.getByText(/could not be loaded/)).toBeInTheDocument();
     expect(await axeViolations(container)).toEqual([]);
+  });
+
+  describe("the goal check counts once a day", () => {
+    const entry = (over: Record<string, unknown> = {}) => ({
+      id: "e1",
+      kind: "contribution",
+      quantity: 1,
+      mine: true,
+      source: "widget",
+      status: "active",
+      recordedAt: new Date().toISOString(),
+      ...over,
+    });
+    const withEntries = (entries: unknown[]) => {
+      state.entries = { status: "ok", value: { entries, hasMore: false } };
+    };
+    const kindAfter = async () => {
+      state.goal = goal();
+      render(
+        <>
+          {await MiniRingWidget({ home: null, timeZone: "UTC", config: { ...base, targetId: ID } })}
+        </>,
+      );
+      return screen.queryByTestId("ring-action")?.getAttribute("data-kind") ?? null;
+    };
+
+    it("offers an add when nothing was checked today", async () => {
+      withEntries([]);
+      expect(await kindAfter()).toBe("goal-add");
+    });
+
+    it("offers taking the check back after one today", async () => {
+      withEntries([entry()]);
+      expect(await kindAfter()).toBe("goal-checked");
+    });
+
+    it("ignores checks of yesterday, of others, reversed ones and other amounts", async () => {
+      withEntries([
+        entry({ recordedAt: new Date(Date.now() - 36 * 3600_000).toISOString() }),
+        entry({ mine: false }),
+        entry({ status: "reversed" }),
+        entry({ source: "app" }),
+        entry({ quantity: 5 }),
+      ]);
+      expect(await kindAfter()).toBe("goal-add");
+    });
+
+    it("offers nothing when the entries cannot be read, rather than risking a second add", async () => {
+      state.entries = { status: "unavailable" };
+      expect(await kindAfter()).toBeNull();
+    });
   });
 });

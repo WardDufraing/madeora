@@ -425,6 +425,7 @@
     "miniRingLabel": "Short label (optional)",
     "miniRingLabelHelp": "Shown as the card's title. Leave empty for the default.",
     "ringGoalAdd": "Add {amount} to {name}",
+    "ringGoalChecked": "Checked today: {name}. Tap to undo",
     "ringGoalAchieve": "Mark {name} achieved",
     "ringHabitAdd": "Add {amount} to {name}",
     "ringHabitCheck": "Complete {name} today",

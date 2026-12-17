@@ -15,9 +15,12 @@ import { readRing, RingView, type Reading, type WidgetHome } from "./mini-ring";
 export async function MultiRingWidget({
   home,
   config,
+  timeZone,
 }: {
   readonly home: WidgetHome;
   readonly config: WidgetConfigs["multi-ring"];
+  /** The timezone whose calendar day each ring's daily check follows. */
+  readonly timeZone: string;
 }) {
   const t = await getTranslations("Dashboard");
   if (config.items.length === 0) {
@@ -27,7 +30,7 @@ export async function MultiRingWidget({
   const amountOf = (total: number, target: number) => t("ringAmount", { total, target });
   const readings: readonly Reading[] = await Promise.all(
     config.items.map((item) =>
-      readRing(item.source, item.targetId, home, percentOf, config.display, amountOf),
+      readRing(item.source, item.targetId, home, percentOf, config.display, amountOf, timeZone),
     ),
   );
   const labels = { done: t("miniRingDone"), notDone: t("miniRingNotDone") };

@@ -13,13 +13,13 @@ import { useHabitContributions } from "@/components/habits/use-habit-contributio
 import { useNumericTexts } from "@/components/habits/use-numeric-texts";
 import { useToast } from "@/components/ui/toast";
 import { useHydrated } from "@/components/ui/use-hydrated";
-import { goalEndpoint, sendGoalRequest } from "@/goals/api";
+import { goalEndpoint, goalEntryEndpoint, sendGoalRequest } from "@/goals/api";
 import { newId as newGoalId } from "@/goals/format";
 import { newId } from "@/habits/format";
 
 /**
  * What a ring can do for its goal or habit (decided on the server from what the viewer may do
- * now; the database checks it again). A goal with a number adds one to its total, a goal without
+ * now; the database checks it again). A goal with a number adds one to its total, once a day (the next tap that day takes it back), a goal without
  * one is marked achieved, a habit with a daily amount adds its first quick amount (or its whole
  * target), and a habit completed once is completed for today.
  */
@@ -30,6 +30,13 @@ export type RingAction =
       readonly name: string;
       readonly unit: string | null;
       readonly unitKind: HabitUnitKind | null;
+    }
+  | {
+      /** The goal was already checked today from a ring: tapping again takes that check back. */
+      readonly kind: "goal-checked";
+      readonly goalId: string;
+      readonly name: string;
+      readonly entryId: string;
     }
   | {
       readonly kind: "goal-achieve";
@@ -121,6 +128,32 @@ function GoalAdd({ action }: { readonly action: Extract<RingAction, { kind: "goa
       onPress={() => {
         add.reset();
         add.mutate({ id: newGoalId(), quantity: "1", note: null });
+      }}
+    />
+  );
+}
+
+function GoalChecked({
+  action,
+}: {
+  readonly action: Extract<RingAction, { kind: "goal-checked" }>;
+}) {
+  const t = useTranslations("Dashboard");
+  const texts = useGoalTexts();
+  const undo = useGoalMutation(`goal:${action.goalId}:undo`, () =>
+    sendGoalRequest("PATCH", goalEntryEndpoint(action.entryId), { action: "reverse" }),
+  );
+  useFailureToast(undo.error ? texts.failure(undo.error.failure) : null);
+  return (
+    <Pill
+      testId="ring-goal-checked"
+      name={t("ringGoalChecked", { name: action.name })}
+      icon={<CheckIcon aria-hidden="true" className="size-4" />}
+      label={null}
+      busy={undo.busy}
+      onPress={() => {
+        undo.reset();
+        undo.mutate(undefined);
       }}
     />
   );
@@ -219,6 +252,8 @@ export function RingActionButton({ action }: { readonly action: RingAction }) {
   switch (action.kind) {
     case "goal-add":
       return <GoalAdd action={action} />;
+    case "goal-checked":
+      return <GoalChecked action={action} />;
     case "goal-achieve":
       return <GoalAchieve action={action} />;
     case "habit-add":

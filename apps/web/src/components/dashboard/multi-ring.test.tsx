@@ -28,7 +28,10 @@ vi.mock("./ring-action", () => ({
     </button>
   ),
 }));
-vi.mock("@/goals/data", () => ({ readGoal: () => Promise.resolve(state.goal) }));
+vi.mock("@/goals/data", () => ({
+  readGoal: () => Promise.resolve(state.goal),
+  readGoalEntries: () => Promise.resolve({ status: "ok", value: { entries: [], hasMore: false } }),
+}));
 vi.mock("@/habits/data", () => ({ readHabit: () => Promise.resolve(state.habit) }));
 
 const GOAL = "6c0f6d0e-0000-4000-8000-000000000001";
@@ -67,7 +70,7 @@ const habit = {
 };
 
 async function show(items: (typeof base)["items"]) {
-  const node = await MultiRingWidget({ home: null, config: { ...base, items } });
+  const node = await MultiRingWidget({ home: null, timeZone: "UTC", config: { ...base, items } });
   return render(<>{node}</>).container;
 }
 

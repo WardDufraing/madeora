@@ -1168,10 +1168,11 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
     }
     case "mini-ring": {
       const config = miniRingConfig(widget);
+      const ringZone = scope.kind === "home" ? scope.home.timeZone : scope.formats.timeZone;
       // The card is titled by its own short label when it has one.
       const own = config.label === "" ? null : config.label;
       const render = (home: { readonly id: string; readonly name: string } | null) => (
-        <MiniRingWidget home={home} config={config} />
+        <MiniRingWidget home={home} config={config} timeZone={ringZone} />
       );
       if (scope.kind === "home") {
         return {
@@ -1205,10 +1206,11 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
     }
     case "multi-ring": {
       const config = multiRingConfig(widget);
+      const ringZone = scope.kind === "home" ? scope.home.timeZone : scope.formats.timeZone;
       // The card is titled by its own short label when it has one.
       const own = config.title === "" ? null : config.title;
       const render = (home: { readonly id: string; readonly name: string } | null) => (
-        <MultiRingWidget home={home} config={config} />
+        <MultiRingWidget home={home} config={config} timeZone={ringZone} />
       );
       if (scope.kind === "home") {
         return {
