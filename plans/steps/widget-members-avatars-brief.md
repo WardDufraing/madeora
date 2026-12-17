@@ -16,3 +16,4 @@ Notifications widget shows "N unread notifications" as a `WidgetStat` link (only
 bottom "All notifications" link (the title links to /notifications). The count is over the fetched list.
 
 - Review: CHANGES_REQUIRED (no BLOCKER/HIGH, `reviews/steps/widget-members-avatars-review.md`). Fixed: unread count shows "50+" at the 50-item read limit; test for the unread headline link added. Accepted/left: tooltip is mouse-only (names are in sr-only text), no "+N" cap on the avatar row, no dedicated moduleHref/e2e test.
+- PR retargeted to main so CI runs (17 Dec).
