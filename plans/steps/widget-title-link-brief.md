@@ -23,3 +23,5 @@ Whole-card click, widgets without a module page, per-widget data visuals (later 
 ## Done when
 
 Lint, types, relevant vitest pass; one independent review `reviews/steps/widget-title-link-review.md`; PR, CI green.
+
+- Review: PASS (`reviews/steps/widget-title-link-review.md`). Fixed: title hit area (min-h-6), faint chevron on touch, no personal fallback for weekly points. Left: no unit test for moduleHref.

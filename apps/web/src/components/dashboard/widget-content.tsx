@@ -1597,7 +1597,7 @@ function moduleHref(widget: DashboardWidget, scope: WidgetScope): string | null 
       return homeId ? petsPath(homeId) : null;
     case "weekly-points":
     case "my-points":
-      return homeId ? pointsPath(homeId) : PERSONAL_POINTS_PATH;
+      return homeId ? pointsPath(homeId) : null;
     case "personal-points":
       return PERSONAL_POINTS_PATH;
     case "points-leaderboard":
