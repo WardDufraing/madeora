@@ -30,12 +30,12 @@ grant execute on function tests.i(text), tests.ring(text, text, numeric), tests.
 
 select tests.act_as('alice');
 select tests.assert_true(
-  (public.create_goal(tests.i('g-ring'), tests.i('home-a'), 'measurable', 'Run', null, 100, 'days', 'custom',
-    null, null, null, null) ->> 'outcome') = 'created', 'Alice creates a measurable goal');
+  (select outcome from public.create_goal(tests.i('g-ring'), tests.i('home-a'), 'measurable', 'Run', null, 100, 'days', 'custom',
+    null, null, null, null)) = 'created', 'Alice creates a measurable goal');
 select tests.act_as('bob');
 select tests.assert_true(
-  (public.create_goal(tests.i('g-b'), tests.i('home-b'), 'measurable', 'Other', null, 10, 'days', 'custom',
-    null, null, null, null) ->> 'outcome') = 'created', 'Bob creates a goal in his own Home');
+  (select outcome from public.create_goal(tests.i('g-b'), tests.i('home-b'), 'measurable', 'Other', null, 10, 'days', 'custom',
+    null, null, null, null)) = 'created', 'Bob creates a goal in his own Home');
 
 -- The first ring check of the day adds 1 and is stored as a ring check.
 select tests.act_as('alice');
@@ -79,8 +79,8 @@ select tests.assert_true((tests.ring('e8', 'g-ring') ->> 'outcome') = 'added', '
 
 -- The day is the goal's own day, not the UTC date: a personal goal in a zone 14 hours ahead of UTC.
 select tests.assert_true(
-  (public.create_goal(tests.i('g-kiri'), null, 'measurable', 'Kiri', null, 10, 'days', 'custom',
-    null, null, 'Pacific/Kiritimati', null) ->> 'outcome') = 'created', 'Alice creates a goal in a far zone');
+  (select outcome from public.create_goal(tests.i('g-kiri'), null, 'measurable', 'Kiri', null, 10, 'days', 'custom',
+    null, null, 'Pacific/Kiritimati', null)) = 'created', 'Alice creates a goal in a far zone');
 select tests.assert_true((tests.ring('e12', 'g-kiri') ->> 'outcome') = 'added', 'A check in the far zone adds');
 select tests.act_as_owner();
 -- Recorded at the very start of the goal's local day: still today.
