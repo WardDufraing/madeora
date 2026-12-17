@@ -425,6 +425,7 @@
     "miniRingLabel": "Korte naam (optioneel)",
     "miniRingLabelHelp": "Wordt als titel van het kaartje getoond. Laat leeg voor de standaardnaam.",
     "ringGoalAdd": "{amount} toevoegen aan {name}",
+    "ringGoalChecked": "Vandaag afgevinkt: {name}. Tik om ongedaan te maken",
     "ringGoalAchieve": "{name} als behaald markeren",
     "ringHabitAdd": "{amount} toevoegen aan {name}",
     "ringHabitCheck": "{name} vandaag afronden",

@@ -6,10 +6,15 @@ import { axeViolations } from "@/test/axe";
 import { MiniRingWidget } from "./mini-ring";
 
 interface State {
+  entries: unknown;
   goal: unknown;
   habit: unknown;
 }
-const state = vi.hoisted((): State => ({ goal: null, habit: null }));
+const state = vi.hoisted((): State => ({
+  entries: { status: "ok", value: { entries: [], hasMore: false } },
+  goal: null,
+  habit: null,
+}));
 
 vi.mock("next-intl/server", async () => {
   const { createTranslator } = await import("next-intl");
@@ -28,7 +33,10 @@ vi.mock("./ring-action", () => ({
     </button>
   ),
 }));
-vi.mock("@/goals/data", () => ({ readGoal: () => Promise.resolve(state.goal) }));
+vi.mock("@/goals/data", () => ({
+  readGoal: () => Promise.resolve(state.goal),
+  readGoalEntries: () => Promise.resolve(state.entries),
+}));
 vi.mock("@/habits/data", () => ({ readHabit: () => Promise.resolve(state.habit) }));
 
 const ID = "6c0f6d0e-0000-4000-8000-000000000001";
@@ -111,7 +119,10 @@ describe("MiniRingWidget", () => {
     });
     const first = render(
       <>
-        {await MiniRingWidget({ home: null, config: { ...base, source: "habit", targetId: ID } })}
+        {await MiniRingWidget({
+          home: null,
+          config: { ...base, source: "habit", targetId: ID },
+        })}
       </>,
     );
     expect(screen.getByText("75%")).toBeInTheDocument();
@@ -119,7 +130,10 @@ describe("MiniRingWidget", () => {
     state.habit = habit({ week: { completions: 2, target: 5 } });
     const second = render(
       <>
-        {await MiniRingWidget({ home: null, config: { ...base, source: "habit", targetId: ID } })}
+        {await MiniRingWidget({
+          home: null,
+          config: { ...base, source: "habit", targetId: ID },
+        })}
       </>,
     );
     expect(screen.getByText("2/5")).toBeInTheDocument();
@@ -154,7 +168,10 @@ describe("MiniRingWidget", () => {
     });
     const third = render(
       <>
-        {await MiniRingWidget({ home: null, config: { ...base, source: "habit", targetId: ID } })}
+        {await MiniRingWidget({
+          home: null,
+          config: { ...base, source: "habit", targetId: ID },
+        })}
       </>,
     );
     expect(screen.getByTestId("ring-action")).toHaveAttribute("data-kind", "habit-add");
@@ -174,7 +191,10 @@ describe("MiniRingWidget", () => {
     state.habit = habit({ access: "view" });
     const second = render(
       <>
-        {await MiniRingWidget({ home: null, config: { ...base, source: "habit", targetId: ID } })}
+        {await MiniRingWidget({
+          home: null,
+          config: { ...base, source: "habit", targetId: ID },
+        })}
       </>,
     );
     expect(screen.queryByTestId("ring-action")).not.toBeInTheDocument();
@@ -207,5 +227,65 @@ describe("MiniRingWidget", () => {
     const container = await show({ targetId: ID });
     expect(screen.getByText(/could not be loaded/)).toBeInTheDocument();
     expect(await axeViolations(container)).toEqual([]);
+  });
+
+  describe("the goal check counts once a day", () => {
+    const entry = (over: Record<string, unknown> = {}) => ({
+      id: "e1",
+      kind: "contribution",
+      quantity: 1,
+      mine: true,
+      action: "reverse",
+      source: "widget",
+      status: "active",
+      recordedAt: new Date().toISOString(),
+      ...over,
+    });
+    const withEntries = (entries: unknown[]) => {
+      state.entries = { status: "ok", value: { entries, hasMore: false } };
+    };
+    const kindAfter = async () => {
+      state.goal = goal({ timeZone: "UTC", today: new Date().toISOString().slice(0, 10) });
+      render(<>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>);
+      return screen.queryByTestId("ring-action")?.getAttribute("data-kind") ?? null;
+    };
+
+    it("offers an add when nothing was checked today", async () => {
+      withEntries([]);
+      expect(await kindAfter()).toBe("goal-add");
+    });
+
+    it("offers taking the check back after one today", async () => {
+      withEntries([entry()]);
+      expect(await kindAfter()).toBe("goal-checked");
+    });
+
+    it("ignores checks of yesterday, of others, reversed ones and other amounts", async () => {
+      withEntries([
+        entry({ recordedAt: new Date(Date.now() - 36 * 3600_000).toISOString() }),
+        entry({ mine: false }),
+        entry({ status: "reversed" }),
+        entry({ source: "app" }),
+        entry({ quantity: 5 }),
+        entry({ action: null }),
+      ]);
+      expect(await kindAfter()).toBe("goal-add");
+    });
+
+    it("follows the goal's own day, not UTC", async () => {
+      // 23:30 UTC is already the next day in Auckland: the goal's today is the next date.
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-03-10T23:30:00Z"));
+      withEntries([entry({ recordedAt: "2026-03-10T23:10:00Z" })]);
+      state.goal = goal({ timeZone: "Pacific/Auckland", today: "2026-03-11" });
+      render(<>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>);
+      expect(screen.getByTestId("ring-action")).toHaveAttribute("data-kind", "goal-checked");
+      vi.useRealTimers();
+    });
+
+    it("offers nothing when the entries cannot be read, rather than risking a second add", async () => {
+      state.entries = { status: "unavailable" };
+      expect(await kindAfter()).toBeNull();
+    });
   });
 });

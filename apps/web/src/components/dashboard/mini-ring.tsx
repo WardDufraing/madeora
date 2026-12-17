@@ -5,10 +5,12 @@ import Link from "next/link";
 
 import type { WidgetConfigs } from "@/dashboard/widgets";
 
-import { readGoal } from "@/goals/data";
+import { readGoal, readGoalEntries } from "@/goals/data";
 import { goalsPath } from "@/goals/format";
+import type { GoalDetail } from "@/goals/shapes";
 import { readHabit } from "@/habits/data";
 import { habitsPath } from "@/habits/format";
+import { isoDate } from "@/preferences/regional";
 
 import { ProgressRing } from "./progress-ring";
 import { RingActionButton, type RingAction } from "./ring-action";
@@ -37,6 +39,38 @@ export type AmountOf = (total: number, target: number) => string;
 const CHECK = "✓";
 const DASH = "–";
 
+/**
+ * The ring's check counts once a day: when the viewer already added one from a ring today (in the
+ * goal's own timezone) and has not taken it back, the action takes that check back instead of adding
+ * another. When the entries cannot be read, no action is offered rather than risking a second add.
+ */
+async function goalCheckAction(
+  value: Pick<GoalDetail, "id" | "title" | "unit" | "unitKind" | "timeZone" | "today">,
+): Promise<RingAction | null> {
+  const entries = await readGoalEntries(value.id, null);
+  if (entries.status !== "ok") return null;
+  const checked = entries.value.entries.find(
+    (entry) =>
+      entry.mine &&
+      entry.action !== null &&
+      entry.source === "widget" &&
+      entry.kind === "contribution" &&
+      entry.status === "active" &&
+      entry.quantity === 1 &&
+      isoDate(new Date(entry.recordedAt), value.timeZone) === value.today,
+  );
+  if (checked) {
+    return { kind: "goal-checked", goalId: value.id, name: value.title, entryId: checked.id };
+  }
+  return {
+    kind: "goal-add",
+    goalId: value.id,
+    name: value.title,
+    unit: value.unit,
+    unitKind: value.unitKind,
+  };
+}
+
 async function readGoalRing(
   goalId: string,
   home: WidgetHome,
@@ -62,15 +96,7 @@ async function readGoalRing(
       text: display === "unit" ? amountOf(value.total, value.target) : percentOf(progress.percent),
       reached: value.reached,
       action:
-        value.actions.contribute && value.status === "active"
-          ? {
-              kind: "goal-add",
-              goalId: value.id,
-              name: value.title,
-              unit: value.unit,
-              unitKind: value.unitKind,
-            }
-          : null,
+        value.actions.contribute && value.status === "active" ? await goalCheckAction(value) : null,
     };
   }
   // A completion goal has no number: it is full once achieved.

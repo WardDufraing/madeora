@@ -8,6 +8,7 @@ import { RingActionButton } from "./ring-action";
 
 const mocks = vi.hoisted(() => ({
   goalAdd: vi.fn(),
+  undo: vi.fn(),
   habitAdd: vi.fn(),
   check: vi.fn(),
   toast: vi.fn(),
@@ -26,7 +27,7 @@ vi.mock("@/components/goals/goal-progress", () => ({
   }),
 }));
 vi.mock("@/components/goals/use-goal-mutation", () => ({
-  useGoalMutation: () => ({ busy: false, error: null, mutate: vi.fn() }),
+  useGoalMutation: () => ({ busy: false, error: null, reset: vi.fn(), mutate: mocks.undo }),
 }));
 vi.mock("@/components/goals/use-goal-texts", () => ({
   useGoalTexts: () => ({
@@ -67,6 +68,15 @@ describe("RingActionButton", () => {
     expect(button).toHaveTextContent("1 days");
     await userEvent.setup().click(button);
     expect(mocks.goalAdd).toHaveBeenCalledWith(expect.objectContaining({ quantity: "1" }));
+  });
+
+  it("takes today's check back when tapped again", async () => {
+    show({ kind: "goal-checked", goalId: "g1", name: "Run", entryId: "e1" });
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("button", { name: "Checked today: Run. Tap to undo" }));
+    expect(mocks.undo).toHaveBeenCalledTimes(1);
+    expect(mocks.goalAdd).not.toHaveBeenCalled();
   });
 
   it("adds the habit's step and shows the amount", async () => {
