@@ -406,7 +406,7 @@ async function TasksBody({
   return (
     <WidgetLayout data-testid="task-widget">
       <WidgetPinned className="flex flex-col gap-3 empty:hidden">
-        {config.status === "open" && page.total > 0 ? (
+        {filters.length === 0 && page.total > 0 ? (
           <WidgetStat
             value={page.total}
             label={tWidget("statOpen", { count: page.total })}

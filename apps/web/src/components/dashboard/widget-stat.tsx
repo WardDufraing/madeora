@@ -17,8 +17,8 @@ export function WidgetStat({
   readonly "data-testid"?: string;
 }) {
   return (
-    <p {...rest} className={cx("flex items-baseline gap-2", className)}>
-      <span className="text-3xl leading-none font-bold text-fg tabular-nums">{value}</span>
+    <p {...rest} className={cx("flex min-w-0 flex-wrap items-baseline gap-x-2", className)}>
+      <span className="text-3xl leading-none font-bold text-fg tabular-nums">{value}</span>{" "}
       <span className="text-helper text-fg-muted">{label}</span>
     </p>
   );
