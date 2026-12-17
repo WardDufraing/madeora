@@ -7,3 +7,6 @@
 
 Out of scope: week mode, recipe photos, tasks/habits/goals changes (later parts).
 Review: `reviews/steps/widget-events-meals-review.md` (one review).
+
+## Review outcome
+CHANGES_REQUIRED (1 HIGH, 2 MEDIUM, LOW). Fixed: tests added; multi-day events counted (`from <= today <= to`); "N+" when list is cut; label reworded to "left today". Checks: tsc, eslint, vitest (calendar, meals, i18n: 99 passed) green.

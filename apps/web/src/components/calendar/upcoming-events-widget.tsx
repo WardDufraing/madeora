@@ -97,7 +97,9 @@ export async function UpcomingEventsWidget({
             month: "long",
             timeZone: "UTC",
           }).format(new Date(`${day}T12:00:00Z`));
-  const todayCount = value.occurrences.filter((occurrence) => occurrence.from === today).length;
+  const todayCount = value.occurrences.filter(
+    (occurrence) => occurrence.from <= today && occurrence.to >= today,
+  ).length;
   const groups: { day: string; items: typeof value.occurrences }[] = [];
   for (const occurrence of value.occurrences) {
     const last = groups[groups.length - 1];
@@ -168,7 +170,7 @@ export async function UpcomingEventsWidget({
       <WidgetPinned className="flex flex-col gap-2">
         {todayCount > 0 ? (
           <WidgetStat
-            value={todayCount}
+            value={value.more ? `${String(todayCount)}+` : todayCount}
             label={t("upcomingStatToday", { count: todayCount })}
             href={calendarPath(homeId)}
             data-testid="upcoming-stat"

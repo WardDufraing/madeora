@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 
 import en from "@/i18n/messages/en.json";
@@ -58,11 +58,15 @@ function occurrence(id: string, title: string, over: Record<string, unknown> = {
   };
 }
 
-async function show(layout: "agenda" | "compact", warnings: unknown[] = []) {
+async function show(
+  layout: "agenda" | "compact",
+  warnings: unknown[] = [],
+  extra: { occurrences?: unknown[]; more?: boolean } = {},
+) {
   upcoming.current = {
     status: "ok",
     value: {
-      occurrences: [
+      occurrences: extra.occurrences ?? [
         occurrence("a", "Sport"),
         occurrence("b", "Birthday", {
           allDay: true,
@@ -74,7 +78,7 @@ async function show(layout: "agenda" | "compact", warnings: unknown[] = []) {
       googleWarnings: warnings,
       timezone: "UTC",
       canCreate: true,
-      more: false,
+      more: extra.more ?? false,
     },
   };
   const ui = await UpcomingEventsWidget({
@@ -90,6 +94,28 @@ async function show(layout: "agenda" | "compact", warnings: unknown[] = []) {
 }
 
 describe("UpcomingEventsWidget", () => {
+  it("shows how many events are left today, counting multi-day events that span today", async () => {
+    await show("agenda", [], {
+      occurrences: [
+        occurrence("a", "Sport"),
+        occurrence("b", "Trip", { from: "2000-01-01", to: "2999-01-01", allDay: true }),
+        occurrence("c", "Later", { from: "2999-02-01", to: "2999-02-01" }),
+      ],
+    });
+    expect(screen.getByTestId("upcoming-stat").textContent).toContain("2");
+    expect(screen.getByTestId("upcoming-stat").textContent).toContain("events left today");
+  });
+
+  it("hides the headline when nothing is left today and adds a plus when the list is cut", async () => {
+    await show("agenda", [], {
+      occurrences: [occurrence("c", "Later", { from: "2999-02-01", to: "2999-02-01" })],
+    });
+    expect(screen.queryByTestId("upcoming-stat")).toBeNull();
+    cleanup();
+    await show("agenda", [], { more: true });
+    expect(screen.getByTestId("upcoming-stat").textContent).toContain("2+");
+  });
+
   it("groups by day with a Today heading, times and no repeated source text", async () => {
     const { container } = await show("agenda");
     const group = screen.getByRole("heading", { name: "Today" }).closest("section");
