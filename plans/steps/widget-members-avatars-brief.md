@@ -9,3 +9,8 @@ the bottom "All members" link goes (string removed).
 
 Next parts: Ring/Sparkline/DayStrip parts and the per-widget redesigns (tasks, habits, goals, meals, events).
 Review: part of one combined review of B1 + following small parts (`reviews/steps/widget-members-avatars-review.md`).
+
+## Also in this PR: notifications headline
+
+Notifications widget shows "N unread notifications" as a `WidgetStat` link (only when something is unread) and loses its
+bottom "All notifications" link (the title links to /notifications). The count is over the fetched list.

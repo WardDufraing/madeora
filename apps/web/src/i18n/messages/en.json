@@ -93,7 +93,7 @@
     "widgetFailed": "Reload the page to try again. The rest of the dashboard still works.",
     "notificationsEmptyTitle": "No notifications",
     "notificationsEmpty": "New notifications will show here.",
-    "notificationsAll": "All notifications",
+    "notificationsUnread": "{count, plural, one {unread notification} other {unread notifications}}",
     "memberNoName": "Member without a name",
     "memberSelfNoName": "You",
     "memberYou": "(you)",

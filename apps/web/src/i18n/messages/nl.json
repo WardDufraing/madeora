@@ -93,7 +93,7 @@
     "widgetFailed": "Laad de pagina opnieuw om het nog eens te proberen. De rest van het dashboard werkt gewoon.",
     "notificationsEmptyTitle": "Geen meldingen",
     "notificationsEmpty": "Nieuwe meldingen verschijnen hier.",
-    "notificationsAll": "Alle meldingen",
+    "notificationsUnread": "{count, plural, one {ongelezen melding} other {ongelezen meldingen}}",
     "memberNoName": "Lid zonder naam",
     "memberSelfNoName": "Jij",
     "memberYou": "(jij)",

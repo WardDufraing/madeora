@@ -216,8 +216,19 @@ async function NotificationsBody({
     return <ErrorState title={t("widgetFailedTitle")} description={t("widgetFailed")} />;
   }
   const items = list.value.slice(0, config.count);
+  const unread = list.value.filter((item) => item.readAt === null).length;
   return (
     <WidgetLayout>
+      {unread > 0 ? (
+        <WidgetPinned>
+          <WidgetStat
+            value={unread}
+            label={t("notificationsUnread", { count: unread })}
+            href="/notifications"
+            data-testid="notifications-widget-stat"
+          />
+        </WidgetPinned>
+      ) : null}
       <WidgetScroll>
         {items.length === 0 ? (
           <WidgetEmpty
@@ -254,11 +265,6 @@ async function NotificationsBody({
           </ol>
         )}
       </WidgetScroll>
-      <p className="shrink-0">
-        <Link href="/notifications" className={linkClass}>
-          {t("notificationsAll")}
-        </Link>
-      </p>
     </WidgetLayout>
   );
 }
