@@ -35,3 +35,5 @@ Lint, typecheck, relevant vitest pass; one independent review in `reviews/steps/
 Points widget (personal "mine" view) shows the week's earned points as a big `WidgetStat` ("12 points earned") instead of
 a section-title sentence; removed the unused `widgetEarned` string. Goals already have a rings layout and bars, habits and
 meals/events stay as they are for now (no honest single headline number without new data); revisit with Ward.
+
+- Review part 2b: PASS (`reviews/steps/widget-points-stat-review.md`), LOW test gap accepted.
