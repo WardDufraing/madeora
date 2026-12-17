@@ -120,7 +120,7 @@ export function GoalProgressMeter({
  */
 export function useAddProgress(
   goal: Pick<GoalSummary, "id" | "title" | "unit" | "unitKind">,
-  source: "app" | "widget",
+  source: "app" | "widget" | "ring",
   onDone?: () => void,
 ) {
   const t = useTranslations("Goals");

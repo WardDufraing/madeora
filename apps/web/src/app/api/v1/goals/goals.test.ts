@@ -218,6 +218,17 @@ describe("progress", () => {
     expect(await response.json()).toMatchObject({ error: "achieved" });
   });
 
+  it("sends a ring check as the ring source and answers a second one that day as already checked", async () => {
+    answers({ add_goal_entry: { outcome: "already_checked", goal: goalSummary() } });
+    const response = await addEntry(
+      request(path, "POST", { id: NEW_ID, quantity: "1", source: "ring" }),
+      goalParams,
+    );
+    expect(state.rpc.mock.calls[0]?.[1]).toMatchObject({ p_source: "ring", p_quantity: 1 });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: "already-checked" });
+  });
+
   it("reads a page of entries after a cursor", async () => {
     answers({ get_goal_entries: { entries: [], hasMore: false } });
     const response = await readEntries(request(`${path}?before=${ENTRY}`, "GET"), goalParams);

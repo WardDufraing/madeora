@@ -122,6 +122,7 @@ const refusals = new Set<string>([
   "not_measurable",
   "stale",
   "already_reversed",
+  "already_checked",
   "negative_total",
   "target_not_reached",
   "confirm_unit",

@@ -210,7 +210,7 @@ export const goalEntrySchema = z.object({
   mine: z.boolean(),
   recordedAt: z.string(),
   /** `link`: the amount a removed habit link kept as a manual adjustment. */
-  source: z.enum(["app", "widget", "link"]),
+  source: z.enum(["app", "widget", "link", "ring"]),
   status: z.enum(["active", "reversed"]),
   amendedAt: z.string().nullable(),
   reversedAt: z.string().nullable(),

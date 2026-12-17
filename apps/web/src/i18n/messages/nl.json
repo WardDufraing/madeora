@@ -6022,6 +6022,7 @@
     "failureAchieved": "Dit doel is al behaald. Heropen het om voortgang toe te voegen.",
     "failureNotMeasurable": "Dit doel heeft geen doelwaarde om naartoe te tellen.",
     "failureStale": "Het totaal is intussen veranderd. Controleer het nieuwe totaal en probeer het opnieuw.",
+    "failureAlreadyChecked": "Vandaag al afgevinkt.",
     "failureAlreadyReversed": "Deze invoer is al teruggedraaid.",
     "failureNegativeTotal": "Hiermee zou het totaal onder 0 komen.",
     "failureTargetNotReached": "De doelwaarde is nog niet bereikt.",

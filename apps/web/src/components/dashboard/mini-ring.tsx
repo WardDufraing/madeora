@@ -53,10 +53,9 @@ async function goalCheckAction(
     (entry) =>
       entry.mine &&
       entry.action !== null &&
-      entry.source === "widget" &&
+      entry.source === "ring" &&
       entry.kind === "contribution" &&
       entry.status === "active" &&
-      entry.quantity === 1 &&
       isoDate(new Date(entry.recordedAt), value.timeZone) === value.today,
   );
   if (checked) {
