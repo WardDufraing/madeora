@@ -319,6 +319,12 @@ describe("renderWidgets on the personal dashboard", () => {
     const region = screen.getByRole("region", { name: "Notifications" });
     expect(within(region).getAllByRole("listitem")).toHaveLength(3);
     expect(within(region).getByText("Unread.")).toBeInTheDocument();
+    // One of the six is unread: the headline says so and links to the notifications page.
+    expect(within(region).getByRole("link", { name: "1 unread notification" })).toHaveAttribute(
+      "href",
+      "/notifications",
+    );
+    expect(within(region).queryByRole("link", { name: "All notifications" })).toBeNull();
   });
 
   it("shows an error in one widget without breaking the others", async () => {
@@ -379,6 +385,8 @@ describe("renderWidgets on the personal dashboard", () => {
     await show(entries);
     const region = screen.getByRole("region", { name: "Home members · ⁨Thuis⁩" });
     expect(within(region).getByText("You")).toBeInTheDocument();
+    // The compact avatar row names the viewer as an image label, not as a second text node.
+    expect(within(region).getByRole("img", { name: "You" })).toBeInTheDocument();
     expect(within(region).queryByText(/without a name/)).not.toBeInTheDocument();
   });
 
