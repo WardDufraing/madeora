@@ -70,7 +70,7 @@ const habit = {
 };
 
 async function show(items: (typeof base)["items"]) {
-  const node = await MultiRingWidget({ home: null, timeZone: "UTC", config: { ...base, items } });
+  const node = await MultiRingWidget({ home: null, config: { ...base, items } });
   return render(<>{node}</>).container;
 }
 

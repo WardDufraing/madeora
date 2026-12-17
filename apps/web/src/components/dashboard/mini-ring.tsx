@@ -41,24 +41,23 @@ const DASH = "–";
 
 /**
  * The ring's check counts once a day: when the viewer already added one from a ring today (in the
- * given timezone) and has not taken it back, the action takes that check back instead of adding
+ * goal's own timezone) and has not taken it back, the action takes that check back instead of adding
  * another. When the entries cannot be read, no action is offered rather than risking a second add.
  */
 async function goalCheckAction(
-  value: Pick<GoalDetail, "id" | "title" | "unit" | "unitKind">,
-  timeZone: string,
+  value: Pick<GoalDetail, "id" | "title" | "unit" | "unitKind" | "timeZone" | "today">,
 ): Promise<RingAction | null> {
   const entries = await readGoalEntries(value.id, null);
   if (entries.status !== "ok") return null;
-  const today = isoDate(new Date(), timeZone);
   const checked = entries.value.entries.find(
     (entry) =>
       entry.mine &&
+      entry.action !== null &&
       entry.source === "widget" &&
       entry.kind === "contribution" &&
       entry.status === "active" &&
       entry.quantity === 1 &&
-      isoDate(new Date(entry.recordedAt), timeZone) === today,
+      isoDate(new Date(entry.recordedAt), value.timeZone) === value.today,
   );
   if (checked) {
     return { kind: "goal-checked", goalId: value.id, name: value.title, entryId: checked.id };
@@ -78,7 +77,6 @@ async function readGoalRing(
   percentOf: (percent: number) => string,
   display: RingDisplay,
   amountOf: AmountOf,
-  timeZone: string,
 ): Promise<Reading> {
   const goal = await readGoal(goalId);
   if (goal.status === "not-found") return { status: "unavailable" };
@@ -98,9 +96,7 @@ async function readGoalRing(
       text: display === "unit" ? amountOf(value.total, value.target) : percentOf(progress.percent),
       reached: value.reached,
       action:
-        value.actions.contribute && value.status === "active"
-          ? await goalCheckAction(value, timeZone)
-          : null,
+        value.actions.contribute && value.status === "active" ? await goalCheckAction(value) : null,
     };
   }
   // A completion goal has no number: it is full once achieved.
@@ -212,10 +208,9 @@ export function readRing(
   percentOf: (percent: number) => string,
   display: RingDisplay = "percent",
   amountOf: AmountOf = (total, target) => `${String(total)}/${String(target)}`,
-  timeZone = "UTC",
 ): Promise<Reading> {
   return source === "goal"
-    ? readGoalRing(targetId, home, percentOf, display, amountOf, timeZone)
+    ? readGoalRing(targetId, home, percentOf, display, amountOf)
     : readHabitRing(targetId, home, percentOf, display, amountOf);
 }
 
@@ -273,27 +268,16 @@ export function RingView({
 export async function MiniRingWidget({
   home,
   config,
-  timeZone,
 }: {
   readonly home: WidgetHome;
   readonly config: WidgetConfigs["mini-ring"];
-  /** The timezone whose calendar day the ring's daily check follows. */
-  readonly timeZone: string;
 }) {
   const t = await getTranslations("Dashboard");
   if (!config.targetId) {
     return <p className="text-helper text-fg-muted">{t("miniRingChoose")}</p>;
   }
   const percentOf = (percent: number) => t("progressPercent", { percent });
-  const reading = await readRing(
-    config.source,
-    config.targetId,
-    home,
-    percentOf,
-    config.display,
-    undefined,
-    timeZone,
-  );
+  const reading = await readRing(config.source, config.targetId, home, percentOf, config.display);
   if (reading.status === "unavailable") {
     return <p className="text-helper text-fg-muted">{t("miniRingUnavailable")}</p>;
   }

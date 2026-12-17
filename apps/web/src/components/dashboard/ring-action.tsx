@@ -19,7 +19,8 @@ import { newId } from "@/habits/format";
 
 /**
  * What a ring can do for its goal or habit (decided on the server from what the viewer may do
- * now; the database checks it again). A goal with a number adds one to its total, once a day (the next tap that day takes it back), a goal without
+ * now; the database checks it again). A goal with a number adds one to its total, once a day (the next tap
+ * that day takes it back), a goal without
  * one is marked achieved, a habit with a daily amount adds its first quick amount (or its whole
  * target), and a habit completed once is completed for today.
  */

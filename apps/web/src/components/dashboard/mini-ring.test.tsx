@@ -47,7 +47,7 @@ async function show(
   over: Partial<typeof base>,
   home: { id: string; name: string } | null = null,
 ): Promise<HTMLElement> {
-  const node = await MiniRingWidget({ home, timeZone: "UTC", config: { ...base, ...over } });
+  const node = await MiniRingWidget({ home, config: { ...base, ...over } });
   return render(<>{node}</>).container;
 }
 
@@ -104,9 +104,7 @@ describe("MiniRingWidget", () => {
   it("fills a reached goal and a completion goal once achieved", async () => {
     state.goal = goal({ total: 120, reached: true });
     const { unmount } = render(
-      <>
-        {await MiniRingWidget({ home: null, timeZone: "UTC", config: { ...base, targetId: ID } })}
-      </>,
+      <>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>,
     );
     expect(screen.getByTestId("progress-ring")).toHaveAttribute("data-fraction", "1.000");
     unmount();
@@ -123,7 +121,6 @@ describe("MiniRingWidget", () => {
       <>
         {await MiniRingWidget({
           home: null,
-          timeZone: "UTC",
           config: { ...base, source: "habit", targetId: ID },
         })}
       </>,
@@ -135,7 +132,6 @@ describe("MiniRingWidget", () => {
       <>
         {await MiniRingWidget({
           home: null,
-          timeZone: "UTC",
           config: { ...base, source: "habit", targetId: ID },
         })}
       </>,
@@ -156,17 +152,13 @@ describe("MiniRingWidget", () => {
   it("offers the action the viewer may take on the ring", async () => {
     state.goal = goal();
     const first = render(
-      <>
-        {await MiniRingWidget({ home: null, timeZone: "UTC", config: { ...base, targetId: ID } })}
-      </>,
+      <>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>,
     );
     expect(screen.getByTestId("ring-action")).toHaveAttribute("data-kind", "goal-add");
     first.unmount();
     state.goal = goal({ kind: "completion", target: null, total: 0 });
     const second = render(
-      <>
-        {await MiniRingWidget({ home: null, timeZone: "UTC", config: { ...base, targetId: ID } })}
-      </>,
+      <>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>,
     );
     expect(screen.getByTestId("ring-action")).toHaveAttribute("data-kind", "goal-achieve");
     second.unmount();
@@ -178,7 +170,6 @@ describe("MiniRingWidget", () => {
       <>
         {await MiniRingWidget({
           home: null,
-          timeZone: "UTC",
           config: { ...base, source: "habit", targetId: ID },
         })}
       </>,
@@ -193,9 +184,7 @@ describe("MiniRingWidget", () => {
   it("offers nothing to someone who may only view, or once done today", async () => {
     state.goal = goal({ actions: { contribute: false, achieve: false } });
     const first = render(
-      <>
-        {await MiniRingWidget({ home: null, timeZone: "UTC", config: { ...base, targetId: ID } })}
-      </>,
+      <>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>,
     );
     expect(screen.queryByTestId("ring-action")).not.toBeInTheDocument();
     first.unmount();
@@ -204,7 +193,6 @@ describe("MiniRingWidget", () => {
       <>
         {await MiniRingWidget({
           home: null,
-          timeZone: "UTC",
           config: { ...base, source: "habit", targetId: ID },
         })}
       </>,
@@ -225,9 +213,7 @@ describe("MiniRingWidget", () => {
   it("does not show a goal of another context or an archived one", async () => {
     state.goal = goal({ homeId: HOME.id });
     const first = render(
-      <>
-        {await MiniRingWidget({ home: null, timeZone: "UTC", config: { ...base, targetId: ID } })}
-      </>,
+      <>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>,
     );
     expect(screen.getByText("This goal or habit is no longer available.")).toBeInTheDocument();
     first.unmount();
@@ -249,6 +235,7 @@ describe("MiniRingWidget", () => {
       kind: "contribution",
       quantity: 1,
       mine: true,
+      action: "reverse",
       source: "widget",
       status: "active",
       recordedAt: new Date().toISOString(),
@@ -258,12 +245,8 @@ describe("MiniRingWidget", () => {
       state.entries = { status: "ok", value: { entries, hasMore: false } };
     };
     const kindAfter = async () => {
-      state.goal = goal();
-      render(
-        <>
-          {await MiniRingWidget({ home: null, timeZone: "UTC", config: { ...base, targetId: ID } })}
-        </>,
-      );
+      state.goal = goal({ timeZone: "UTC", today: new Date().toISOString().slice(0, 10) });
+      render(<>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>);
       return screen.queryByTestId("ring-action")?.getAttribute("data-kind") ?? null;
     };
 
@@ -284,8 +267,20 @@ describe("MiniRingWidget", () => {
         entry({ status: "reversed" }),
         entry({ source: "app" }),
         entry({ quantity: 5 }),
+        entry({ action: null }),
       ]);
       expect(await kindAfter()).toBe("goal-add");
+    });
+
+    it("follows the goal's own day, not UTC", async () => {
+      // 23:30 UTC is already the next day in Auckland: the goal's today is the next date.
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-03-10T23:30:00Z"));
+      withEntries([entry({ recordedAt: "2026-03-10T23:10:00Z" })]);
+      state.goal = goal({ timeZone: "Pacific/Auckland", today: "2026-03-11" });
+      render(<>{await MiniRingWidget({ home: null, config: { ...base, targetId: ID } })}</>);
+      expect(screen.getByTestId("ring-action")).toHaveAttribute("data-kind", "goal-checked");
+      vi.useRealTimers();
     });
 
     it("offers nothing when the entries cannot be read, rather than risking a second add", async () => {
