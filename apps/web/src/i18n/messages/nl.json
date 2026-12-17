@@ -4028,7 +4028,7 @@
     "widgetFailed": "Probeer het zo meteen opnieuw.",
     "widgetWeekRange": "{from} tot {to}",
     "widgetOpenPoints": "Punten openen",
-    "widgetEarned": "{points, plural, one {# punt} other {# punten}} verdiend",
+    "widgetEarnedLabel": "{points, plural, one {punt verdiend} other {punten verdiend}}",
     "widgetPendingPossible": "{pending} wacht op goedkeuring · {possible} nog mogelijk",
     "widgetNobodyShares": "Niemand doet mee aan het gedeelde overzicht.",
     "widgetMemberWeek": "Verdiend {earned} · wachtend {pending} · mogelijk {possible}",
