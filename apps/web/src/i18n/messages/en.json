@@ -2461,6 +2461,7 @@
     "warnRecurring": "{count, plural, one {# task repeats; only this occurrence changes, never the series.} other {# tasks repeat; only those occurrences change, never the series.}}"
   },
   "TaskWidgets": {
+    "statOpen": "{count, plural, one {task to do} other {tasks to do}}",
     "failedTitle": "Tasks could not be loaded",
     "failed": "Try again in a moment.",
     "listUnavailableTitle": "This list is no longer available",
@@ -4877,6 +4878,7 @@
     "reorder": "Change order"
   },
   "ShoppingWidget": {
+    "statToBuy": "{count, plural, one {item to buy} other {items to buy}}",
     "chooseLists": "Choose lists in the widget settings.",
     "openLists": "Open shopping lists",
     "failedTitle": "Shopping could not be loaded",
