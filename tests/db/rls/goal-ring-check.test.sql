@@ -14,8 +14,8 @@ insert into ids select 'home-b', public.create_home('Kot', 'Europe/Brussels', ge
 select tests.act_as_owner();
 insert into public.home_memberships (home_id, user_id, role) values
   ((select id from ids where name = 'home-a'), tests.user_id('carol'), 'member');
-insert into ids select n, gen_random_uuid() from unnest(array['g-ring', 'g-b']) as n;
-insert into ids select 'e' || g, gen_random_uuid() from generate_series(1, 12) g;
+insert into ids select n, gen_random_uuid() from unnest(array['g-ring', 'g-b', 'g-kiri']) as n;
+insert into ids select 'e' || g, gen_random_uuid() from generate_series(1, 20) g;
 
 create function tests.i(p_name text) returns uuid
   language sql stable security definer as $$ select id from ids where name = p_name; $$;
@@ -76,6 +76,27 @@ select tests.act_as_owner();
 update private.goal_entries set recorded_at = recorded_at - interval '2 days' where id = tests.i('e6');
 select tests.act_as('alice');
 select tests.assert_true((tests.ring('e8', 'g-ring') ->> 'outcome') = 'added', 'Yesterday''s check does not block today');
+
+-- The day is the goal's own day, not the UTC date: a personal goal in a zone 14 hours ahead of UTC.
+select tests.assert_true(
+  (public.create_goal(tests.i('g-kiri'), null, 'measurable', 'Kiri', null, 10, 'days', 'custom',
+    null, null, 'Pacific/Kiritimati', null) ->> 'outcome') = 'created', 'Alice creates a goal in a far zone');
+select tests.assert_true((tests.ring('e12', 'g-kiri') ->> 'outcome') = 'added', 'A check in the far zone adds');
+select tests.act_as_owner();
+-- Recorded at the very start of the goal's local day: still today.
+update private.goal_entries set recorded_at = (private.goal_today(g)::timestamp at time zone private.goal_zone(g))
+  from private.goals g where g.id = tests.i('g-kiri') and goal_entries.id = tests.i('e12');
+select tests.act_as('alice');
+select tests.assert_true((tests.ring('e13', 'g-kiri') ->> 'outcome') = 'already_checked',
+  'A check at the start of the local day still counts for today');
+select tests.act_as_owner();
+-- One second before the local day began: yesterday, so today is free again.
+update private.goal_entries set recorded_at = (private.goal_today(g)::timestamp at time zone private.goal_zone(g))
+  - interval '1 second'
+  from private.goals g where g.id = tests.i('g-kiri') and goal_entries.id = tests.i('e12');
+select tests.act_as('alice');
+select tests.assert_true((tests.ring('e14', 'g-kiri') ->> 'outcome') = 'added',
+  'A check one second before the local day began does not block today');
 
 -- A ring check is exactly 1 and nothing else.
 do $$

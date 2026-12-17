@@ -19,3 +19,7 @@ Follow-up to the ring check PR (review findings M1/M2). The ring check is now en
 ## Tests
 
 DB: `tests/db/rls/goal-ring-check.test.sql` (new, runs on CI; not runnable locally, no Postgres here). Unit: goals API route, mini ring, ring action. Local: tsc, eslint, relevant vitest.
+
+## Review (reviews/steps/goal-ring-check-server-guard-review.md)
+
+Verdict PASS (0 BLOCKER, 0 HIGH). Fixed M1 (far-timezone day boundary test). Not done: M2 (a parallel-session concurrency test; the guard relies on the goal row lock `goal_lock ... for update`, same as the other goal writes), and the LOW findings (see report).
