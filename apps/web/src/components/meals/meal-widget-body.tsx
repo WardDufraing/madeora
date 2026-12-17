@@ -2,15 +2,14 @@
 
 import { RepeatIcon, WarningIcon } from "@madeora/icons";
 import { useLocale, useTranslations } from "next-intl";
-import { WidgetLayout, WidgetPinned, WidgetScroll } from "@/components/dashboard/widget-layout";
-import Link from "next/link";
+import { WidgetLayout, WidgetScroll } from "@/components/dashboard/widget-layout";
 import { useState } from "react";
 
 import { addDays, cellKey, daysBetween, groupByCell } from "@madeora/domain/meals";
 
 import { cx } from "@/components/ui/cx";
 import type { MealPlan, PlannedMeal } from "@/meals/api";
-import { formatMealDate, mealKey, mealsPath, shownSlots } from "@/meals/format";
+import { formatMealDate, mealKey, shownSlots } from "@/meals/format";
 
 import { MealDialog, type MealDialogTarget } from "./meal-dialog";
 import { useMealPlan } from "./meal-planner";
@@ -163,11 +162,6 @@ export function MealWidgetBody({
           </>
         )}
       </WidgetScroll>
-      <WidgetPinned>
-        <Link href={`${mealsPath(homeId)}?date=${plan.from}`} className="text-body widget-link">
-          {t("openPlanner")}
-        </Link>
-      </WidgetPinned>
       {target ? (
         <MealDialog
           target={target}

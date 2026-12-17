@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { cx } from "@/components/ui/cx";
@@ -125,6 +126,7 @@ export function WidgetFrame({
   actions,
   revealActions = false,
   icon,
+  titleHref = null,
   className,
   compact = false,
   square = false,
@@ -135,6 +137,11 @@ export function WidgetFrame({
   readonly children: ReactNode;
   /** Decorative module icon shown before the title (the title is the accessible name). */
   readonly icon?: ReactNode;
+  /**
+   * Where the title leads. The title becomes a quiet link: no button look, a chevron slides in on
+   * hover or focus. Edit mode and widgets without a module page pass nothing.
+   */
+  readonly titleHref?: string | null;
   /** Edit-mode controls next to the title. */
   readonly actions?: ReactNode;
   /** Show `actions` only on hover or focus (normal use). Edit-mode controls must stay visible. */
@@ -190,7 +197,21 @@ export function WidgetFrame({
           {/* A quiet label, not a heading bar: the data below is the content. It wraps instead of
               truncating, so a Home widget's source Home stays readable on a phone. */}
           <h2 className="min-w-0 flex-1 text-helper font-semibold break-words text-fg-muted">
-            {widget.title}
+            {titleHref ? (
+              <Link
+                href={titleHref}
+                className="group/title rounded-control py-1 hover:text-fg hover:underline hover:underline-offset-4 focus-visible:text-fg"
+              >
+                {widget.title}
+                {/* Drawn with borders so it follows the text colour and flips in right-to-left. */}
+                <span
+                  aria-hidden="true"
+                  className="ms-1 inline-block size-1.5 -rotate-45 border-e-2 border-b-2 border-current opacity-0 transition-opacity [@media(hover:none)]:opacity-60 group-hover/title:opacity-100 group-focus-visible/title:opacity-100 motion-reduce:transition-none rtl:rotate-[135deg]"
+                />
+              </Link>
+            ) : (
+              widget.title
+            )}
           </h2>
           {actions ? (
             // On devices with a pointer the menu shows while the card is hovered or has focus; on

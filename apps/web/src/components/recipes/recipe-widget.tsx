@@ -6,7 +6,7 @@ import { getVerifiedUser } from "@/auth/identity";
 import { ErrorState } from "@/components/ui/states";
 import type { WidgetConfigs } from "@/dashboard/widgets";
 import { readRecipeWidget } from "@/recipes/data";
-import { newRecipePath, recipesPath } from "@/recipes/format";
+import { newRecipePath } from "@/recipes/format";
 
 import { RecipeWidgetCards } from "./recipe-widget-cards";
 
@@ -46,9 +46,6 @@ export async function RecipesWidget({
         />
       </WidgetScroll>
       <p className="flex shrink-0 flex-wrap gap-x-4 gap-y-1">
-        <Link href={recipesPath(homeId)} className="text-body widget-link">
-          {t("openLibrary")}
-        </Link>
         {data.value.available === 0 && config.mode === "recent" ? (
           <Link href={newRecipePath(homeId)} className="text-body link-action">
             {t("addRecipe")}

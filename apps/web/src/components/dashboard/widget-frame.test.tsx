@@ -67,4 +67,17 @@ describe("WidgetFrame", () => {
       "group-hover/card",
     );
   });
+
+  it("makes the title a link only when the widget has a page to open", () => {
+    const { rerender } = render(
+      <WidgetFrame widget={{ title: "Tasks", unavailable: false }} titleHref="/tasks">
+        Body
+      </WidgetFrame>,
+    );
+    const heading = screen.getByRole("heading", { level: 2, name: "Tasks" });
+    expect(screen.getByRole("link", { name: "Tasks" })).toHaveAttribute("href", "/tasks");
+    expect(heading).toContainElement(screen.getByRole("link", { name: "Tasks" }));
+    rerender(<WidgetFrame widget={{ title: "Tasks", unavailable: false }}>Body</WidgetFrame>);
+    expect(screen.queryByRole("link", { name: "Tasks" })).not.toBeInTheDocument();
+  });
 });

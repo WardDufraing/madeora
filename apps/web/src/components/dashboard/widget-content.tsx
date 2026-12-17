@@ -46,7 +46,14 @@ import {
 } from "@/chores/data";
 import { calendarPath } from "@/calendar/format";
 import { choresPath } from "@/chores/format";
+import { goalsPath } from "@/goals/format";
 import { habitsPath } from "@/habits/format";
+import { mealsPath } from "@/meals/format";
+import { petsPath } from "@/pets/format";
+import { PERSONAL_POINTS_PATH } from "@/points/personal-api";
+import { leaderboardPath, pointsPath } from "@/points/format";
+import { recipesPath } from "@/recipes/format";
+import { vacationsPath } from "@/vacations/format";
 import { shoppingPath } from "@/shopping/format";
 import {
   loadChoreApprovalsWidget,
@@ -410,6 +417,7 @@ async function TasksBody({
           <WidgetStat
             value={page.total}
             label={tWidget("statOpen", { count: page.total })}
+            href={base}
             data-testid="task-widget-stat"
           />
         ) : null}
@@ -1578,6 +1586,24 @@ function moduleHref(widget: DashboardWidget, scope: WidgetScope): string | null 
       return habitsPath(homeId);
     case "upcoming-events":
       return calendarPath(homeId);
+    case "goals":
+    case "goal-progress":
+      return goalsPath(homeId);
+    case "meal-planner":
+      return mealsPath(homeId);
+    case "recipes":
+      return recipesPath(homeId);
+    case "pet-care":
+      return homeId ? petsPath(homeId) : null;
+    case "weekly-points":
+    case "my-points":
+      return homeId ? pointsPath(homeId) : null;
+    case "personal-points":
+      return PERSONAL_POINTS_PATH;
+    case "points-leaderboard":
+      return homeId ? leaderboardPath(homeId) : null;
+    case "home-vacation":
+      return homeId ? vacationsPath(homeId) : null;
     default:
       return null;
   }

@@ -7,7 +7,7 @@ import { EmptyState, ErrorState } from "@/components/ui/states";
 import { serverPerson } from "@/components/vacations/vacations-page";
 import type { DateTimeFormats } from "@/invitations/format";
 import { getLeaderboard, getPointSummary, getWeeklyPoints, listRewards } from "@/points/data";
-import { leaderboardPath, pointsPath, rewardsPath } from "@/points/format";
+import { pointsPath, rewardsPath } from "@/points/format";
 import { listTaskMembers } from "@/tasks/data";
 import { formatTaskDate, memberNames } from "@/tasks/format";
 
@@ -73,11 +73,6 @@ export async function WeeklyPointsWidget({
     from: formatTaskDate(week.startsOn, formats),
     to: formatTaskDate(week.endsOn, formats),
   });
-  const link = (
-    <Link href={pointsPath(homeId)} className="text-helper widget-link">
-      {t("widgetOpenPoints")}
-    </Link>
-  );
   if (view === "mine" || !week.members || members?.status !== "ok") {
     return (
       <div className="flex flex-col gap-2 text-body text-fg" data-testid="weekly-points-widget">
@@ -85,6 +80,7 @@ export async function WeeklyPointsWidget({
         <WidgetStat
           value={week.me.earned}
           label={t("widgetEarnedLabel", { points: week.me.earned })}
+          href={pointsPath(homeId)}
           data-testid="weekly-points-earned"
         />
         <p>
@@ -100,7 +96,6 @@ export async function WeeklyPointsWidget({
             />
           </>
         ) : null}
-        {link}
       </div>
     );
   }
@@ -139,7 +134,6 @@ export async function WeeklyPointsWidget({
       <p className="text-helper text-fg-muted" data-testid="weekly-points-unassigned">
         {t("widgetUnassigned", { points: week.unassignedPossible ?? 0 })}
       </p>
-      {link}
     </div>
   );
 }
@@ -178,9 +172,6 @@ export async function LeaderboardWidget({
         limit={count}
         testId="leaderboard-widget-rows"
       />
-      <Link href={leaderboardPath(homeId)} className="text-helper widget-link">
-        {t("widgetOpenLeaderboard")}
-      </Link>
     </div>
   );
 }

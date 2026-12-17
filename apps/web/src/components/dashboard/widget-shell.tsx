@@ -132,6 +132,7 @@ export function WidgetShell({
       square={entry.type === "mini-ring"}
       bare={isTitleless(entry)}
       icon={moduleIcon(entry.type)}
+      titleHref={entry.unavailable ? null : entry.href}
       revealActions
       scroll={isScrollableWidget(entry.type)}
       actions={

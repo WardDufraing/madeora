@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { ErrorState } from "@/components/ui/states";
-import { PERSONAL_POINTS_PATH, PERSONAL_REWARDS_PATH } from "@/points/personal-api";
+import { PERSONAL_REWARDS_PATH } from "@/points/personal-api";
 import { getPersonalPoints, listPersonalRewards } from "@/points/personal-data";
 
 /**
@@ -42,9 +42,6 @@ export async function PersonalPointsWidget() {
         <p className="text-fg-muted">{t("widgetNothingAffordable")}</p>
       )}
       <p className="flex flex-wrap gap-x-4 text-helper">
-        <Link href={PERSONAL_POINTS_PATH} className="widget-link">
-          {t("widgetOpenPoints")}
-        </Link>
         <Link href={PERSONAL_REWARDS_PATH} className="widget-link">
           {t("widgetOpenRewards")}
         </Link>
