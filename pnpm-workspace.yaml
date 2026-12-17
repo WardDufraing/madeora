@@ -12,6 +12,10 @@ onlyBuiltDependencies:
 # next-intl's sibling packages are released together; keep them on the same version as next-intl
 # (4.14.7) instead of letting its ^ ranges pull newer, younger releases.
 overrides:
+  # 2026-12-17: vite 8.3.4 (via vitest and @vitejs/plugin-react, test tooling) has GHSA-p4f5-76q4-ffq7
+  # (critical, dev server remote code execution), patched in 8.3.7. Same major version. Remove once
+  # vitest and the React plugin resolve vite 8.3.7 or later themselves.
+  vite: ^8.3.7
   use-intl: 4.14.7
   icu-minify: 4.14.7
   # S13: @trigger.dev/core 4.6.4 → socket.io-client 4.7.5 → engine.io-client 6.5.4 pins ws ~8.17.1,
