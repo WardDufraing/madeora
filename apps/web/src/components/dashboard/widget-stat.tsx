@@ -14,7 +14,8 @@ export function WidgetStat({
   className,
   ...rest
 }: {
-  readonly value: number;
+  /** A number, or text such as "50+" when the real count is only known up to a limit. */
+  readonly value: number | string;
   readonly label: string;
   /** Makes the number and label one quiet link to the module page (no button look). */
   readonly href?: string | null;

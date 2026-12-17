@@ -222,7 +222,8 @@ async function NotificationsBody({
       {unread > 0 ? (
         <WidgetPinned>
           <WidgetStat
-            value={unread}
+            // The list is read up to 50 items: at the limit the real number may be higher.
+            value={list.value.length >= 50 && unread >= 50 ? "50+" : unread}
             label={t("notificationsUnread", { count: unread })}
             href="/notifications"
             data-testid="notifications-widget-stat"
