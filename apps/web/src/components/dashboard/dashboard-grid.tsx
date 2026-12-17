@@ -200,13 +200,13 @@ export function WidgetFrame({
             {titleHref ? (
               <Link
                 href={titleHref}
-                className="group/title -mx-1 inline-flex min-h-6 items-center gap-1 rounded-control px-1 hover:text-fg hover:underline hover:underline-offset-4 focus-visible:text-fg"
+                className="group/title rounded-control py-1 hover:text-fg hover:underline hover:underline-offset-4 focus-visible:text-fg"
               >
                 {widget.title}
                 {/* Drawn with borders so it follows the text colour and flips in right-to-left. */}
                 <span
                   aria-hidden="true"
-                  className="inline-block size-1.5 shrink-0 -rotate-45 border-e-2 border-b-2 border-current opacity-0 transition-opacity [@media(hover:none)]:opacity-60 group-hover/title:opacity-100 group-focus-visible/title:opacity-100 motion-reduce:transition-none rtl:rotate-[135deg]"
+                  className="ms-1 inline-block size-1.5 -rotate-45 border-e-2 border-b-2 border-current opacity-0 transition-opacity [@media(hover:none)]:opacity-60 group-hover/title:opacity-100 group-focus-visible/title:opacity-100 motion-reduce:transition-none rtl:rotate-[135deg]"
                 />
               </Link>
             ) : (
