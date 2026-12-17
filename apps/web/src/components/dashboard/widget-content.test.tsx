@@ -378,7 +378,8 @@ describe("renderWidgets on the personal dashboard", () => {
     const entries = await renderWidgets(withHomeWidget(HOME_ID), personalScope());
     await show(entries);
     const region = screen.getByRole("region", { name: "Home members · ⁨Thuis⁩" });
-    expect(within(region).getByText("You")).toBeInTheDocument();
+    // Once in the compact avatar row and once in the list (only one of them is displayed).
+    expect(within(region).getAllByText("You")).toHaveLength(2);
     expect(within(region).queryByText(/without a name/)).not.toBeInTheDocument();
   });
 

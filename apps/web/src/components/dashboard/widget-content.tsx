@@ -288,7 +288,37 @@ async function HomeMembersBody({
   return (
     <WidgetLayout>
       <WidgetScroll>
-        <ul className="flex flex-col gap-2">
+        {/* A small card shows who lives here as an overlapping avatar row; from about 19rem wide the
+            names (and roles) appear as a list. The hidden one is display:none, so a screen reader
+            hears only one of them. */}
+        <ul
+          className="flex flex-wrap items-center ps-2 @min-[19rem]/widget:hidden"
+          data-testid="members-widget-stack"
+        >
+          {directory.members.map((member) => (
+            <li
+              key={member.membershipId}
+              className="-ms-2"
+              title={member.name ? isolate(member.name) : undefined}
+            >
+              <MemberAvatar
+                name={member.name}
+                accentColor={member.accentColor}
+                locale={locale}
+                avatarFileId={member.avatarFileId ?? null}
+                className="ring-2 ring-surface"
+              />
+              <span className="sr-only">
+                {member.name
+                  ? isolate(member.name)
+                  : member.isSelf
+                    ? t("memberSelfNoName")
+                    : t("memberNoName")}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <ul className="hidden flex-col gap-2 @min-[19rem]/widget:flex">
           {directory.members.map((member) => (
             <li key={member.membershipId} className="flex items-center gap-3">
               <MemberAvatar
@@ -314,11 +344,6 @@ async function HomeMembersBody({
           ))}
         </ul>
       </WidgetScroll>
-      <p className="shrink-0">
-        <Link href={`/homes/${homeId}/members`} className={linkClass}>
-          {t("membersAll")}
-        </Link>
-      </p>
     </WidgetLayout>
   );
 }
@@ -1586,6 +1611,8 @@ function moduleHref(widget: DashboardWidget, scope: WidgetScope): string | null 
       return habitsPath(homeId);
     case "upcoming-events":
       return calendarPath(homeId);
+    case "home-members":
+      return homeId ? `/homes/${homeId}/members` : null;
     case "goals":
     case "goal-progress":
       return goalsPath(homeId);
