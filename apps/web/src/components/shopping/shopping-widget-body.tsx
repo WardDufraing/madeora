@@ -9,6 +9,7 @@ import { accessAllows } from "@madeora/domain/permissions";
 
 import { FormAlert } from "@/components/auth/form-alert";
 import { WidgetLayout, WidgetPinned, WidgetScroll } from "@/components/dashboard/widget-layout";
+import { WidgetStat } from "@/components/dashboard/widget-stat";
 import { HydrationGate } from "@/components/tasks/hydration-gate";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import type { WidgetConfigs } from "@/dashboard/widgets";
@@ -83,6 +84,15 @@ export function ShoppingWidgetBody({
       {region}
       <ShoppingLive contextId={contextId} version={version} refreshPage={false} />
       <WidgetLayout data-testid="shopping-widget">
+        {data.total > 0 ? (
+          <WidgetPinned>
+            <WidgetStat
+              value={data.total}
+              label={t("statToBuy", { count: data.total })}
+              data-testid="shopping-widget-stat"
+            />
+          </WidgetPinned>
+        ) : null}
         {data.unavailable > 0 || query.isError ? (
           <WidgetPinned className="flex flex-col gap-3">
             {data.unavailable > 0 ? (

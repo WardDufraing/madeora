@@ -56,6 +56,7 @@ import {
 } from "@/chores/widget-data";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { WidgetDetail, WidgetEmpty } from "./widget-empty";
+import { WidgetStat } from "./widget-stat";
 import { WidgetLayout, WidgetPinned, WidgetScroll } from "./widget-layout";
 import type { DashboardLayout, DashboardWidget } from "@/dashboard/layout";
 import type { WidgetEntry } from "@/dashboard/view-types";
@@ -405,6 +406,13 @@ async function TasksBody({
   return (
     <WidgetLayout data-testid="task-widget">
       <WidgetPinned className="flex flex-col gap-3 empty:hidden">
+        {config.status === "open" && page.total > 0 ? (
+          <WidgetStat
+            value={page.total}
+            label={tWidget("statOpen", { count: page.total })}
+            data-testid="task-widget-stat"
+          />
+        ) : null}
         <WidgetDetail minSize="m">
           <p className="text-helper text-fg-muted" data-testid="task-widget-scope">
             {data.list

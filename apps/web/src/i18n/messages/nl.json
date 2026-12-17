@@ -2460,6 +2460,7 @@
     "warnRecurring": "{count, plural, one {# taak herhaalt zich; alleen deze keer verandert, nooit de reeks.} other {# taken herhalen zich; alleen die keren veranderen, nooit de reeks.}}"
   },
   "TaskWidgets": {
+    "statOpen": "{count, plural, one {taak te doen} other {taken te doen}}",
     "failedTitle": "Taken konden niet worden geladen",
     "failed": "Probeer het zo opnieuw.",
     "listUnavailableTitle": "Deze lijst is niet meer beschikbaar",
@@ -4876,6 +4877,7 @@
     "reorder": "Volgorde aanpassen"
   },
   "ShoppingWidget": {
+    "statToBuy": "{count, plural, one {artikel te kopen} other {artikelen te kopen}}",
     "chooseLists": "Kies lijsten in de widgetinstellingen.",
     "openLists": "Boodschappenlijsten openen",
     "failedTitle": "Boodschappen konden niet worden geladen",
