@@ -4028,7 +4028,7 @@
     "widgetFailed": "Try again in a moment.",
     "widgetWeekRange": "{from} to {to}",
     "widgetOpenPoints": "Open points",
-    "widgetEarned": "{points, plural, one {# point} other {# points}} earned",
+    "widgetEarnedLabel": "{points, plural, one {point earned} other {points earned}}",
     "widgetPendingPossible": "{pending} waiting for approval · {possible} still possible",
     "widgetNobodyShares": "Nobody takes part in the shared overview.",
     "widgetMemberWeek": "Earned {earned} · waiting {pending} · possible {possible}",

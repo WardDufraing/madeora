@@ -2,6 +2,7 @@ import { targetProgress, type LeaderboardPeriod } from "@madeora/domain/points";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
+import { WidgetStat } from "@/components/dashboard/widget-stat";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { serverPerson } from "@/components/vacations/vacations-page";
 import type { DateTimeFormats } from "@/invitations/format";
@@ -81,9 +82,11 @@ export async function WeeklyPointsWidget({
     return (
       <div className="flex flex-col gap-2 text-body text-fg" data-testid="weekly-points-widget">
         <p className="text-helper text-fg-muted">{range}</p>
-        <p className="text-section-title font-semibold" data-testid="weekly-points-earned">
-          {t("widgetEarned", { points: week.me.earned })}
-        </p>
+        <WidgetStat
+          value={week.me.earned}
+          label={t("widgetEarnedLabel", { points: week.me.earned })}
+          data-testid="weekly-points-earned"
+        />
         <p>
           {t("widgetPendingPossible", { pending: week.me.pending, possible: week.me.possible })}
         </p>
