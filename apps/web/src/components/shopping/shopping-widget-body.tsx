@@ -89,6 +89,7 @@ export function ShoppingWidgetBody({
             <WidgetStat
               value={data.total}
               label={t("statToBuy", { count: data.total })}
+              href={shoppingPath(homeId)}
               data-testid="shopping-widget-stat"
             />
           </WidgetPinned>

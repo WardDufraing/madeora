@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { cx } from "@/components/ui/cx";
 
 /**
@@ -8,18 +10,35 @@ import { cx } from "@/components/ui/cx";
 export function WidgetStat({
   value,
   label,
+  href,
   className,
   ...rest
 }: {
   readonly value: number;
   readonly label: string;
+  /** Makes the number and label one quiet link to the module page (no button look). */
+  readonly href?: string | null;
   readonly className?: string;
   readonly "data-testid"?: string;
 }) {
-  return (
-    <p {...rest} className={cx("flex min-w-0 flex-wrap items-baseline gap-x-2", className)}>
+  const content = (
+    <>
       <span className="text-3xl leading-none font-bold text-fg tabular-nums">{value}</span>{" "}
       <span className="text-helper text-fg-muted">{label}</span>
+    </>
+  );
+  return (
+    <p {...rest} className={cx("flex min-w-0 flex-wrap items-baseline gap-x-2", className)}>
+      {href ? (
+        <Link
+          href={href}
+          className="flex min-w-0 flex-wrap items-baseline gap-x-2 rounded-control hover:underline hover:underline-offset-4"
+        >
+          {content}
+        </Link>
+      ) : (
+        content
+      )}
     </p>
   );
 }

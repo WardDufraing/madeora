@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { WidgetLayout, WidgetPinned, WidgetScroll } from "@/components/dashboard/widget-layout";
+import { WidgetLayout, WidgetScroll } from "@/components/dashboard/widget-layout";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -222,11 +222,6 @@ export function GoalsWidgetBody({
           ))}
         </ul>
       </WidgetScroll>
-      <WidgetPinned>
-        <Link href={goalsPath(homeId)} className="text-helper widget-link">
-          {t("widgetAll")}
-        </Link>
-      </WidgetPinned>
     </WidgetLayout>
   );
 }

@@ -23,16 +23,10 @@ export async function HomeVacationWidget({
     return <ErrorState title={t("widgetFailedTitle")} description={t("widgetFailed")} />;
   }
   const { vacation, pausedToday, others } = data.value;
-  const link = (
-    <Link href={vacationsPath(homeId)} className="text-helper widget-link">
-      {t("widgetOpen")}
-    </Link>
-  );
   if (!vacation) {
     return (
       <div className="flex flex-col gap-2" data-testid="vacation-widget">
         <EmptyState title={t("widgetEmptyTitle")} description={t("widgetEmpty")} />
-        {link}
       </div>
     );
   }
@@ -66,7 +60,6 @@ export async function HomeVacationWidget({
       {others > 0 ? (
         <p className="text-helper text-fg-muted">{t("widgetOthers", { count: others })}</p>
       ) : null}
-      {link}
     </div>
   );
 }
