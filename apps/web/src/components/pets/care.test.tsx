@@ -354,6 +354,64 @@ describe("a care activity's page", () => {
 });
 
 describe("the pet-care widget", () => {
+  it("heads the widget with how many care tasks are overdue, else how many are due", () => {
+    const base = homeCare().rows[0];
+    if (!base) throw new Error("fixture has a row");
+    const rows = (...statuses: ("overdue" | "due" | "upcoming")[]) =>
+      statuses.map((status, index) => ({
+        ...base,
+        id: `${base.id.slice(0, -1)}${String(index)}`,
+        status,
+      }));
+    const { unmount } = renderWithQuery(
+      <PetCareWidgetBody
+        homeId={HOME}
+        care={homeCare({ rows: rows("overdue", "overdue", "due") })}
+        members={members}
+        days={1}
+      />,
+    );
+    expect(screen.getByTestId("pet-care-widget-stat")).toHaveTextContent("2 care tasks overdue");
+    unmount();
+    renderWithQuery(
+      <PetCareWidgetBody
+        homeId={HOME}
+        care={homeCare({ rows: rows("due", "upcoming") })}
+        members={members}
+        days={1}
+      />,
+    );
+    expect(screen.getByTestId("pet-care-widget-stat")).toHaveTextContent("1 care task due");
+    expect(screen.getByTestId("pet-care-widget-stat").querySelector("a")).toHaveAttribute(
+      "href",
+      `/homes/${HOME}/pets`,
+    );
+  });
+
+  it("marks the headline as a lower bound when more care is not shown, and has none when nothing is due", () => {
+    const base = homeCare().rows[0];
+    if (!base) throw new Error("fixture has a row");
+    const { unmount } = renderWithQuery(
+      <PetCareWidgetBody
+        homeId={HOME}
+        care={homeCare({ rows: [{ ...base, status: "overdue" }], hasMore: true })}
+        members={members}
+        days={1}
+      />,
+    );
+    expect(screen.getByTestId("pet-care-widget-stat")).toHaveTextContent("1+");
+    unmount();
+    renderWithQuery(
+      <PetCareWidgetBody
+        homeId={HOME}
+        care={homeCare({ rows: [{ ...base, status: "upcoming" }] })}
+        members={members}
+        days={1}
+      />,
+    );
+    expect(screen.queryByTestId("pet-care-widget-stat")).toBeNull();
+  });
+
   it("lists open care with links and Done, and says when there is none, in Dutch", async () => {
     const { container, unmount } = renderWithQuery(
       <PetCareWidgetBody
