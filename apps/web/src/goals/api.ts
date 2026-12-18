@@ -130,6 +130,7 @@ export type GoalErrorCode =
   | "not-measurable"
   | "stale"
   | "already-reversed"
+  | "already-checked"
   | "negative-total"
   | "target-not-reached"
   | "confirm-unit"
@@ -174,6 +175,7 @@ export type GoalFailure =
   | "notMeasurable"
   | "stale"
   | "alreadyReversed"
+  | "alreadyChecked"
   | "negativeTotal"
   | "targetNotReached"
   | "confirmUnit"
@@ -209,6 +211,7 @@ const failures: { readonly [C in GoalErrorCode]?: GoalFailure } = {
   "not-measurable": "notMeasurable",
   stale: "stale",
   "already-reversed": "alreadyReversed",
+  "already-checked": "alreadyChecked",
   "negative-total": "negativeTotal",
   "target-not-reached": "targetNotReached",
   "confirm-unit": "confirmUnit",

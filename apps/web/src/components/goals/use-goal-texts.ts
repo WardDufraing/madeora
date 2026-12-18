@@ -31,6 +31,7 @@ const failureKey = {
   notMeasurable: "failureNotMeasurable",
   stale: "failureStale",
   alreadyReversed: "failureAlreadyReversed",
+  alreadyChecked: "failureAlreadyChecked",
   negativeTotal: "failureNegativeTotal",
   targetNotReached: "failureTargetNotReached",
   confirmUnit: "failureConfirmUnit",

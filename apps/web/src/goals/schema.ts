@@ -149,7 +149,8 @@ export const changeTargetSchema = z
     { error: "invalid", path: ["target"] },
   );
 
-export const entrySources = ["app", "widget"] as const;
+/** `ring`: the once-a-day check of the ring widgets (exactly 1, refused a second time that day). */
+export const entrySources = ["app", "widget", "ring"] as const;
 
 /**
  * Progress on a measurable goal: `add` (a positive amount) or `total` (goal managers set the total;

@@ -236,7 +236,7 @@ describe("MiniRingWidget", () => {
       quantity: 1,
       mine: true,
       action: "reverse",
-      source: "widget",
+      source: "ring",
       status: "active",
       recordedAt: new Date().toISOString(),
       ...over,
@@ -266,7 +266,7 @@ describe("MiniRingWidget", () => {
         entry({ mine: false }),
         entry({ status: "reversed" }),
         entry({ source: "app" }),
-        entry({ quantity: 5 }),
+        entry({ source: "widget" }),
         entry({ action: null }),
       ]);
       expect(await kindAfter()).toBe("goal-add");

@@ -6016,6 +6016,7 @@
     "failureAchieved": "This goal is already achieved. Reopen it to add progress.",
     "failureNotMeasurable": "This goal has no target to count towards.",
     "failureStale": "The total changed meanwhile. Check the new total and try again.",
+    "failureAlreadyChecked": "Already checked today.",
     "failureAlreadyReversed": "This entry was already reversed.",
     "failureNegativeTotal": "This would take the total below 0.",
     "failureTargetNotReached": "The target is not reached yet.",

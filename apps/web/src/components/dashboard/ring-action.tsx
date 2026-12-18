@@ -115,7 +115,7 @@ function GoalAdd({ action }: { readonly action: Extract<RingAction, { kind: "goa
   const texts = useGoalTexts();
   const add = useAddProgress(
     { id: action.goalId, title: action.name, unit: action.unit, unitKind: action.unitKind },
-    "widget",
+    "ring",
   );
   const amount = texts.amount(1, action.unit, action.unitKind);
   useFailureToast(add.error ? texts.failure(add.error.failure) : null);
