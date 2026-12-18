@@ -64,8 +64,11 @@ function moduleIcon(type: string): ReactNode {
 }
 
 /** Whether a widget shows no title row (its content says what it is; the title stays for screen readers). */
-export function isTitleless(entry: Pick<WidgetEntry, "type" | "sourceName">): boolean {
-  return titlelessTypes.has(entry.type) && !entry.sourceName;
+export function isTitleless(entry: Pick<WidgetEntry, "type" | "sourceName" | "titled">): boolean {
+  if (entry.sourceName) return false;
+  // A Multi ring's rings say what it is; it shows a title only when the person gave it one.
+  if (entry.type === "multi-ring") return entry.titled !== true;
+  return titlelessTypes.has(entry.type);
 }
 
 /**

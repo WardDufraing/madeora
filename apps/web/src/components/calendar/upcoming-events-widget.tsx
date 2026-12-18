@@ -219,11 +219,14 @@ function SyncHint({ warnings }: { readonly warnings: readonly GoogleWarning[] })
   const own = warnings.some((warning) => warning.own && warning.state !== "syncing");
   return (
     <p
-      className="flex items-center gap-2 text-helper text-warning"
+      className="flex items-start gap-2 text-helper text-warning"
       role="status"
       data-testid="google-warnings"
     >
-      <WarningIcon size="sm" />
+      {/* As tall as one line of text, so the icon sits on the first line however the text wraps. */}
+      <span className="flex h-lh shrink-0 items-center">
+        <WarningIcon size="sm" />
+      </span>
       <span>
         {t("upcomingSyncHint")}
         {own ? (

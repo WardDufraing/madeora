@@ -1,4 +1,9 @@
-import { LAYOUT_VERSION, type DashboardLayout, type DashboardWidget } from "./layout";
+import {
+  LAYOUT_VERSION,
+  withPhoneGrid,
+  type DashboardLayout,
+  type DashboardWidget,
+} from "./layout";
 import type { Placement } from "./geometry";
 import {
   homeChoresLayout,
@@ -46,7 +51,7 @@ const P_EVENTS = "5d1a0000-0000-4000-8000-000000000005";
 
 // The page heading already greets the person and shows the date, so the personal starter has no
 // Welcome widget; it stays in the catalogue, and dashboards saved before this keep theirs.
-export const personalStarterLayout: DashboardLayout = {
+export const personalStarterLayout: DashboardLayout = withPhoneGrid({
   version: LAYOUT_VERSION,
   widgets: [
     widget(P_ACTIONS, "quick-actions"),
@@ -75,13 +80,13 @@ export const personalStarterLayout: DashboardLayout = {
       { id: P_NOTIFICATIONS, h: 4 },
     ]),
   },
-};
+});
 
 const H_WELCOME = "5d1a0000-0000-4000-8000-000000000011";
 const H_MEMBERS = "5d1a0000-0000-4000-8000-000000000012";
 const H_ACTIONS = "5d1a0000-0000-4000-8000-000000000013";
 
-export const homeStarterLayout: DashboardLayout = {
+export const homeStarterLayout: DashboardLayout = withPhoneGrid({
   version: LAYOUT_VERSION,
   widgets: [
     widget(H_WELCOME, "welcome"),
@@ -105,7 +110,7 @@ export const homeStarterLayout: DashboardLayout = {
       { id: H_MEMBERS, h: 3 },
     ]),
   },
-};
+});
 
 export function starterLayout(dashboard: "personal" | "home"): DashboardLayout {
   return dashboard === "personal" ? personalStarterLayout : homeStarterLayout;
@@ -117,7 +122,7 @@ const PP_GOALS = "5d1a0000-0000-4000-8000-000000000023";
 const PP_HABITS = "5d1a0000-0000-4000-8000-000000000024";
 
 /** "Progress focus" (UX9): the Progress widget first, then the tasks, goals and habits behind it. */
-export const personalProgressLayout: DashboardLayout = {
+export const personalProgressLayout: DashboardLayout = withPhoneGrid({
   version: LAYOUT_VERSION,
   widgets: [
     widget(PP_PROGRESS, "progress-overview"),
@@ -145,14 +150,14 @@ export const personalProgressLayout: DashboardLayout = {
       { id: PP_HABITS, h: 5 },
     ]),
   },
-};
+});
 
 const PF_ACTIONS = "5d1a0000-0000-4000-8000-000000000031";
 const PF_TASKS = "5d1a0000-0000-4000-8000-000000000032";
 const PF_EVENTS = "5d1a0000-0000-4000-8000-000000000033";
 
 /** "Daily focus" (UX9): quick actions, a large task list and what is coming up, nothing else. */
-export const personalFocusLayout: DashboardLayout = {
+export const personalFocusLayout: DashboardLayout = withPhoneGrid({
   version: LAYOUT_VERSION,
   widgets: [
     widget(PF_ACTIONS, "quick-actions"),
@@ -176,7 +181,7 @@ export const personalFocusLayout: DashboardLayout = {
       { id: PF_EVENTS, h: 4 },
     ]),
   },
-};
+});
 
 const HP_WELCOME = "5d1a0000-0000-4000-8000-000000000041";
 const HP_PROGRESS = "5d1a0000-0000-4000-8000-000000000042";
@@ -184,7 +189,7 @@ const HP_TASKS = "5d1a0000-0000-4000-8000-000000000043";
 const HP_MEMBERS = "5d1a0000-0000-4000-8000-000000000044";
 
 /** "Home progress" (UX9): the greeting, the Home's Progress widget, its tasks and its members. */
-export const homeProgressLayout: DashboardLayout = {
+export const homeProgressLayout: DashboardLayout = withPhoneGrid({
   version: LAYOUT_VERSION,
   widgets: [
     widget(HP_WELCOME, "welcome"),
@@ -212,7 +217,7 @@ export const homeProgressLayout: DashboardLayout = {
       { id: HP_MEMBERS, h: 3 },
     ]),
   },
-};
+});
 
 /**
  * The built-in templates everyone may apply: the two starters and the basic layouts (UX9). Like

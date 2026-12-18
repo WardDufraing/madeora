@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { cx } from "@/components/ui/cx";
 
 export interface PageHeaderProps {
-  readonly title: string;
+  /** The heading: text, or text with markup (the dashboard greeting breaks lines on a phone). */
+  readonly title: ReactNode;
   /** A quiet line under the title, such as today's date. */
   readonly subtitle?: ReactNode;
   /** Centred, for the welcome of a dashboard; every other page keeps the title at the start. */

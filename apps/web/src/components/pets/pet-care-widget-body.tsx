@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { WidgetLayout, WidgetPinned, WidgetScroll } from "@/components/dashboard/widget-layout";
+import { WidgetStat } from "@/components/dashboard/widget-stat";
 import Link from "next/link";
 
 import type { HomeCare } from "@/pets/care-shapes";
@@ -42,8 +43,24 @@ export function PetCareWidgetBody({
       </p>
     );
   }
+  const overdue = care.rows.filter((row) => row.status === "overdue").length;
+  const dueNow = care.rows.filter((row) => row.status === "due").length;
   return (
     <WidgetLayout data-testid="pet-care-widget">
+      {overdue + dueNow > 0 ? (
+        <WidgetPinned>
+          <WidgetStat
+            value={`${String(overdue > 0 ? overdue : dueNow)}${care.hasMore ? "+" : ""}`}
+            label={
+              overdue > 0
+                ? t("widgetCareOverdue", { count: overdue })
+                : t("widgetCareDue", { count: dueNow })
+            }
+            href={petsPath(homeId)}
+            data-testid="pet-care-widget-stat"
+          />
+        </WidgetPinned>
+      ) : null}
       <WidgetScroll>
         <ul className="flex flex-col gap-2">
           {care.rows.map((row) => {

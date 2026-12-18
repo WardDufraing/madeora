@@ -206,7 +206,7 @@ describe("DashboardBoard in normal use", () => {
 
   it("shows the empty state when nothing is visible", () => {
     renderBoard({
-      layout: { version: 1, widgets: [], placements: { lg: [], md: [], sm: [] } },
+      layout: { version: 1, phoneColumns: 2, widgets: [], placements: { lg: [], md: [], sm: [] } },
     });
     expect(screen.getByText("Nothing to show")).toBeInTheDocument();
   });
@@ -235,13 +235,26 @@ describe("DashboardBoard edit mode", () => {
     expect(screen.getByTestId("dashboard-draft-status")).toHaveTextContent("No changes yet.");
   });
 
+  it("opens a widget's settings from its Settings button in edit mode, with a preview", async () => {
+    renderBoard();
+    const user = await openEditor();
+    await user.click(screen.getByRole("button", { name: "Settings for Quick actions" }));
+    const dialog = await screen.findByRole("dialog", { name: "Quick actions settings" });
+    expect(within(dialog).getByTestId("dashboard-widget-preview")).toBeInTheDocument();
+    expect(within(dialog).getByTestId("dashboard-selected")).toBeInTheDocument();
+    // On a phone the width is a choice of its own.
+    expect(within(dialog).getByRole("group", { name: "Width on phones" })).toBeInTheDocument();
+    await user.click(within(dialog).getByTestId("dashboard-widget-settings-done"));
+    expect(screen.queryByRole("dialog", { name: "Quick actions settings" })).toBeNull();
+  });
+
   it("moves a widget with the keyboard, announces it, and saves the new arrangement", async () => {
     renderBoard();
     const user = await openEditor();
     const handle = screen.getByRole("button", { name: "Arrange Quick actions" });
     handle.focus();
     await user.keyboard("{ArrowUp}");
-    expect(screen.getByRole("status")).toHaveTextContent(/^Quick actions: row 1, column 1 of 1/);
+    expect(screen.getByRole("status")).toHaveTextContent(/^Quick actions: row 1, column 1 of 2/);
     expect(handle).toHaveFocus();
     // The edit-mode order follows the screen: Quick actions is now first to read and tab to (S17-L6).
     expect(screen.getAllByTestId("dashboard-edit-widget")[0]?.getAttribute("data-widget-id")).toBe(
@@ -740,6 +753,7 @@ describe("DashboardBoard edit mode", () => {
   it("moves focus to Add widget when the last widget is removed", async () => {
     const layout: DashboardLayout = {
       version: 1,
+      phoneColumns: 2,
       widgets: personalStarterLayout.widgets.slice(0, 1),
       placements: {
         lg: personalStarterLayout.placements.lg.slice(0, 1),
@@ -766,6 +780,7 @@ describe("DashboardBoard edit mode", () => {
 describe("DashboardBoard edit-mode drafts, gallery and list editing (UX2b)", () => {
   const welcomeOnly: DashboardLayout = {
     version: 1,
+    phoneColumns: 2,
     widgets: personalStarterLayout.widgets.slice(0, 1),
     placements: {
       lg: personalStarterLayout.placements.lg.slice(0, 1),

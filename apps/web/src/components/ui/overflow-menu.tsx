@@ -1,7 +1,15 @@
 "use client";
 
 import { MoreVerticalIcon } from "@madeora/icons";
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 
 import { cx } from "./cx";
 
@@ -41,6 +49,24 @@ export function OverflowMenu({ label, items, align = "end", className }: Overflo
       menu.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [],
     );
   }
+
+  // Keeps the open menu inside the screen: a menu opened from a widget near the start or end edge
+  // (a half-width card on a phone) would otherwise stick out past it. Measured before paint.
+  const [shift, setShift] = useState(0);
+  useLayoutEffect(() => {
+    const element = menu.current;
+    if (!open || !element) return;
+    const margin = 8;
+    const viewport = document.documentElement.clientWidth;
+    const { left, right } = element.getBoundingClientRect();
+    // Measured unshifted: the shift is cleared whenever the menu closes.
+    if (left < margin) setShift(margin - left);
+    else if (right > viewport - margin)
+      setShift(Math.max(margin - left, viewport - margin - right));
+    return () => {
+      setShift(0);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -122,6 +148,7 @@ export function OverflowMenu({ label, items, align = "end", className }: Overflo
           tabIndex={-1}
           aria-label={label}
           onKeyDown={onMenuKeyDown}
+          style={shift !== 0 ? { translate: `${String(shift)}px 0` } : undefined}
           className={cx(
             "absolute top-full z-40 mt-1 flex min-w-48 max-w-[calc(100vw-2rem)] animate-enter flex-col gap-0.5 rounded-card border border-line bg-surface-elevated p-1.5 text-fg shadow-overlay",
             align === "end" ? "end-0" : "start-0",
