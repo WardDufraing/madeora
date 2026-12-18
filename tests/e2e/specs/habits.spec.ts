@@ -147,7 +147,10 @@ test("a weekly Home habit: progress, a member completes it from the widget", asy
   const widget = bea.getByTestId("habits-widget");
   await widget.getByRole("button", { name: "Complete Plants for today" }).click();
   await expect(widget.getByTestId("habit-today-done")).toContainText("Done today by you");
-  await expect(widget.getByTestId("habit-week-progress")).toContainText(/1 of [12] this week/);
+  await expect(widget.getByTestId("habit-week-dots")).toHaveAttribute(
+    "aria-label",
+    /1 of [12] this week/,
+  );
   expect(await axeViolations(bea)).toEqual([]);
 
   // Ward sees who completed it, and the insights.
