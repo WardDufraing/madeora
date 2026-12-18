@@ -63,6 +63,7 @@ import {
 } from "@/chores/widget-data";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { WidgetDetail, WidgetEmpty } from "./widget-empty";
+import { ProgressRing } from "./progress-ring";
 import { WidgetStat } from "./widget-stat";
 import { WidgetLayout, WidgetPinned, WidgetScroll } from "./widget-layout";
 import type { DashboardLayout, DashboardWidget } from "@/dashboard/layout";
@@ -458,6 +459,22 @@ async function TasksBody({
             href={base}
             data-testid="task-widget-stat"
           />
+        ) : null}
+        {filters.length === 0 && data.dueToday ? (
+          <div className="flex items-center gap-3" data-testid="task-widget-today">
+            <ProgressRing
+              size={44}
+              fraction={data.dueToday.done / data.dueToday.total}
+              tone={data.dueToday.done === data.dueToday.total ? "success" : "accent"}
+            >
+              <span className="text-helper tabular-nums" aria-hidden="true">
+                {data.dueToday.done}
+              </span>
+            </ProgressRing>
+            <span className="text-helper text-fg-muted">
+              {tWidget("dueTodayDone", { done: data.dueToday.done, total: data.dueToday.total })}
+            </span>
+          </div>
         ) : null}
         <WidgetDetail minSize="m">
           <p className="text-helper text-fg-muted" data-testid="task-widget-scope">

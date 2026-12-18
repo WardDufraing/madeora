@@ -3,7 +3,15 @@ import "server-only";
 import type { WidgetConfigs } from "@/dashboard/widgets";
 
 import type { TaskPage } from "./api";
-import { advanceSeries, listTaskLabels, listTaskLists, listTaskMembers, listTasks } from "./data";
+import {
+  advanceSeries,
+  listTaskCalendar,
+  listTaskLabels,
+  listTaskLists,
+  listTaskMembers,
+  listTasks,
+  personalToday,
+} from "./data";
 import type { MemberOption } from "./format";
 import { defaultTaskQuery } from "./filters";
 import type { LabelColor, TaskQuery } from "./schema";
@@ -45,6 +53,8 @@ export type TaskWidgetData =
       readonly missingMember: boolean;
       /** Any filter besides the list differs from the defaults. */
       readonly filtered: boolean;
+      /** Tasks due today, finished and in all; null when unfiltered data is not shown or unread. */
+      readonly dueToday: { readonly done: number; readonly total: number } | null;
     }
   /** The chosen list was deleted or archived. */
   | { readonly status: "list-unavailable"; readonly options: TaskWidgetOptions }
@@ -113,7 +123,16 @@ export async function loadTaskWidget(
         : { assignee: "any" }
       : { assignee }),
   };
-  const page = await listTasks(homeId, query, config.count);
+  const filtered =
+    config.status !== "open" ||
+    config.when !== "any" ||
+    config.priorities.length > 0 ||
+    config.labelIds.length > 0 ||
+    assignee !== "any";
+  const [page, dueToday] = await Promise.all([
+    listTasks(homeId, query, config.count),
+    filtered ? Promise.resolve(null) : readDueToday(homeId, list?.id),
+  ]);
   if (page.status !== "ok") return { status: "unavailable" };
   return {
     status: "ok",
@@ -123,11 +142,45 @@ export async function loadTaskWidget(
     query,
     missingLabels: config.labelIds.length - labelIds.length,
     missingMember,
-    filtered:
-      config.status !== "open" ||
-      config.when !== "any" ||
-      config.priorities.length > 0 ||
-      config.labelIds.length > 0 ||
-      assignee !== "any",
+    filtered,
+    dueToday,
   };
+}
+
+const DAY_MS = 86_400_000;
+
+function shiftDay(date: string, days: number): string {
+  return new Date(new Date(`${date}T12:00:00Z`).getTime() + days * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
+}
+
+/**
+ * How many tasks are due today and how many of those are done, from the same calendar read the
+ * Tasks page uses (so the same visibility rules apply). The read spans a day either side because
+ * the Home's own "today" decides which entries count; a failed read just hides the ring.
+ */
+async function readDueToday(
+  homeId: string | null,
+  listId: string | undefined,
+): Promise<{ readonly done: number; readonly total: number } | null> {
+  const around = await personalToday();
+  const read = await listTaskCalendar(
+    homeId,
+    { from: shiftDay(around, -1), to: shiftDay(around, 1) },
+    { list: listId, status: "all", priority: [], label: [], assignee: "any", member: undefined },
+  );
+  if (read.status !== "ok") return null;
+  const { today, entries, truncated } = read.value;
+  // A cut-off read (the calendar keeps at most 500 entries) may have dropped today's: show nothing.
+  if (truncated) return null;
+  let done = 0;
+  let total = 0;
+  for (const entry of entries) {
+    // Planned (not yet created) occurrences of a series are not tasks yet, so they do not count.
+    if (entry.kind !== "task" || entry.role !== "due" || entry.date !== today) continue;
+    total += 1;
+    if (entry.completed) done += 1;
+  }
+  return total === 0 ? null : { done, total };
 }
