@@ -6664,6 +6664,7 @@
     "accessSaved": "Calendar access for {name} saved.",
     "accessFixed": "This member manages the Home calendar; their access cannot be changed here.",
     "upcomingToday": "Today",
+    "upcomingStatToday": "{count, plural, one {event left today} other {events left today}}",
     "upcomingTomorrow": "Tomorrow",
     "upcomingAllDayShort": "All day",
     "upcomingSyncHint": "Google Calendar may not be up to date.",

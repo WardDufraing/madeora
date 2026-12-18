@@ -4,9 +4,16 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { readUpcoming } from "@/calendar/data";
-import { calendarHref, clockTime, newEventPath, occurrencePath } from "@/calendar/format";
+import {
+  calendarHref,
+  calendarPath,
+  clockTime,
+  newEventPath,
+  occurrencePath,
+} from "@/calendar/format";
 import { WidgetEmpty } from "@/components/dashboard/widget-empty";
 import { WidgetLayout, WidgetPinned, WidgetScroll } from "@/components/dashboard/widget-layout";
+import { WidgetStat } from "@/components/dashboard/widget-stat";
 import { ErrorState } from "@/components/ui/states";
 import type { WidgetConfigs } from "@/dashboard/widgets";
 import type { DateTimeFormats } from "@/invitations/format";
@@ -90,6 +97,9 @@ export async function UpcomingEventsWidget({
             month: "long",
             timeZone: "UTC",
           }).format(new Date(`${day}T12:00:00Z`));
+  const todayCount = value.occurrences.filter(
+    (occurrence) => occurrence.from <= today && occurrence.to >= today,
+  ).length;
   const groups: { day: string; items: typeof value.occurrences }[] = [];
   for (const occurrence of value.occurrences) {
     const last = groups[groups.length - 1];
@@ -157,7 +167,15 @@ export async function UpcomingEventsWidget({
   };
   return (
     <WidgetLayout className="gap-4">
-      <WidgetPinned>
+      <WidgetPinned className="flex flex-col gap-2">
+        {todayCount > 0 ? (
+          <WidgetStat
+            value={value.more ? `${String(todayCount)}+` : todayCount}
+            label={t("upcomingStatToday", { count: todayCount })}
+            href={calendarPath(homeId)}
+            data-testid="upcoming-stat"
+          />
+        ) : null}
         <SyncHint warnings={value.googleWarnings} />
       </WidgetPinned>
       <WidgetScroll>

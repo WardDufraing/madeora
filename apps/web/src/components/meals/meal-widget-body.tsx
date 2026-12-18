@@ -127,7 +127,7 @@ export function MealWidgetBody({
                       <button
                         key={mealKey(meal)}
                         type="button"
-                        className="text-start text-body hover:underline"
+                        className="text-start text-section-title font-semibold text-fg hover:underline hover:underline-offset-4"
                         aria-haspopup="dialog"
                         onClick={() => {
                           open(meal);
@@ -140,7 +140,7 @@ export function MealWidgetBody({
                       editable && slot.enabled ? (
                         <button
                           type="button"
-                          className="self-start text-helper link-action"
+                          className="self-start py-1 text-helper font-semibold text-accent-fg underline-offset-4 hover:underline"
                           aria-label={t("addMealTo", {
                             slot: texts.slotName(slot),
                             date: formatMealDate(plan.from, locale),

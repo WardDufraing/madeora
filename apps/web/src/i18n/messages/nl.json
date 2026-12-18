@@ -6664,6 +6664,7 @@
     "accessSaved": "Agendatoegang voor {name} opgeslagen.",
     "accessFixed": "Dit lid beheert de agenda van het Home; die toegang kun je hier niet wijzigen.",
     "upcomingToday": "Vandaag",
+    "upcomingStatToday": "{count, plural, one {afspraak nog vandaag} other {afspraken nog vandaag}}",
     "upcomingTomorrow": "Morgen",
     "upcomingAllDayShort": "Hele dag",
     "upcomingSyncHint": "Google Agenda is mogelijk niet bijgewerkt.",
