@@ -460,6 +460,11 @@ async function TasksBody({
             data-testid="task-widget-stat"
           />
         ) : null}
+        {filters.length === 0 && data.doneToday !== null ? (
+          <p className="text-helper text-fg-muted" data-testid="task-widget-done-today">
+            {tWidget("doneToday", { count: data.doneToday })}
+          </p>
+        ) : null}
         {filters.length === 0 && data.dueToday ? (
           <div className="flex items-center gap-3" data-testid="task-widget-today">
             <ProgressRing

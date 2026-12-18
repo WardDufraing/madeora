@@ -5,6 +5,7 @@ import type { WidgetConfigs } from "@/dashboard/widgets";
 const calls = vi.hoisted(() => ({
   calendar: vi.fn(),
   tasks: vi.fn(),
+  done: vi.fn(),
 }));
 
 vi.mock("./data", () => ({
@@ -15,6 +16,7 @@ vi.mock("./data", () => ({
   listTaskMembers: () => Promise.resolve({ status: "ok", value: [] }),
   listTasks: calls.tasks,
   listTaskCalendar: calls.calendar,
+  countTasksDoneToday: calls.done,
 }));
 
 import { loadTaskWidget } from "./widget-data";
@@ -43,6 +45,7 @@ describe("loadTaskWidget: tasks due today", () => {
   beforeEach(() => {
     calls.tasks.mockReset().mockResolvedValue({ status: "ok", value: { tasks: [], total: 0 } });
     calls.calendar.mockReset();
+    calls.done.mockReset().mockResolvedValue({ status: "ok", value: 0 });
   });
 
   it("counts only today's due tasks, and how many are done", async () => {
@@ -87,5 +90,18 @@ describe("loadTaskWidget: tasks due today", () => {
     calls.calendar.mockClear();
     await loadTaskWidget(null, { ...config, priorities: ["high"] });
     expect(calls.calendar).not.toHaveBeenCalled();
+  });
+
+  it("adds the number of tasks completed today only when some are and the widget is unfiltered", async () => {
+    calls.calendar.mockResolvedValue({ status: "unavailable" });
+    calls.done.mockResolvedValue({ status: "ok", value: 3 });
+    expect(await loadTaskWidget(null, config)).toMatchObject({ doneToday: 3 });
+    calls.done.mockResolvedValue({ status: "ok", value: 0 });
+    expect(await loadTaskWidget(null, config)).toMatchObject({ doneToday: null });
+    calls.done.mockResolvedValue({ status: "unavailable" });
+    expect(await loadTaskWidget(null, config)).toMatchObject({ doneToday: null });
+    calls.done.mockClear();
+    await loadTaskWidget(null, { ...config, when: "overdue" });
+    expect(calls.done).not.toHaveBeenCalled();
   });
 });

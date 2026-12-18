@@ -717,3 +717,21 @@ select tests.assert_true(
   'Nor edits her old comment there');
 select tests.assert_true(
   (select count(*) = 1 from public.list_tasks()), 'Her personal task is untouched');
+
+-- The "done today" count ------------------------------------------------------------------------
+
+select tests.assert_true(public.count_tasks_done_today() = 0, 'Nothing is done today yet');
+select tests.assert_true(
+  (select outcome = 'completed' from public.set_task_completion(tests.i('t-carol'), true)),
+  'Carol completes her personal task');
+select tests.assert_true(public.count_tasks_done_today() = 1, 'It counts once, today');
+select tests.assert_denied($$select public.count_tasks_done_today(tests.i('home-a'))$$,
+  'A Home she has left does not answer');
+select tests.act_as('alice');
+select tests.assert_true(public.count_tasks_done_today() = 0, 'Alice does not count her task');
+select tests.assert_denied($$select public.count_tasks_done_today(tests.i('home-b'))$$,
+  'Nor another Home''s');
+select tests.assert_true(public.count_tasks_done_today(null, 'Not/AZone') = 0,
+  'An unknown time zone counts UTC days and fails nothing');
+select tests.act_as_anon();
+select tests.assert_denied($$select public.count_tasks_done_today()$$, 'Nobody signed out counts');

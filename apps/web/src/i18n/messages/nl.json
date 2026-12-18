@@ -2462,6 +2462,7 @@
   "TaskWidgets": {
     "statOpen": "{count, plural, one {taak te doen} other {taken te doen}}",
     "dueTodayDone": "{done} van {total} van vandaag klaar",
+    "doneToday": "{count, plural, one {# taak vandaag afgerond} other {# taken vandaag afgerond}}",
     "failedTitle": "Taken konden niet worden geladen",
     "failed": "Probeer het zo opnieuw.",
     "listUnavailableTitle": "Deze lijst is niet meer beschikbaar",
