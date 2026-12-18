@@ -1,6 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import type { CSSProperties } from "react";
-
 import type { WidgetConfigs } from "@/dashboard/widgets";
 
 import { ScaledBox } from "./scaled-box";
@@ -33,25 +31,21 @@ export async function MultiRingWidget({
   const labels = { done: t("miniRingDone"), notDone: t("miniRingNotDone") };
   // The rings share one box of a fixed ratio that follows their count, and scale with it, so all of
   // them are always visible and nothing scrolls.
-  // On a phone the card is full width with at most two rings side by side, and grows in height
-  // for the rest; an odd last ring is centred under the pair above it.
+  // When the card is narrow (a phone, or a half-width card) at most two rings sit side by side and
+  // the card grows in height for the rest; an odd last ring is centred under the pair above it.
+  // The switch follows the card's own width, so edit mode shows exactly what normal view shows.
   const columns = Math.min(readings.length, 4);
   const rows = Math.ceil(readings.length / columns);
   const phoneColumns = Math.min(readings.length, 2);
   const phoneRows = Math.ceil(readings.length / 2);
   return (
     <ScaledBox
-      ratio={(columns * 1) / (rows * 1.25)}
-      phoneRatio={(phoneColumns * 1) / (phoneRows * 1.25)}
+      ratio={(columns * 1) / (rows * 1.5)}
+      phoneRatio={(phoneColumns * 1) / (phoneRows * 1.5)}
+      vars={{ "--cols-wide": String(columns), "--cols-phone": String(phoneColumns) }}
     >
       <ul
-        className="flex h-full flex-wrap content-center justify-center gap-y-[2cqw] [--cols:var(--cols-wide)] @max-[39.99rem]/dashboard:[--cols:var(--cols-phone)]"
-        style={
-          {
-            "--cols-wide": String(columns),
-            "--cols-phone": String(phoneColumns),
-          } as CSSProperties
-        }
+        className="flex h-full flex-wrap content-center justify-center gap-y-[2cqw]"
         data-testid="multi-ring"
       >
         {readings.map((reading, index) => (

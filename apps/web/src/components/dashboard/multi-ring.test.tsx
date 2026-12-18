@@ -127,7 +127,7 @@ describe("MultiRingWidget", () => {
     expect(parse([{ source: "goal", targetId: "nope" }]).success).toBe(false);
   });
 
-  it("puts at most two rings side by side on a phone, however many there are", async () => {
+  it("puts at most two rings side by side on a narrow card, however many there are", async () => {
     state.goal = goal;
     state.habit = habit;
     await show([
@@ -136,8 +136,10 @@ describe("MultiRingWidget", () => {
       { source: "goal", targetId: GOAL },
     ]);
     const list = screen.getByTestId("multi-ring");
-    expect(list.style.getPropertyValue("--cols-phone")).toBe("2");
-    expect(list.style.getPropertyValue("--cols-wide")).toBe("3");
+    // The column counts sit on the scaled box, which switches between them by the card's own width.
+    const box = list.closest<HTMLElement>("[data-scaled-inner]");
+    expect(box?.style.getPropertyValue("--cols-phone")).toBe("2");
+    expect(box?.style.getPropertyValue("--cols-wide")).toBe("3");
     expect(list).toHaveClass("justify-center", "flex-wrap");
   });
 });

@@ -227,7 +227,7 @@ export function RingView({
 }) {
   return (
     <div className="flex flex-col items-center gap-1 text-center" data-testid="mini-ring">
-      <span className="group/ring relative inline-flex">
+      <span className="group/ring relative inline-flex max-w-full flex-col items-center">
         <ProgressRing
           size={size}
           fraction={reading.fraction}

@@ -6,8 +6,9 @@ import { breakpointColumns, widgetRegistry, type Breakpoint, type WidgetType } f
  * Grid arithmetic for dashboard layouts (S17, UX2b), shared by the server validator, the reader and
  * the editor. Desktop and tablet keep the gaps people leave and move only widgets that would
  * overlap (`reflow`); the editor's drag and resize use the same `reflow`, so a layout arranged with
- * the keyboard ends up exactly where the same drag would put it. The phone layout is a stacked list,
- * compacted with React Grid Layout's own vertical compactor.
+ * the keyboard ends up exactly where the same drag would put it. The phone layout is two columns
+ * of rows (`phoneRows`): each row holds one full-width widget or up to two half-width ones, in
+ * reading order, with no gaps, exactly the rows normal view builds with CSS grid.
  */
 
 /** Rows per breakpoint (the brief's limit; the server validator refuses a layout past it). */
@@ -49,8 +50,15 @@ function fromItems(items: readonly LayoutItem[], order: readonly Placement[]): P
   });
 }
 
-/** Moves every widget up as far as it goes without overlapping (React Grid Layout's default). */
+/**
+ * Moves every widget up as far as it goes without overlapping (React Grid Layout's default); on the
+ * phone, packs the widgets into rows (`phoneRows`).
+ */
 export function compact(placements: readonly Placement[], breakpoint: Breakpoint): Placement[] {
+  if (breakpoint === "sm") {
+    const rows = new Map(phoneRows([...placements].sort(byPosition)).map((p) => [p.id, p]));
+    return placements.map((p) => rows.get(p.id) ?? p);
+  }
   return fromItems(
     verticalCompactor.compact(toItems(placements), breakpointColumns[breakpoint]),
     placements,
@@ -109,7 +117,7 @@ export type ResizeDirection = "wider" | "narrower" | "taller" | "shorter";
 /**
  * Whether a breakpoint keeps the gaps people leave (UX2b; Ward, 2026-11-25: "keep gaps"). The
  * desktop and tablet grids keep every widget where it was put; only widgets that would overlap move.
- * The one-column phone layout is a list, so it always stacks without gaps.
+ * The phone layout is packed into rows (`phoneRows`), so it never has gaps.
  */
 export function keepsGaps(breakpoint: Breakpoint): boolean {
   return breakpoint !== "sm";
@@ -169,18 +177,67 @@ export function placeWidget(
   return keepsGaps(breakpoint) ? next : compact(next, breakpoint);
 }
 
-/** The phone list in a new order, stacked from the top. */
+/**
+ * The phone layout in a new reading order, packed the way `packPhone` flows widgets: half-width
+ * widgets fill a row two at a time (so two side by side swap columns when they swap places), a
+ * full-width one starts a new row. Widths and heights are kept.
+ */
 function restack(placements: readonly Placement[], order: readonly string[]): Placement[] {
   const byId = new Map(placements.map((p) => [p.id, p]));
-  const ys = new Map<string, number>();
-  let y = 0;
-  for (const id of order) {
+  const items = order.flatMap((id) => {
     const p = byId.get(id);
-    if (!p) continue;
-    ys.set(id, y);
-    y += p.h;
+    return p ? [p] : [];
+  });
+  const result = new Map(packPhone(items).map((p) => [p.id, p]));
+  return placements.map((p) => result.get(p.id) ?? p);
+}
+
+/**
+ * The phone's rows for widgets given in reading order, the way normal view's CSS grid places them
+ * (each widget in its own column, rows as they come): a full-width widget has a row of its own; a
+ * half-width one joins the current row when its column comes after the last one used there, and
+ * otherwise starts the next row. Each row starts where the tallest widget of the row above ends,
+ * so there are no gaps and nothing overlaps. Widths are kept within the two columns.
+ */
+export function phoneRows(items: readonly Placement[]): Placement[] {
+  const cols = breakpointColumns.sm;
+  const result: Placement[] = [];
+  let rowY = 0;
+  let rowH = 0;
+  let lastX = -1;
+  for (const item of items) {
+    const w = Math.min(Math.max(item.w, 1), cols);
+    const x = Math.min(Math.max(item.x, 0), cols - w);
+    if (rowH > 0 && x <= lastX) {
+      rowY += rowH;
+      rowH = 0;
+      lastX = -1;
+    }
+    result.push({ id: item.id, x, y: rowY, w, h: item.h });
+    rowH = Math.max(rowH, item.h);
+    lastX = x + w - 1;
   }
-  return placements.map((p) => ({ ...p, x: 0, y: ys.get(p.id) ?? p.y }));
+  return result;
+}
+
+/**
+ * Packs phone widgets given in reading order into rows, filling each row from the start: half-width
+ * widgets two to a row, a full-width widget on a row of its own. Used for a phone layout saved
+ * before the phone had two columns (it was shown exactly like this) and for reordering.
+ */
+export function packPhone(
+  items: readonly { readonly id: string; readonly w: number; readonly h: number }[],
+): Placement[] {
+  const cols = breakpointColumns.sm;
+  let x = 0;
+  const flowed = items.map((item) => {
+    const w = Math.min(Math.max(item.w, 1), cols);
+    if (x + w > cols) x = 0;
+    const placed = { id: item.id, x, y: 0, w, h: item.h };
+    x = (x + w) % cols;
+    return placed;
+  });
+  return phoneRows(flowed);
 }
 
 /** The phone list's order: top to bottom. */
@@ -222,7 +279,8 @@ function rowFree(
  * Up and down move one row while that row is free; when a widget is directly in the way, they swap
  * places with it (and with any other widget on that row in the same columns), so a step always
  * changes the order. Anything else moves only if it would overlap (decision 5). On the phone the
- * list stays stacked.
+ * layout stays stacked; up and down change the order, left and right switch a half-width widget's
+ * column.
  */
 export function moveWidget(
   placements: readonly Placement[],
@@ -234,10 +292,10 @@ export function moveWidget(
   const target = placements.find((p) => p.id === id);
   if (!target) return [...placements];
   const { x, y, w, h } = target;
-  if (!keepsGaps(breakpoint)) {
-    return direction === "up" || direction === "down"
-      ? moveInStack(placements, id, direction)
-      : [...placements];
+  // The phone stays stacked: up and down change the reading order; left and right move a
+  // half-width widget to the other column (handled below like the other grids, then compacted).
+  if (!keepsGaps(breakpoint) && (direction === "up" || direction === "down")) {
+    return moveInStack(placements, id, direction);
   }
   if (direction === "left" || direction === "right") {
     const nx = direction === "left" ? Math.max(0, x - 1) : Math.min(cols - w, x + 1);
@@ -363,20 +421,24 @@ export interface SizePreset {
  * Named sizes a widget type offers at a breakpoint (redesign decision 4), derived from its bounds:
  * Small (its minimum), Medium (its default), Large (half as wide again and two rows taller, within
  * bounds) and Wide (the full width the type allows, default height). Sizes that coincide are
- * offered once, under the first name; the phone has no Wide.
+ * offered once, under the first name; the phone has no Wide, and its presets change only the
+ * height (half or full width is chosen separately).
  */
 export function sizePresets(type: WidgetType, breakpoint: Breakpoint): SizePreset[] {
   const bounds = widgetRegistry[type].sizes[breakpoint];
   const cols = breakpointColumns[breakpoint];
+  // On the phone the width is a separate choice (half or full), so its presets differ in height
+  // only; the editor keeps the widget's width when it applies one.
+  const phone = !keepsGaps(breakpoint);
   const candidates: SizePreset[] = [
-    { id: "small", ...clampSize(type, breakpoint, bounds.minW, bounds.minH) },
+    { id: "small", ...clampSize(type, breakpoint, phone ? bounds.w : bounds.minW, bounds.minH) },
     { id: "medium", ...clampSize(type, breakpoint, bounds.w, bounds.h) },
     {
       id: "large",
-      ...clampSize(type, breakpoint, Math.ceil(bounds.w * 1.5), bounds.h + 2),
+      ...clampSize(type, breakpoint, phone ? bounds.w : Math.ceil(bounds.w * 1.5), bounds.h + 2),
     },
   ];
-  if (cols > 1) {
+  if (cols > 1 && !phone) {
     candidates.push({ id: "wide", ...clampSize(type, breakpoint, cols, bounds.h) });
   }
   const seen = new Set<string>();

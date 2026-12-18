@@ -10,6 +10,11 @@ export interface WidgetEntry {
   readonly id: string;
   /** The widget's title, with its source Home for a Home widget on the personal dashboard. */
   readonly title: string;
+  /**
+   * The title is one the person gave the widget (a Multi ring's own title). A widget that shows no
+   * title by default shows it then.
+   */
+  readonly titled?: boolean;
   /** The source Home's current name (personal dashboard only), shown on every layout. */
   readonly sourceName: string | null;
   readonly body: ReactNode;

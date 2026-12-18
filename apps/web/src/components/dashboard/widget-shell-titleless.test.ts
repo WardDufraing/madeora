@@ -6,4 +6,10 @@ describe("isTitleless", () => {
     expect(isTitleless({ type: "weather", sourceName: "Our Home" })).toBe(false);
     expect(isTitleless({ type: "tasks", sourceName: null })).toBe(false);
   });
+
+  it("shows a Multi ring's title only when the person gave it one, or it names its Home", () => {
+    expect(isTitleless({ type: "multi-ring", sourceName: null })).toBe(true);
+    expect(isTitleless({ type: "multi-ring", sourceName: null, titled: true })).toBe(false);
+    expect(isTitleless({ type: "multi-ring", sourceName: "Our Home" })).toBe(false);
+  });
 });

@@ -68,14 +68,19 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const hasHomes = homes.length > 0;
   const period = greetingPeriod(now, timeZone);
   const name = stored.displayName?.trim();
+  // On a phone the name goes on its own line, without the comma; wider screens keep one line.
   const greeting = name
-    ? t(
+    ? t.rich(
         period === "morning"
           ? "greetingMorningNamed"
           : period === "afternoon"
             ? "greetingAfternoonNamed"
             : "greetingEveningNamed",
-        { name: isolate(name) },
+        {
+          name: isolate(name),
+          person: (chunks) => <span className="max-sm:block">{chunks}</span>,
+          comma: (chunks) => <span className="max-sm:hidden">{chunks}</span>,
+        },
       )
     : t(
         period === "morning"

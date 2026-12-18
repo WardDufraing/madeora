@@ -69,6 +69,11 @@ function argumentsOf(message: string): string[] {
   return [...new Set([...message.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((m) => m[1] ?? ""))].sort();
 }
 
+/** The rich-text tags of a message (`<person>…</person>`), rendered by the caller with `t.rich`. */
+function tagsOf(message: string): string[] {
+  return [...new Set([...message.matchAll(/<(\w+)>/g)].map((m) => m[1] ?? ""))].sort();
+}
+
 const english = flatten(en);
 
 /**
@@ -130,6 +135,7 @@ describe("message dictionaries", () => {
   it.each(locales)("%s uses the same ICU arguments as English in every message", (locale) => {
     for (const [key, text] of flatten(dictionaries[locale])) {
       expect(argumentsOf(text), key).toEqual(argumentsOf(english.get(key) ?? ""));
+      expect(tagsOf(text), key).toEqual(tagsOf(english.get(key) ?? ""));
     }
   });
 
@@ -139,9 +145,17 @@ describe("message dictionaries", () => {
       locale,
       messages: dictionaries[locale],
       onError: (error) => errors.push(error.message),
-    }) as unknown as (key: string, values?: Record<string, string>) => string;
+    }) as unknown as (
+      key: string,
+      values?: Record<string, string | ((chunks: string[]) => string)>,
+    ) => string;
     for (const [key, text] of flatten(dictionaries[locale])) {
-      const values = Object.fromEntries(argumentsOf(text).map((name) => [name, "x"]));
+      const values = {
+        ...Object.fromEntries(argumentsOf(text).map((name) => [name, "x"])),
+        ...Object.fromEntries(
+          tagsOf(text).map((tag) => [tag, (chunks: string[]) => chunks.join("")]),
+        ),
+      };
       expect(typeof t(key, values)).toBe("string");
     }
     expect(errors).toEqual([]);
