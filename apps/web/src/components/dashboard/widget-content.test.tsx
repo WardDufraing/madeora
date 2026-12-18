@@ -143,6 +143,7 @@ function emptyTasks(): TaskWidgetData {
     missingLabels: 0,
     missingMember: false,
     filtered: false,
+    dueToday: null,
   };
 }
 function taskRow(overrides: Partial<TaskRow> = {}): TaskRow {
@@ -496,6 +497,29 @@ describe("tasks widgets", () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
+  it("shows how many of today's tasks are done in a ring, and nothing when none are due", async () => {
+    state.tasks = {
+      ...emptyTasks(),
+      page: { tasks: [taskRow()], total: 7 },
+      dueToday: { done: 1, total: 4 },
+    } as TaskWidgetData;
+    await show(await renderWidgets(personalStarterLayout, personalScope()));
+    const region = screen.getByRole("region", { name: "Personal tasks" });
+    const today = within(region).getByTestId("task-widget-today");
+    expect(today).toHaveTextContent("1 of 4 due today done");
+    expect(within(today).getByTestId("progress-ring")).toHaveAttribute("data-fraction", "0.250");
+  });
+
+  it("shows no ring when no task is due today", async () => {
+    state.tasks = {
+      ...emptyTasks(),
+      page: { tasks: [taskRow()], total: 7 },
+      dueToday: null,
+    } as TaskWidgetData;
+    await show(await renderWidgets(personalStarterLayout, personalScope()));
+    expect(screen.queryByTestId("task-widget-today")).toBeNull();
+  });
+
   it("shows no completion box for a task the viewer may not complete", async () => {
     state.tasks = {
       ...emptyTasks(),
@@ -528,6 +552,7 @@ describe("tasks widgets", () => {
       missingLabels: 2,
       missingMember: true,
       filtered: true,
+      dueToday: null,
     } as TaskWidgetData;
     const layout = withTasksWidget(homeStarterLayout, {
       when: "due_today",
