@@ -6,8 +6,9 @@ import { breakpointColumns, widgetRegistry, type Breakpoint, type WidgetType } f
  * Grid arithmetic for dashboard layouts (S17, UX2b), shared by the server validator, the reader and
  * the editor. Desktop and tablet keep the gaps people leave and move only widgets that would
  * overlap (`reflow`); the editor's drag and resize use the same `reflow`, so a layout arranged with
- * the keyboard ends up exactly where the same drag would put it. The phone layout is a stacked list,
- * compacted with React Grid Layout's own vertical compactor.
+ * the keyboard ends up exactly where the same drag would put it. The phone layout is two columns
+ * of rows (`phoneRows`): each row holds one full-width widget or up to two half-width ones, in
+ * reading order, with no gaps, exactly the rows normal view builds with CSS grid.
  */
 
 /** Rows per breakpoint (the brief's limit; the server validator refuses a layout past it). */
@@ -49,8 +50,15 @@ function fromItems(items: readonly LayoutItem[], order: readonly Placement[]): P
   });
 }
 
-/** Moves every widget up as far as it goes without overlapping (React Grid Layout's default). */
+/**
+ * Moves every widget up as far as it goes without overlapping (React Grid Layout's default); on the
+ * phone, packs the widgets into rows (`phoneRows`).
+ */
 export function compact(placements: readonly Placement[], breakpoint: Breakpoint): Placement[] {
+  if (breakpoint === "sm") {
+    const rows = new Map(phoneRows([...placements].sort(byPosition)).map((p) => [p.id, p]));
+    return placements.map((p) => rows.get(p.id) ?? p);
+  }
   return fromItems(
     verticalCompactor.compact(toItems(placements), breakpointColumns[breakpoint]),
     placements,
@@ -109,7 +117,7 @@ export type ResizeDirection = "wider" | "narrower" | "taller" | "shorter";
 /**
  * Whether a breakpoint keeps the gaps people leave (UX2b; Ward, 2026-11-25: "keep gaps"). The
  * desktop and tablet grids keep every widget where it was put; only widgets that would overlap move.
- * The one-column phone layout is a list, so it always stacks without gaps.
+ * The phone layout is packed into rows (`phoneRows`), so it never has gaps.
  */
 export function keepsGaps(breakpoint: Breakpoint): boolean {
   return breakpoint !== "sm";
@@ -185,35 +193,51 @@ function restack(placements: readonly Placement[], order: readonly string[]): Pl
 }
 
 /**
- * Packs phone widgets given in reading order the way a two-column CSS grid flows them: half-width
- * widgets fill a row two at a time, a full-width widget starts a new row. Used to turn a phone
- * layout saved before the phone grid had two columns into the same arrangement it was shown in.
+ * The phone's rows for widgets given in reading order, the way normal view's CSS grid places them
+ * (each widget in its own column, rows as they come): a full-width widget has a row of its own; a
+ * half-width one joins the current row when its column comes after the last one used there, and
+ * otherwise starts the next row. Each row starts where the tallest widget of the row above ends,
+ * so there are no gaps and nothing overlaps. Widths are kept within the two columns.
+ */
+export function phoneRows(items: readonly Placement[]): Placement[] {
+  const cols = breakpointColumns.sm;
+  const result: Placement[] = [];
+  let rowY = 0;
+  let rowH = 0;
+  let lastX = -1;
+  for (const item of items) {
+    const w = Math.min(Math.max(item.w, 1), cols);
+    const x = Math.min(Math.max(item.x, 0), cols - w);
+    if (rowH > 0 && x <= lastX) {
+      rowY += rowH;
+      rowH = 0;
+      lastX = -1;
+    }
+    result.push({ id: item.id, x, y: rowY, w, h: item.h });
+    rowH = Math.max(rowH, item.h);
+    lastX = x + w - 1;
+  }
+  return result;
+}
+
+/**
+ * Packs phone widgets given in reading order into rows, filling each row from the start: half-width
+ * widgets two to a row, a full-width widget on a row of its own. Used for a phone layout saved
+ * before the phone had two columns (it was shown exactly like this) and for reordering.
  */
 export function packPhone(
   items: readonly { readonly id: string; readonly w: number; readonly h: number }[],
 ): Placement[] {
   const cols = breakpointColumns.sm;
-  const result: Placement[] = [];
   let x = 0;
-  let y = 0;
-  let rowH = 0;
-  for (const item of items) {
+  const flowed = items.map((item) => {
     const w = Math.min(Math.max(item.w, 1), cols);
-    if (x + w > cols) {
-      y += rowH;
-      x = 0;
-      rowH = 0;
-    }
-    result.push({ id: item.id, x, y, w, h: item.h });
-    x += w;
-    rowH = Math.max(rowH, item.h);
-    if (x >= cols) {
-      y += rowH;
-      x = 0;
-      rowH = 0;
-    }
-  }
-  return compact(result, "sm");
+    if (x + w > cols) x = 0;
+    const placed = { id: item.id, x, y: 0, w, h: item.h };
+    x = (x + w) % cols;
+    return placed;
+  });
+  return phoneRows(flowed);
 }
 
 /** The phone list's order: top to bottom. */

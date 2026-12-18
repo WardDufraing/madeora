@@ -15,7 +15,6 @@ import {
 import {
   Responsive,
   useContainerWidth,
-  verticalCompactor,
   type Compactor,
   type Layout,
   type LayoutItem,
@@ -28,6 +27,7 @@ import { Dialog } from "@/components/ui/dialog";
 import {
   canMove,
   canResize,
+  compact,
   emptySlots,
   fitsRows,
   keepsGaps,
@@ -397,7 +397,7 @@ export function DashboardEditor({
 
   // Desktop and tablet: no compaction, overlaps allowed while React Grid Layout moves the dragged
   // widget, and every frame resolved by `reflow` from where the gesture started (decision 5's live
-  // preview). The phone keeps React Grid Layout's vertical stacking.
+  // preview). The phone packs every frame into rows (`compact` for "sm"), the rows normal view shows.
   const compactor = useMemo<Compactor>(
     () =>
       keepsGaps(breakpoint)
@@ -419,7 +419,21 @@ export function DashboardEditor({
               });
             },
           }
-        : verticalCompactor,
+        : {
+            type: null,
+            allowOverlap: true,
+            compact(layout: Layout): Layout {
+              const next = compact(
+                layout.map((item) => ({ id: item.i, x: item.x, y: item.y, w: item.w, h: item.h })),
+                "sm",
+              );
+              const byId = new Map(next.map((p) => [p.id, p]));
+              return layout.map((candidate) => {
+                const p = byId.get(candidate.i);
+                return p ? { ...candidate, x: p.x, y: p.y, w: p.w } : candidate;
+              });
+            },
+          },
     [breakpoint],
   );
 
@@ -712,10 +726,12 @@ export function DashboardEditor({
       onPhoneWidth: (w: number) => {
         const current = draft.placements.sm.find((p) => p.id === widget.id);
         if (!current) return;
-        updatePlacements(
-          setSize(draft.placements.sm, widget.id, widget.type, w, current.h, "sm"),
-          "sm",
-        );
+        const next = setSize(draft.placements.sm, widget.id, widget.type, w, current.h, "sm");
+        if (!fitsRows(next)) {
+          setAnnouncement(t("announceCannotResize"));
+          return;
+        }
+        updatePlacements(next, "sm");
       },
       onToggleHidden: () => {
         toggleHidden(widget);
@@ -896,7 +912,11 @@ export function DashboardEditor({
                 >
                   <WidgetFrame
                     widget={{ title, unavailable: entry?.unavailable ?? false }}
-                    bare={isTitleless({ type: widget.type, sourceName: entry?.sourceName ?? null })}
+                    bare={isTitleless({
+                      type: widget.type,
+                      sourceName: entry?.sourceName ?? null,
+                      titled: entry?.titled ?? false,
+                    })}
                     scroll={isScrollableWidget(widget.type)}
                     className={widget.hidden ? "opacity-60" : undefined}
                     actions={
@@ -1109,6 +1129,7 @@ export function DashboardEditor({
                 bare={isTitleless({
                   type: settingsWidget.type,
                   sourceName: entryById.get(settingsWidget.id)?.sourceName ?? null,
+                  titled: entryById.get(settingsWidget.id)?.titled ?? false,
                 })}
                 scroll={isScrollableWidget(settingsWidget.type)}
                 unavailable={entryById.get(settingsWidget.id)?.unavailable ?? false}
@@ -1194,7 +1215,10 @@ function WidgetSizePreview({
   const colWidth = (gridWidth - GRID_GAP * (columns - 1)) / columns;
   const w = placement.w * colWidth + (placement.w - 1) * GRID_GAP;
   const h = placement.h * ROW_HEIGHT + (placement.h - 1) * GRID_GAP;
-  const scale = available && gridWidth > 0 ? Math.min(1, available / gridWidth) : 1;
+  // A phone widget is shown as a part of the phone's width (half width looks half as wide); a
+  // tablet or desktop widget is fitted to the dialog, so its text stays readable.
+  const reference = columns <= 2 ? gridWidth : w;
+  const scale = available && reference > 0 ? Math.min(1, available / reference) : 1;
   return (
     <figure className="flex flex-col gap-2">
       <figcaption className="text-helper text-fg-muted">{label}</figcaption>
@@ -1202,7 +1226,7 @@ function WidgetSizePreview({
         <div className="relative overflow-hidden" style={{ width: w * scale, height: h * scale }}>
           <div
             inert
-            className="absolute start-0 top-0 origin-top-left rtl:origin-top-right"
+            className="absolute start-0 top-0 ltr:origin-top-left rtl:origin-top-right"
             style={{ width: w, height: h, transform: `scale(${String(scale)})` }}
           >
             <WidgetFrame widget={{ title, unavailable }} bare={bare} scroll={scroll}>
@@ -1298,13 +1322,18 @@ function SelectedWidget({
             ] as const
           ).map(([w, label]) => {
             const bounds = widgetRegistry[widget.type].sizes.sm;
+            // A layout that needs the full width (the week forecast) cannot be made half width.
+            const least = Math.max(
+              bounds.minW,
+              variantMinimum(widget.type, widget.config, "sm")?.w ?? 0,
+            );
             return (
               <Button
                 key={w}
                 size="sm"
                 variant={current.w === w ? "primary" : "secondary"}
                 aria-pressed={current.w === w}
-                disabled={w < bounds.minW || w > bounds.maxW}
+                disabled={w < least || w > bounds.maxW}
                 onClick={() => {
                   onPhoneWidth(w);
                 }}

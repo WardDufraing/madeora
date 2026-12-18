@@ -637,6 +637,26 @@ describe("phone grid upgrade", () => {
     expect(again).toMatchObject({ ok: true, layout: { placements: checked.layout.placements } });
   });
 
+  it("refuses an old-style layout whose phone list is not one column", () => {
+    const sm = legacy.placements.sm.map((q) => (q.id === A ? { ...q, x: 3, w: 2 } : q));
+    expect(
+      checkLayout({ ...legacy, placements: { ...legacy.placements, sm } }, personal),
+    ).toMatchObject({ ok: false, issue: "bounds" });
+  });
+
+  it("packs phone rows so side-by-side cards share a row and hidden ones close up", () => {
+    const { layout } = readLayout(legacy, "personal");
+    const hidden = {
+      ...layout,
+      widgets: layout.widgets.map((w) => (w.id === B ? { ...w, hidden: true } : w)),
+    };
+    expect(visiblePlacements(hidden, "sm")).toEqual([
+      { id: A, x: 0, y: 0, w: 1, h: 3 },
+      { id: C, x: 0, y: 3, w: 2, h: 4 },
+      { id: D, x: 0, y: 7, w: 1, h: 5 },
+    ]);
+  });
+
   it("refuses a phone placement past the second column", () => {
     const { layout } = readLayout(legacy, "personal");
     const sm = layout.placements.sm.map((q) => (q.id === A ? { ...q, x: 1, w: 2 } : q));

@@ -149,13 +149,20 @@ export function upgradePhone(input: {
   if (input.phoneColumns === PHONE_COLUMNS) return [...input.placements.sm];
   const types = new Map(input.widgets.map((w) => [w.id, w.type]));
   const mdWidth = new Map(input.placements.md.map((p) => [p.id, p.w]));
+  // The tablet width the phone was shown by, as the reader settled it: clamped to the type's
+  // tablet bounds, or the default size of a widget the tablet layout was missing.
+  const tabletWidth = (id: string, type: string | undefined): number => {
+    const bounds = type !== undefined && isWidgetType(type) ? widgetRegistry[type].sizes.md : null;
+    const stored = mdWidth.get(id);
+    if (!bounds) return stored ?? breakpointColumns.md;
+    return Math.min(Math.max(stored ?? bounds.w, bounds.minW), bounds.maxW, breakpointColumns.md);
+  };
   const order = [...input.placements.sm].sort((a, b) => a.y - b.y || a.x - b.x);
   return packPhone(
     order.map((p) => {
       const type = types.get(p.id);
       const half =
-        (mdWidth.get(p.id) ?? breakpointColumns.md) <= 3 &&
-        !(type !== undefined && LEGACY_PHONE_WIDE.has(type));
+        tabletWidth(p.id, type) <= 3 && !(type !== undefined && LEGACY_PHONE_WIDE.has(type));
       const bounds =
         type !== undefined && isWidgetType(type) ? widgetRegistry[type].sizes.sm : null;
       const w = bounds ? Math.min(Math.max(half ? 1 : 2, bounds.minW), bounds.maxW) : half ? 1 : 2;
@@ -204,7 +211,14 @@ export function checkLayout(input: unknown, context: LayoutContext): LayoutCheck
     });
   }
   const types = new Map(widgets.map((w) => [w.id, w.type]));
-  // A layout from a client that predates the two-column phone grid is upgraded first.
+  // A layout from a client that predates the two-column phone grid is upgraded first; its phone
+  // list must then be the one-column list such clients sent.
+  if (
+    parsed.data.phoneColumns === undefined &&
+    parsed.data.placements.sm.some((p) => p.x !== 0 || p.w !== 1)
+  ) {
+    return { ok: false, issue: "bounds" };
+  }
   const phone = upgradePhone(parsed.data);
   const all = { ...parsed.data.placements, sm: phone };
   for (const breakpoint of breakpoints) {

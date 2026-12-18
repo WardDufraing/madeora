@@ -49,10 +49,9 @@ export function DashboardGrid({
     <div className="@container/dashboard" data-testid="dashboard-grid">
       <ol
         className={cx(
-          // On a phone the widgets sit where the phone layout puts them on its two columns (half
-          // or full width, exactly as in edit mode), with rows as tall as their content, so nothing
-          // is cut off or scrolls inside a card; from 640 px they sit on the fixed-height grid of
-          // edit mode.
+          // On a phone the widgets sit in the phone layout's columns (half or full width, in the
+          // same rows as in edit mode), with rows as tall as their content, so nothing is cut off
+          // or scrolls inside a card; from 640 px they sit on the fixed-height grid of edit mode.
           "grid grid-cols-2 gap-3 @min-[640px]/dashboard:gap-5",
           "@min-[640px]/dashboard:auto-rows-[88px]",
           "@min-[640px]/dashboard:[grid-template-columns:repeat(6,minmax(0,1fr))]",
@@ -77,7 +76,9 @@ export function DashboardGrid({
                 "min-h-0 min-w-0",
                 // An open widget menu rises above the cards around it.
                 "has-[[aria-expanded=true]]:relative has-[[aria-expanded=true]]:z-30",
-                "[grid-column:var(--dash-sm-col)] [grid-row:var(--dash-sm-row)]",
+                // On a phone only the column is set: the grid builds the rows in reading order, so
+                // cards side by side end level and a card hidden while empty leaves no hole.
+                "[grid-column:var(--dash-sm-col)]",
                 // Hide when empty (decision 9): render-only; on the tablet and desktop grid the position stays reserved so
                 // nothing around it jumps when content appears.
                 "[&:has([data-widget-empty=hide])]:hidden",

@@ -140,7 +140,7 @@
     "previewAfterSave": "Its content shows after you save.",
     "widgetSettingsOpen": "Settings for {widget}",
     "widgetSettingsDone": "Done",
-    "widgetSettingsPreview": "How it looks at this size",
+    "widgetSettingsPreview": "How it looks at this size. Setting changes show after you save.",
     "phoneWidthLabel": "Width on phones",
     "phoneWidthHalf": "Half width",
     "phoneWidthFull": "Full width",

@@ -1259,7 +1259,8 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
     }
     case "multi-ring": {
       const config = multiRingConfig(widget);
-      // The card is titled by its own short label when it has one.
+      // The card is titled only by its own short label, when it has one: the rings say what it is
+      // (like the Mini ring). A Home widget still names its Home.
       const own = config.title === "" ? null : config.title;
       const render = (home: { readonly id: string; readonly name: string } | null) => (
         <MultiRingWidget home={home} config={config} />
@@ -1268,6 +1269,7 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
         return {
           id: widget.id,
           title: own ?? titles[widget.type],
+          titled: own !== null,
           sourceName: null,
           body: render(scope.home),
           unavailable: false,
@@ -1277,6 +1279,7 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
         return {
           id: widget.id,
           title: own ?? titles[widget.type],
+          titled: own !== null,
           sourceName: null,
           body: render(null),
           unavailable: false,
@@ -1289,6 +1292,7 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
         id: widget.id,
         title:
           own ?? t("widgetFromHome", { widget: titles[widget.type], home: isolate(home.name) }),
+        titled: own !== null,
         sourceName: home.name,
         body: render(home),
         unavailable: false,
