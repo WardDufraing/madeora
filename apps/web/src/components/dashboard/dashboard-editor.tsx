@@ -1,6 +1,6 @@
 "use client";
 
-import { DragHandleIcon } from "@madeora/icons";
+import { DragHandleIcon, SettingsIcon } from "@madeora/icons";
 import { useTranslations } from "next-intl";
 import {
   useCallback,
@@ -200,6 +200,8 @@ export function DashboardEditor({
   const [history, setHistory] = useState<History>({ past: [], present: initial, future: [] });
   const draft = history.present;
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // The widget whose settings dialog is open (its Settings button in edit mode).
+  const [settingsId, setSettingsId] = useState<string | null>(null);
   const [announcement, setAnnouncementText] = useState("");
   // The same message twice (another "cannot move", or the same position) would not be announced
   // again, so every other message ends in an invisible no-break space (S17-L5).
@@ -360,7 +362,10 @@ export function DashboardEditor({
   function applyPreset(widget: DashboardWidget, preset: SizePresetId) {
     const size = sizePresets(widget.type, breakpoint).find((candidate) => candidate.id === preset);
     if (!size) return;
-    const next = setSize(placements, widget.id, widget.type, size.w, size.h, breakpoint);
+    // On the phone a preset changes the height only; the width is the Half/Full choice.
+    const w =
+      breakpoint === "sm" ? (placements.find((p) => p.id === widget.id)?.w ?? size.w) : size.w;
+    const next = setSize(placements, widget.id, widget.type, w, size.h, breakpoint);
     if (!fitsRows(next)) {
       setAnnouncement(t("announceCannotResize"));
       return;
@@ -684,6 +689,48 @@ export function DashboardEditor({
 
   const listEditing = breakpoint === "sm" && listView;
 
+  /** What the selected-widget controls need, in the panel below the grid and in the dialog. */
+  function selectedProps(widget: DashboardWidget, afterRemove?: () => void) {
+    return {
+      widget,
+      contextHomeId: target.kind === "home" ? target.homeId : (widget.source?.homeId ?? null),
+      title: titleOf(widget),
+      placements,
+      breakpoint,
+      onMove: (direction: MoveDirection) => {
+        move(widget.id, direction);
+      },
+      onResize: (direction: ResizeDirection) => {
+        resize(widget.id, widget.type, direction);
+      },
+      onPreset: (preset: SizePresetId) => {
+        applyPreset(widget, preset);
+      },
+      onConfig: (config: Record<string, unknown>) => {
+        changeConfig(widget, config);
+      },
+      onPhoneWidth: (w: number) => {
+        const current = draft.placements.sm.find((p) => p.id === widget.id);
+        if (!current) return;
+        updatePlacements(
+          setSize(draft.placements.sm, widget.id, widget.type, w, current.h, "sm"),
+          "sm",
+        );
+      },
+      onToggleHidden: () => {
+        toggleHidden(widget);
+      },
+      onRemove: () => {
+        afterRemove?.();
+        remove(widget);
+      },
+    };
+  }
+  const settingsWidget = draft.widgets.find((widget) => widget.id === settingsId) ?? null;
+  const settingsPlacement = settingsWidget
+    ? placements.find((p) => p.id === settingsWidget.id)
+    : undefined;
+
   return (
     <div className="flex flex-col gap-6" data-testid="dashboard-editor">
       <p className="sr-only" role="status" aria-live="polite">
@@ -867,6 +914,22 @@ export function DashboardEditor({
                         <button
                           type="button"
                           className={cx(
+                            "flex size-8 shrink-0 items-center justify-center rounded-control",
+                            "text-fg-muted hover:bg-accent-subtle focus-visible:outline-2 focus-visible:outline-accent",
+                          )}
+                          aria-label={t("widgetSettingsOpen", { widget: title })}
+                          aria-haspopup="dialog"
+                          onClick={() => {
+                            setSelectedId(widget.id);
+                            setSettingsId(widget.id);
+                          }}
+                          data-testid="dashboard-widget-settings"
+                        >
+                          <SettingsIcon size="sm" />
+                        </button>
+                        <button
+                          type="button"
+                          className={cx(
                             "dash-drag-handle flex size-8 shrink-0 cursor-grab items-center justify-center rounded-control",
                             "text-fg-muted hover:bg-accent-subtle focus-visible:outline-2 focus-visible:outline-accent",
                           )}
@@ -938,33 +1001,7 @@ export function DashboardEditor({
       <div className="grid gap-4 lg:grid-cols-2">
         <EditorPanel title={t("panelSelected")}>
           {selected ? (
-            <SelectedWidget
-              widget={selected}
-              contextHomeId={
-                target.kind === "home" ? target.homeId : (selected.source?.homeId ?? null)
-              }
-              title={titleOf(selected)}
-              placements={placements}
-              breakpoint={breakpoint}
-              onMove={(direction) => {
-                move(selected.id, direction);
-              }}
-              onResize={(direction) => {
-                resize(selected.id, selected.type, direction);
-              }}
-              onPreset={(preset) => {
-                applyPreset(selected, preset);
-              }}
-              onConfig={(config) => {
-                changeConfig(selected, config);
-              }}
-              onToggleHidden={() => {
-                toggleHidden(selected);
-              }}
-              onRemove={() => {
-                remove(selected);
-              }}
-            />
+            <SelectedWidget {...selectedProps(selected)} />
           ) : (
             <p className="text-body text-fg-muted">{t("selectHint")}</p>
           )}
@@ -1044,6 +1081,58 @@ export function DashboardEditor({
         {confirmBody()}
       </Dialog>
 
+      {settingsWidget ? (
+        <Dialog
+          open
+          size="side"
+          onClose={() => {
+            setSettingsId(null);
+          }}
+          title={t("settingsTitle", { widget: titleOf(settingsWidget) })}
+          closeLabel={t("close")}
+          footer={
+            <Button
+              onClick={() => {
+                setSettingsId(null);
+              }}
+              data-testid="dashboard-widget-settings-done"
+            >
+              {t("widgetSettingsDone")}
+            </Button>
+          }
+        >
+          <div className="flex flex-col gap-4" data-testid="dashboard-widget-settings-dialog">
+            {settingsPlacement ? (
+              <WidgetSizePreview
+                label={t("widgetSettingsPreview")}
+                title={titleOf(settingsWidget)}
+                bare={isTitleless({
+                  type: settingsWidget.type,
+                  sourceName: entryById.get(settingsWidget.id)?.sourceName ?? null,
+                })}
+                scroll={isScrollableWidget(settingsWidget.type)}
+                unavailable={entryById.get(settingsWidget.id)?.unavailable ?? false}
+                body={
+                  entryById.get(settingsWidget.id)?.body ?? (
+                    <p className="text-body text-fg-muted">
+                      {labels.description(settingsWidget.type)} {t("previewAfterSave")}
+                    </p>
+                  )
+                }
+                gridWidth={width}
+                columns={cols}
+                placement={settingsPlacement}
+              />
+            ) : null}
+            <SelectedWidget
+              {...selectedProps(settingsWidget, () => {
+                setSettingsId(null);
+              })}
+            />
+          </div>
+        </Dialog>
+      ) : null}
+
       <VersionHistory
         open={historyOpen}
         target={target}
@@ -1058,6 +1147,71 @@ export function DashboardEditor({
         }}
       />
     </div>
+  );
+}
+
+/**
+ * A widget in the settings dialog at the size it has in this screen size's layout, scaled down to
+ * the dialog as a part of the full dashboard width (so a half-width phone widget shows at half the
+ * width). Shown as it is but not usable, like the widgets being arranged.
+ */
+function WidgetSizePreview({
+  label,
+  title,
+  bare,
+  scroll,
+  unavailable,
+  body,
+  gridWidth,
+  columns,
+  placement,
+}: {
+  readonly label: string;
+  readonly title: string;
+  readonly bare: boolean;
+  readonly scroll: boolean;
+  readonly unavailable: boolean;
+  readonly body: ReactNode;
+  readonly gridWidth: number;
+  readonly columns: number;
+  readonly placement: Placement;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const [available, setAvailable] = useState<number | null>(null);
+  useEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    setAvailable(element.clientWidth);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      setAvailable(element.clientWidth);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+  const colWidth = (gridWidth - GRID_GAP * (columns - 1)) / columns;
+  const w = placement.w * colWidth + (placement.w - 1) * GRID_GAP;
+  const h = placement.h * ROW_HEIGHT + (placement.h - 1) * GRID_GAP;
+  const scale = available && gridWidth > 0 ? Math.min(1, available / gridWidth) : 1;
+  return (
+    <figure className="flex flex-col gap-2">
+      <figcaption className="text-helper text-fg-muted">{label}</figcaption>
+      <div ref={box} className="w-full" data-testid="dashboard-widget-preview">
+        <div className="relative overflow-hidden" style={{ width: w * scale, height: h * scale }}>
+          <div
+            inert
+            className="absolute start-0 top-0 origin-top-left rtl:origin-top-right"
+            style={{ width: w, height: h, transform: `scale(${String(scale)})` }}
+          >
+            <WidgetFrame widget={{ title, unavailable }} bare={bare} scroll={scroll}>
+              <div className="h-full">{body}</div>
+            </WidgetFrame>
+          </div>
+        </div>
+      </div>
+    </figure>
   );
 }
 
@@ -1092,6 +1246,7 @@ function SelectedWidget({
   onResize,
   onPreset,
   onConfig,
+  onPhoneWidth,
   onToggleHidden,
   onRemove,
 }: {
@@ -1105,6 +1260,8 @@ function SelectedWidget({
   readonly onResize: (direction: ResizeDirection) => void;
   readonly onPreset: (preset: SizePresetId) => void;
   readonly onConfig: (config: Record<string, unknown>) => void;
+  /** Phone only: half (1) or full (2) width on the two-column phone grid. */
+  readonly onPhoneWidth: (w: number) => void;
   readonly onToggleHidden: () => void;
   readonly onRemove: () => void;
 }) {
@@ -1127,6 +1284,37 @@ function SelectedWidget({
     <div className="flex flex-col gap-4" data-testid="dashboard-selected">
       <p className="text-body font-medium break-words">{title}</p>
       <WidgetSettings widget={widget} contextHomeId={contextHomeId} onChange={onConfig} />
+      {breakpoint === "sm" && current ? (
+        <div
+          role="group"
+          aria-label={t("phoneWidthLabel")}
+          className="flex flex-wrap gap-2"
+          data-testid="dashboard-phone-width"
+        >
+          {(
+            [
+              [1, t("phoneWidthHalf")],
+              [2, t("phoneWidthFull")],
+            ] as const
+          ).map(([w, label]) => {
+            const bounds = widgetRegistry[widget.type].sizes.sm;
+            return (
+              <Button
+                key={w}
+                size="sm"
+                variant={current.w === w ? "primary" : "secondary"}
+                aria-pressed={current.w === w}
+                disabled={w < bounds.minW || w > bounds.maxW}
+                onClick={() => {
+                  onPhoneWidth(w);
+                }}
+              >
+                {label}
+              </Button>
+            );
+          })}
+        </div>
+      ) : null}
       <div className="flex flex-col gap-2">
         <p className="text-helper text-fg-muted">{t("positionLabel")}</p>
         <div className="flex flex-wrap gap-2">
@@ -1167,7 +1355,8 @@ function SelectedWidget({
             data-testid="dashboard-size-presets"
           >
             {presets.map((preset) => {
-              const active = current?.w === preset.w && current.h === preset.h;
+              const active =
+                current?.h === preset.h && (breakpoint === "sm" || current.w === preset.w);
               return (
                 <Button
                   key={preset.id}

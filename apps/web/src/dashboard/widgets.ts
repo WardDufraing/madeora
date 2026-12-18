@@ -27,7 +27,7 @@ export const breakpoints = ["lg", "md", "sm"] as const;
 export type Breakpoint = (typeof breakpoints)[number];
 
 /** Columns per breakpoint, chosen by the dashboard's own width (container queries). */
-export const breakpointColumns: { readonly [B in Breakpoint]: number } = { lg: 12, md: 6, sm: 1 };
+export const breakpointColumns: { readonly [B in Breakpoint]: number } = { lg: 12, md: 6, sm: 2 };
 /** Minimum container width in px for each breakpoint (React Grid Layout's `breakpoints`). */
 export const breakpointMinWidths: { readonly [B in Breakpoint]: number } = {
   lg: 1024,
@@ -62,12 +62,24 @@ export interface WidgetDefinition<C extends z.ZodType = z.ZodType> {
   readonly config: C;
 }
 
+/**
+ * The phone grid has two columns: a widget is half (1) or full (2) width. By default a widget that
+ * is at most half as wide as the tablet grid (3 of 6 columns) starts at half width on a phone, the
+ * rest at full width (`w` overrides that); `full` keeps a widget at full width always (dense,
+ * week-wide rows).
+ */
 function sizes(
   lg: SizeBounds,
   md: SizeBounds,
-  sm: Pick<SizeBounds, "h" | "minH" | "maxH">,
+  sm: Pick<SizeBounds, "h" | "minH" | "maxH"> & {
+    readonly full?: boolean;
+    /** The phone width a new widget starts at, where the tablet-width rule does not fit. */
+    readonly w?: 1 | 2;
+  },
 ): { readonly [B in Breakpoint]: SizeBounds } {
-  return { lg, md, sm: { ...sm, w: 1, minW: 1, maxW: 1 } };
+  const { full = false, w: start, ...rows } = sm;
+  const w = full ? 2 : (start ?? (md.w > 3 ? 2 : 1));
+  return { lg, md, sm: { ...rows, w, minW: full ? 2 : 1, maxW: 2 } };
 }
 
 /**
@@ -399,7 +411,7 @@ const weatherConfig = z.strictObject({
 const habitSizes = sizes(
   { w: 4, h: 4, minW: 3, maxW: 12, minH: 3, maxH: 10 },
   { w: 3, h: 4, minW: 3, maxW: 6, minH: 3, maxH: 10 },
-  { h: 5, minH: 3, maxH: 10 },
+  { h: 5, minH: 3, maxH: 10, full: true },
 );
 
 const choreSizes = sizes(
@@ -618,7 +630,8 @@ export const widgetRegistry = {
     sizes: sizes(
       { w: 4, h: 3, minW: 3, maxW: 8, minH: 2, maxH: 5 },
       { w: 3, h: 3, minW: 3, maxW: 6, minH: 2, maxH: 5 },
-      { h: 4, minH: 3, maxH: 7 },
+      // Starts full width (several rings), and may be made half width.
+      { h: 4, minH: 3, maxH: 7, w: 2 },
     ),
     config: multiRingConfig,
   },

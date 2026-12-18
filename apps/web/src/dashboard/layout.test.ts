@@ -289,7 +289,7 @@ describe("checkLayout", () => {
     ).toMatchObject({ issue: "size" });
     expect(
       checkLayout(
-        { ...layout, placements: { ...layout.placements, sm: [{ ...placement, w: 2, x: 0 }] } },
+        { ...layout, placements: { ...layout.placements, sm: [{ ...placement, w: 2, x: 1 }] } },
         personal,
       ),
     ).toMatchObject({ issue: "bounds" });
@@ -575,5 +575,73 @@ describe("keyboard move and resize", () => {
   it("compacts to the same result as the grid would", () => {
     const gapped = lg.map((p) => (p.id === notifications ? { ...p, y: 9 } : p));
     expect(compact(gapped, "lg").find((p) => p.id === notifications)?.y).toBe(2);
+  });
+});
+
+describe("phone grid upgrade", () => {
+  const A = "00000000-0000-4000-8000-00000000a001";
+  const B = "00000000-0000-4000-8000-00000000a002";
+  const C = "00000000-0000-4000-8000-00000000a003";
+  const D = "00000000-0000-4000-8000-00000000a004";
+  // Saved before the phone grid had two columns: a one-column list and no `phoneColumns`.
+  const legacy = {
+    version: 1,
+    widgets: [
+      { id: A, type: "mini-ring", hidden: false, config: defaultConfig("mini-ring") },
+      { id: B, type: "mini-ring", hidden: false, config: defaultConfig("mini-ring") },
+      { id: C, type: "weather", hidden: false, config: defaultConfig("weather") },
+      { id: D, type: "tasks", hidden: false, config: defaultConfig("tasks") },
+    ],
+    placements: {
+      lg: [
+        { id: A, x: 0, y: 0, w: 2, h: 2 },
+        { id: B, x: 2, y: 0, w: 2, h: 2 },
+        { id: C, x: 4, y: 0, w: 4, h: 3 },
+        { id: D, x: 0, y: 3, w: 4, h: 4 },
+      ],
+      md: [
+        { id: A, x: 0, y: 0, w: 2, h: 2 },
+        { id: B, x: 2, y: 0, w: 2, h: 2 },
+        { id: C, x: 0, y: 2, w: 3, h: 3 },
+        { id: D, x: 3, y: 2, w: 3, h: 4 },
+      ],
+      sm: [
+        { id: A, x: 0, y: 0, w: 1, h: 3 },
+        { id: B, x: 0, y: 3, w: 1, h: 3 },
+        { id: C, x: 0, y: 6, w: 1, h: 4 },
+        { id: D, x: 0, y: 10, w: 1, h: 5 },
+      ],
+    },
+  };
+
+  it("shows an old layout on the phone as it was shown: small cards half, weather full", () => {
+    const { layout, dropped } = readLayout(legacy, "personal");
+    expect(dropped).toBe(false);
+    expect(layout.phoneColumns).toBe(2);
+    expect(layout.placements.sm).toEqual([
+      { id: A, x: 0, y: 0, w: 1, h: 3 },
+      { id: B, x: 1, y: 0, w: 1, h: 3 },
+      { id: C, x: 0, y: 3, w: 2, h: 4 },
+      { id: D, x: 0, y: 7, w: 1, h: 5 },
+    ]);
+  });
+
+  it("upgrades an old layout when it is saved, and keeps a new one as it is", () => {
+    const checked = checkLayout(legacy, personal);
+    expect(checked.ok).toBe(true);
+    if (!checked.ok) return;
+    expect(checked.layout.phoneColumns).toBe(2);
+    expect(checked.layout.placements.sm.find((q) => q.id === B)).toMatchObject({ x: 1, w: 1 });
+    // Saved again with the marker, the half-width arrangement is not upgraded a second time.
+    const again = checkLayout(checked.layout, personal);
+    expect(again).toMatchObject({ ok: true, layout: { placements: checked.layout.placements } });
+  });
+
+  it("refuses a phone placement past the second column", () => {
+    const { layout } = readLayout(legacy, "personal");
+    const sm = layout.placements.sm.map((q) => (q.id === A ? { ...q, x: 1, w: 2 } : q));
+    expect(
+      checkLayout({ ...layout, placements: { ...layout.placements, sm } }, personal),
+    ).toMatchObject({ ok: false, issue: "bounds" });
   });
 });

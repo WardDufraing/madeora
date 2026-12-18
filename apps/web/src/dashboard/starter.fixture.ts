@@ -1,4 +1,9 @@
-import { LAYOUT_VERSION, type DashboardLayout, type DashboardWidget } from "./layout";
+import {
+  LAYOUT_VERSION,
+  withPhoneGrid,
+  type DashboardLayout,
+  type DashboardWidget,
+} from "./layout";
 import type { Placement } from "./geometry";
 import { defaultConfig, type WidgetType } from "./widgets";
 
@@ -27,7 +32,7 @@ const P_NOTIFICATIONS = "5d1a0000-0000-4000-8000-000000000003";
 const P_TASKS = "5d1a0000-0000-4000-8000-000000000004";
 const P_EVENTS = "5d1a0000-0000-4000-8000-000000000005";
 
-export const legacyPersonalStarterLayout: DashboardLayout = {
+export const legacyPersonalStarterLayout: DashboardLayout = withPhoneGrid({
   version: LAYOUT_VERSION,
   widgets: [
     widget(P_WELCOME, "welcome"),
@@ -59,4 +64,4 @@ export const legacyPersonalStarterLayout: DashboardLayout = {
       { id: P_EVENTS, h: 4 },
     ]),
   },
-};
+});

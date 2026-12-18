@@ -83,4 +83,36 @@ describe("OverflowMenu", () => {
     await userEvent.click(screen.getByRole("button", { name: "Actions" }));
     expect(await axeViolations(container)).toEqual([]);
   });
+
+  it("moves an open menu back inside the screen when it would stick out past the start edge", async () => {
+    const rect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockReturnValue(DOMRect.fromRect({ x: -60, y: 0, width: 192, height: 120 }));
+    try {
+      setup();
+      await userEvent.click(screen.getByRole("button", { name: "Widget actions: Tasks" }));
+      // 60 px off screen plus the 8 px margin.
+      expect(screen.getByRole("menu")).toHaveStyle({ translate: "68px 0" });
+    } finally {
+      rect.mockRestore();
+    }
+  });
+
+  it("leaves a menu that fits where it is", async () => {
+    const rect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockReturnValue(DOMRect.fromRect({ x: 20, y: 0, width: 192, height: 120 }));
+    Object.defineProperty(document.documentElement, "clientWidth", {
+      configurable: true,
+      value: 400,
+    });
+    try {
+      setup();
+      await userEvent.click(screen.getByRole("button", { name: "Widget actions: Tasks" }));
+      expect(screen.getByRole("menu").getAttribute("style")).toBeNull();
+    } finally {
+      rect.mockRestore();
+      Reflect.deleteProperty(document.documentElement, "clientWidth");
+    }
+  });
 });

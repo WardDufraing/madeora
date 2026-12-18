@@ -15,7 +15,8 @@ import { breakpoints, type Breakpoint, type WidgetType } from "./widgets";
 export interface VariantSize {
   readonly lg: { readonly w: number; readonly h: number };
   readonly md: { readonly w: number; readonly h: number };
-  readonly sm: { readonly h: number };
+  /** On the two-column phone grid: half (1) or full (2) width; left out, the width is kept. */
+  readonly sm: { readonly w?: 1 | 2; readonly h: number };
 }
 
 export interface WidgetVariants {
@@ -30,9 +31,10 @@ export const widgetVariants: { readonly [T in WidgetType]?: WidgetVariants } = {
     options: {
       // Sized to the fixed ratio each layout keeps (see the weather widget), so the card has little
       // empty space around it.
-      compact: { lg: { w: 4, h: 2 }, md: { w: 3, h: 2 }, sm: { h: 2 } },
+      // Compact fits half the phone's width; the week needs the whole width for its seven days.
+      compact: { lg: { w: 4, h: 2 }, md: { w: 3, h: 2 }, sm: { w: 1, h: 2 } },
       today: { lg: { w: 4, h: 3 }, md: { w: 3, h: 3 }, sm: { h: 3 } },
-      week: { lg: { w: 6, h: 2 }, md: { w: 6, h: 2 }, sm: { h: 3 } },
+      week: { lg: { w: 6, h: 2 }, md: { w: 6, h: 2 }, sm: { w: 2, h: 3 } },
     },
   },
   "upcoming-events": {
@@ -64,7 +66,7 @@ const variantMinimums: {
     };
   };
 } = {
-  weather: { week: { lg: { w: 5, h: 2 }, md: { w: 4, h: 2 }, sm: { h: 2 } } },
+  weather: { week: { lg: { w: 5, h: 2 }, md: { w: 4, h: 2 }, sm: { w: 2, h: 2 } } },
   // The full list and the rings need room for at least one whole goal (with its button or ring and
   // the "All goals" link); only the one-line rows may be as short as two rows.
   goals: {
@@ -106,7 +108,7 @@ export function variantSize(
 ): { readonly w: number | null; readonly h: number } | null {
   const size = widgetVariants[type]?.options[id];
   if (!size) return null;
-  return breakpoint === "sm" ? { w: null, h: size.sm.h } : size[breakpoint];
+  return breakpoint === "sm" ? { w: size.sm.w ?? null, h: size.sm.h } : size[breakpoint];
 }
 
 /** The Dashboard message key naming a layout in the picker. */

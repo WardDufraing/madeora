@@ -169,18 +169,51 @@ export function placeWidget(
   return keepsGaps(breakpoint) ? next : compact(next, breakpoint);
 }
 
-/** The phone list in a new order, stacked from the top. */
+/**
+ * The phone layout in a new reading order, packed the way `packPhone` flows widgets: half-width
+ * widgets fill a row two at a time (so two side by side swap columns when they swap places), a
+ * full-width one starts a new row. Widths and heights are kept.
+ */
 function restack(placements: readonly Placement[], order: readonly string[]): Placement[] {
   const byId = new Map(placements.map((p) => [p.id, p]));
-  const ys = new Map<string, number>();
-  let y = 0;
-  for (const id of order) {
+  const items = order.flatMap((id) => {
     const p = byId.get(id);
-    if (!p) continue;
-    ys.set(id, y);
-    y += p.h;
+    return p ? [p] : [];
+  });
+  const result = new Map(packPhone(items).map((p) => [p.id, p]));
+  return placements.map((p) => result.get(p.id) ?? p);
+}
+
+/**
+ * Packs phone widgets given in reading order the way a two-column CSS grid flows them: half-width
+ * widgets fill a row two at a time, a full-width widget starts a new row. Used to turn a phone
+ * layout saved before the phone grid had two columns into the same arrangement it was shown in.
+ */
+export function packPhone(
+  items: readonly { readonly id: string; readonly w: number; readonly h: number }[],
+): Placement[] {
+  const cols = breakpointColumns.sm;
+  const result: Placement[] = [];
+  let x = 0;
+  let y = 0;
+  let rowH = 0;
+  for (const item of items) {
+    const w = Math.min(Math.max(item.w, 1), cols);
+    if (x + w > cols) {
+      y += rowH;
+      x = 0;
+      rowH = 0;
+    }
+    result.push({ id: item.id, x, y, w, h: item.h });
+    x += w;
+    rowH = Math.max(rowH, item.h);
+    if (x >= cols) {
+      y += rowH;
+      x = 0;
+      rowH = 0;
+    }
   }
-  return placements.map((p) => ({ ...p, x: 0, y: ys.get(p.id) ?? p.y }));
+  return compact(result, "sm");
 }
 
 /** The phone list's order: top to bottom. */
@@ -222,7 +255,8 @@ function rowFree(
  * Up and down move one row while that row is free; when a widget is directly in the way, they swap
  * places with it (and with any other widget on that row in the same columns), so a step always
  * changes the order. Anything else moves only if it would overlap (decision 5). On the phone the
- * list stays stacked.
+ * layout stays stacked; up and down change the order, left and right switch a half-width widget's
+ * column.
  */
 export function moveWidget(
   placements: readonly Placement[],
@@ -234,10 +268,10 @@ export function moveWidget(
   const target = placements.find((p) => p.id === id);
   if (!target) return [...placements];
   const { x, y, w, h } = target;
-  if (!keepsGaps(breakpoint)) {
-    return direction === "up" || direction === "down"
-      ? moveInStack(placements, id, direction)
-      : [...placements];
+  // The phone stays stacked: up and down change the reading order; left and right move a
+  // half-width widget to the other column (handled below like the other grids, then compacted).
+  if (!keepsGaps(breakpoint) && (direction === "up" || direction === "down")) {
+    return moveInStack(placements, id, direction);
   }
   if (direction === "left" || direction === "right") {
     const nx = direction === "left" ? Math.max(0, x - 1) : Math.min(cols - w, x + 1);
@@ -363,20 +397,24 @@ export interface SizePreset {
  * Named sizes a widget type offers at a breakpoint (redesign decision 4), derived from its bounds:
  * Small (its minimum), Medium (its default), Large (half as wide again and two rows taller, within
  * bounds) and Wide (the full width the type allows, default height). Sizes that coincide are
- * offered once, under the first name; the phone has no Wide.
+ * offered once, under the first name; the phone has no Wide, and its presets change only the
+ * height (half or full width is chosen separately).
  */
 export function sizePresets(type: WidgetType, breakpoint: Breakpoint): SizePreset[] {
   const bounds = widgetRegistry[type].sizes[breakpoint];
   const cols = breakpointColumns[breakpoint];
+  // On the phone the width is a separate choice (half or full), so its presets differ in height
+  // only; the editor keeps the widget's width when it applies one.
+  const phone = !keepsGaps(breakpoint);
   const candidates: SizePreset[] = [
-    { id: "small", ...clampSize(type, breakpoint, bounds.minW, bounds.minH) },
+    { id: "small", ...clampSize(type, breakpoint, phone ? bounds.w : bounds.minW, bounds.minH) },
     { id: "medium", ...clampSize(type, breakpoint, bounds.w, bounds.h) },
     {
       id: "large",
-      ...clampSize(type, breakpoint, Math.ceil(bounds.w * 1.5), bounds.h + 2),
+      ...clampSize(type, breakpoint, phone ? bounds.w : Math.ceil(bounds.w * 1.5), bounds.h + 2),
     },
   ];
-  if (cols > 1) {
+  if (cols > 1 && !phone) {
     candidates.push({ id: "wide", ...clampSize(type, breakpoint, cols, bounds.h) });
   }
   const seen = new Set<string>();

@@ -7,6 +7,7 @@ import {
   hasOverlap,
   keepsGaps,
   MAX_ROWS,
+  packPhone,
   placeInSlot,
   placeNew,
   settle,
@@ -48,8 +49,17 @@ export interface DashboardWidget {
   readonly source?: { readonly homeId: string };
 }
 
+/**
+ * Marks a layout whose phone placements are on the two-column phone grid (half or full width).
+ * Layouts saved before it have a one-column phone list; `upgradePhone` turns that into the same
+ * half/full arrangement the phone showed then, so nothing changes on screen. Additive within
+ * schema version 1: the database checks only the outer shape and accepts the extra key.
+ */
+export const PHONE_COLUMNS = 2;
+
 export interface DashboardLayout {
   readonly version: typeof LAYOUT_VERSION;
+  readonly phoneColumns: typeof PHONE_COLUMNS;
   readonly widgets: readonly DashboardWidget[];
   readonly placements: { readonly [B in Breakpoint]: readonly Placement[] };
 }
@@ -73,6 +83,7 @@ const widgetSchema = z.strictObject({
 /** The outer shape; `checkLayout` adds every rule that needs the registry or the context. */
 export const layoutShapeSchema = z.strictObject({
   version: z.literal(LAYOUT_VERSION),
+  phoneColumns: z.literal(PHONE_COLUMNS).optional(),
   widgets: z.array(widgetSchema).max(MAX_WIDGETS),
   placements: z.strictObject({
     lg: z.array(placementSchema).max(MAX_WIDGETS),
@@ -108,6 +119,64 @@ export type LayoutCheck =
   | { readonly ok: true; readonly layout: DashboardLayout }
   | { readonly ok: false; readonly issue: LayoutIssue };
 
+/**
+ * Widgets the phone always showed at full width before the phone grid had two columns (dense,
+ * week-wide content). Only used to upgrade such layouts; the registry's phone bounds decide now.
+ */
+const LEGACY_PHONE_WIDE: ReadonlySet<string> = new Set([
+  "habits",
+  "habit-insights",
+  "habit-progress",
+  "weather",
+  "multi-ring",
+]);
+
+/**
+ * The phone placements of a layout on the two-column phone grid. A layout saved before that grid
+ * existed (no `phoneColumns`) had a one-column list on the phone, shown with a widget at most half
+ * as wide as the tablet layout (3 of 6 columns) at half width and the rest at full width; this
+ * gives every widget exactly that width, in the same order, so the phone looks as it did. Widths
+ * are kept within the type's phone bounds when the type is known.
+ */
+export function upgradePhone(input: {
+  readonly phoneColumns?: typeof PHONE_COLUMNS | undefined;
+  readonly widgets: readonly { readonly id: string; readonly type: string }[];
+  readonly placements: {
+    readonly md: readonly Placement[];
+    readonly sm: readonly Placement[];
+  };
+}): Placement[] {
+  if (input.phoneColumns === PHONE_COLUMNS) return [...input.placements.sm];
+  const types = new Map(input.widgets.map((w) => [w.id, w.type]));
+  const mdWidth = new Map(input.placements.md.map((p) => [p.id, p.w]));
+  const order = [...input.placements.sm].sort((a, b) => a.y - b.y || a.x - b.x);
+  return packPhone(
+    order.map((p) => {
+      const type = types.get(p.id);
+      const half =
+        (mdWidth.get(p.id) ?? breakpointColumns.md) <= 3 &&
+        !(type !== undefined && LEGACY_PHONE_WIDE.has(type));
+      const bounds =
+        type !== undefined && isWidgetType(type) ? widgetRegistry[type].sizes.sm : null;
+      const w = bounds ? Math.min(Math.max(half ? 1 : 2, bounds.minW), bounds.maxW) : half ? 1 : 2;
+      return { id: p.id, w, h: p.h };
+    }),
+  );
+}
+
+/**
+ * A layout written with a one-column phone list (the built-in layouts describe the phone as a
+ * reading order), on the two-column phone grid: each widget gets the phone width `upgradePhone`
+ * gives it.
+ */
+export function withPhoneGrid(layout: Omit<DashboardLayout, "phoneColumns">): DashboardLayout {
+  return {
+    ...layout,
+    phoneColumns: PHONE_COLUMNS,
+    placements: { ...layout.placements, sm: upgradePhone(layout) },
+  };
+}
+
 /** Every rule a saved layout must meet. The first broken rule is reported. */
 export function checkLayout(input: unknown, context: LayoutContext): LayoutCheck {
   const parsed = layoutShapeSchema.safeParse(input);
@@ -135,8 +204,11 @@ export function checkLayout(input: unknown, context: LayoutContext): LayoutCheck
     });
   }
   const types = new Map(widgets.map((w) => [w.id, w.type]));
+  // A layout from a client that predates the two-column phone grid is upgraded first.
+  const phone = upgradePhone(parsed.data);
+  const all = { ...parsed.data.placements, sm: phone };
   for (const breakpoint of breakpoints) {
-    const placements = parsed.data.placements[breakpoint];
+    const placements = all[breakpoint];
     const placed = new Set<string>();
     for (const p of placements) {
       const type = types.get(p.id);
@@ -158,11 +230,12 @@ export function checkLayout(input: unknown, context: LayoutContext): LayoutCheck
     ok: true,
     layout: {
       version: LAYOUT_VERSION,
+      phoneColumns: PHONE_COLUMNS,
       widgets,
       placements: {
         lg: parsed.data.placements.lg,
         md: parsed.data.placements.md,
-        sm: parsed.data.placements.sm,
+        sm: phone,
       },
     },
   };
@@ -203,13 +276,14 @@ export function readLayout(
     });
   }
   const types = new Map(widgets.map((w) => [w.id, w.type]));
+  const stored = { ...parsed.data.placements, sm: upgradePhone(parsed.data) };
   const placements = Object.fromEntries(
     breakpoints.map((breakpoint) => {
       const cols = breakpointColumns[breakpoint];
       const kept: Placement[] = [];
       const lost: Placement[] = [];
       const placed = new Set<string>();
-      for (const p of parsed.data.placements[breakpoint]) {
+      for (const p of stored[breakpoint]) {
         const type = types.get(p.id);
         if (!type) lost.push(p);
         if (!type || placed.has(p.id)) continue;
@@ -227,11 +301,19 @@ export function readLayout(
       return [breakpoint, settle(result, breakpoint)];
     }),
   ) as { [B in Breakpoint]: Placement[] };
-  return { layout: { version: LAYOUT_VERSION, widgets, placements }, dropped };
+  return {
+    layout: { version: LAYOUT_VERSION, phoneColumns: PHONE_COLUMNS, widgets, placements },
+    dropped,
+  };
 }
 
 export function emptyLayout(): DashboardLayout {
-  return { version: LAYOUT_VERSION, widgets: [], placements: { lg: [], md: [], sm: [] } };
+  return {
+    version: LAYOUT_VERSION,
+    phoneColumns: PHONE_COLUMNS,
+    widgets: [],
+    placements: { lg: [], md: [], sm: [] },
+  };
 }
 
 /**

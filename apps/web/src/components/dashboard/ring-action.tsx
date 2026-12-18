@@ -101,7 +101,9 @@ function Pill({
       onClick={() => {
         if (!busy) onPress();
       }}
-      className="absolute start-1/2 top-full z-10 inline-flex -translate-x-1/2 -translate-y-2/3 cursor-pointer items-center gap-0.5 rounded-full border border-accent bg-accent px-2 py-1 text-helper font-semibold whitespace-nowrap text-on-accent shadow-raised press-feedback focus-visible:opacity-100 disabled:cursor-not-allowed disabled:opacity-60 rtl:translate-x-1/2 [@media(hover:hover)_and_(pointer:fine)]:top-1/2 [@media(hover:hover)_and_(pointer:fine)]:-translate-y-1/2 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within/ring:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover/ring:opacity-100"
+      // On touch screens the pill sits under the ring, in the flow, so it never covers the ring's
+      // number or the name below; with a mouse it floats over the ring's centre on hover or focus.
+      className="z-10 mt-1 inline-flex max-w-full cursor-pointer items-center gap-0.5 overflow-hidden rounded-full border border-accent bg-accent px-2 py-1 text-helper font-semibold whitespace-nowrap text-on-accent shadow-raised press-feedback focus-visible:opacity-100 disabled:cursor-not-allowed disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:absolute [@media(hover:hover)_and_(pointer:fine)]:start-1/2 [@media(hover:hover)_and_(pointer:fine)]:top-1/2 [@media(hover:hover)_and_(pointer:fine)]:mt-0 [@media(hover:hover)_and_(pointer:fine)]:-translate-x-1/2 [@media(hover:hover)_and_(pointer:fine)]:-translate-y-1/2 [@media(hover:hover)_and_(pointer:fine)]:rtl:translate-x-1/2 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within/ring:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover/ring:opacity-100"
       data-testid={testId}
     >
       {icon}

@@ -1,5 +1,10 @@
 import type { Placement } from "./geometry";
-import { LAYOUT_VERSION, type DashboardLayout, type DashboardWidget } from "./layout";
+import {
+  LAYOUT_VERSION,
+  withPhoneGrid,
+  type DashboardLayout,
+  type DashboardWidget,
+} from "./layout";
 import { breakpointColumns, defaultConfig, widgetRegistry, type WidgetType } from "./widgets";
 
 /**
@@ -78,7 +83,7 @@ function build(group: string, items: readonly Item[]): DashboardLayout {
     rowH = Math.max(rowH, h);
   }
 
-  // Phone: one column in reading order.
+  // Phone: the reading order; widths follow the tablet layout (`withPhoneGrid`).
   let y = 0;
   const sm: Placement[] = order.map(({ item, id }) => {
     const size = widgetRegistry[item.type].sizes.sm;
@@ -88,7 +93,7 @@ function build(group: string, items: readonly Item[]): DashboardLayout {
     return placement;
   });
 
-  return { version: LAYOUT_VERSION, widgets, placements: { lg, md, sm } };
+  return withPhoneGrid({ version: LAYOUT_VERSION, widgets, placements: { lg, md, sm } });
 }
 
 /** Smaller cards, three across: more at a glance. */

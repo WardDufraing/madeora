@@ -6,6 +6,7 @@ import {
   hasOverlap,
   moveInStack,
   moveWidget,
+  packPhone,
   placeInSlot,
   placeWidget,
   reflow,
@@ -121,7 +122,7 @@ describe("keyboard moves keep gaps", () => {
   });
 
   it("reorders the phone list without gaps", () => {
-    const phone = [p("a", 0, 0, 1, 2), p("b", 0, 2, 1, 3), p("c", 0, 5, 1, 2)];
+    const phone = [p("a", 0, 0, 2, 2), p("b", 0, 2, 2, 3), p("c", 0, 5, 2, 2)];
     const moved = moveInStack(phone, "c", "up");
     expect(stackOrder(moved)).toEqual(["a", "c", "b"]);
     expect(at(moved, "c")).toMatchObject({ y: 2 });
@@ -206,5 +207,63 @@ describe("placeNew (first free spot)", () => {
       x: 0,
       y: 3,
     });
+  });
+});
+
+describe("two-column phone grid", () => {
+  it("packs half-width widgets two to a row and starts a new row for a full-width one", () => {
+    expect(
+      packPhone([
+        { id: "a", w: 1, h: 2 },
+        { id: "b", w: 1, h: 3 },
+        { id: "c", w: 2, h: 2 },
+        { id: "d", w: 1, h: 2 },
+        { id: "e", w: 2, h: 1 },
+      ]),
+    ).toEqual([
+      p("a", 0, 0, 1, 2),
+      p("b", 1, 0, 1, 3),
+      p("c", 0, 3, 2, 2),
+      p("d", 0, 5, 1, 2),
+      // A lone half-width widget leaves the other half of its row empty, as the phone showed it.
+      p("e", 0, 7, 2, 1),
+    ]);
+  });
+
+  it("moves a half-width widget to the other column and keeps the phone compacted", () => {
+    const phone = [p("a", 0, 0, 1, 2), p("b", 0, 2, 1, 2)];
+    const moved = moveWidget(phone, "b", "right", "sm");
+    expect(moved).toEqual([p("a", 0, 0, 1, 2), p("b", 1, 0, 1, 2)]);
+    // Back into a's column at the top, exactly where the same drag would put it: a moves below.
+    expect(moveWidget(moved, "b", "left", "sm")).toEqual([p("a", 0, 2, 1, 2), p("b", 0, 0, 1, 2)]);
+    // A full-width widget has nowhere to go sideways.
+    const full = [p("a", 0, 0, 2, 2)];
+    expect(moveWidget(full, "a", "right", "sm")).toEqual(full);
+  });
+
+  it("reorders the phone layout with up and down, keeping widths and the reading order", () => {
+    const phone = [p("a", 0, 0, 1, 2), p("b", 1, 0, 1, 2), p("c", 0, 2, 2, 2)];
+    const up = moveInStack(phone, "c", "up");
+    expect(stackOrder(up)).toEqual(["a", "c", "b"]);
+    expect(hasOverlap(up)).toBe(false);
+    expect(up.find((q) => q.id === "b")?.w).toBe(1);
+    const down = moveInStack(phone, "a", "down");
+    expect(stackOrder(down)).toEqual(["b", "a", "c"]);
+    expect(hasOverlap(down)).toBe(false);
+    // Side by side, they swap columns.
+    expect(down.find((q) => q.id === "a")).toMatchObject({ x: 1, y: 0 });
+  });
+
+  it("sizes a phone widget at half or full width only", () => {
+    const phone = [p("a", 0, 0, 1, 2)];
+    expect(setSize(phone, "a", "weather", 2, 2, "sm")).toEqual([p("a", 0, 0, 2, 2)]);
+    expect(setSize(phone, "a", "weather", 5, 2, "sm")).toEqual([p("a", 0, 0, 2, 2)]);
+    // Habit strips stay full width on a phone.
+    expect(setSize([p("h", 0, 0, 2, 5)], "h", "habits", 1, 5, "sm")).toEqual([p("h", 0, 0, 2, 5)]);
+  });
+
+  it("lets weather be half width on a phone, and keeps phone presets to heights", () => {
+    expect(widgetRegistry.weather.sizes.sm.minW).toBe(1);
+    expect(new Set(sizePresets("weather", "sm").map((preset) => preset.w)).size).toBe(1);
   });
 });
