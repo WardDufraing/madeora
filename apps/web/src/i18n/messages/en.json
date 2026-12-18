@@ -6529,6 +6529,8 @@
     "widgetFailed": "Try again later.",
     "widgetCareNone": "{days, plural, =1 {No pet care left for today.} other {No pet care in the next # days.}}",
     "widgetCareMore": "More in Pets",
+    "widgetCareOverdue": "{count, plural, one {care task overdue} other {care tasks overdue}}",
+    "widgetCareDue": "{count, plural, one {care task due} other {care tasks due}}",
     "cardNextCare": "Next: {title} · {when}",
     "cardNoCare": "No care planned",
     "cardLastVet": "Last vet visit: {date}"

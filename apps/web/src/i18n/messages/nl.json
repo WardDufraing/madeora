@@ -6529,6 +6529,8 @@
     "widgetFailed": "Probeer het later opnieuw.",
     "widgetCareNone": "{days, plural, =1 {Vandaag geen verzorging meer.} other {Geen verzorging in de komende # dagen.}}",
     "widgetCareMore": "Meer bij Huisdieren",
+    "widgetCareOverdue": "{count, plural, one {verzorgingstaak te laat} other {verzorgingstaken te laat}}",
+    "widgetCareDue": "{count, plural, one {verzorgingstaak aan de beurt} other {verzorgingstaken aan de beurt}}",
     "cardNextCare": "Volgende: {title} · {when}",
     "cardNoCare": "Geen verzorging gepland",
     "cardLastVet": "Laatste dierenartsbezoek: {date}"
