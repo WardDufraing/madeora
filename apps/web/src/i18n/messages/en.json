@@ -2468,6 +2468,7 @@
   "TaskWidgets": {
     "statOpen": "{count, plural, one {task to do} other {tasks to do}}",
     "dueTodayDone": "{done} of {total} due today done",
+    "doneToday": "{count, plural, one {# task completed today} other {# tasks completed today}}",
     "failedTitle": "Tasks could not be loaded",
     "failed": "Try again in a moment.",
     "listUnavailableTitle": "This list is no longer available",

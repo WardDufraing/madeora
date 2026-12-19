@@ -5,6 +5,7 @@ import type { WidgetConfigs } from "@/dashboard/widgets";
 import type { TaskPage } from "./api";
 import {
   advanceSeries,
+  countTasksDoneToday,
   listTaskCalendar,
   listTaskLabels,
   listTaskLists,
@@ -55,6 +56,8 @@ export type TaskWidgetData =
       readonly filtered: boolean;
       /** Tasks due today, finished and in all; null when unfiltered data is not shown or unread. */
       readonly dueToday: { readonly done: number; readonly total: number } | null;
+      /** Tasks completed today (any due date); null when not shown, none or unread. */
+      readonly doneToday: number | null;
     }
   /** The chosen list was deleted or archived. */
   | { readonly status: "list-unavailable"; readonly options: TaskWidgetOptions }
@@ -129,9 +132,10 @@ export async function loadTaskWidget(
     config.priorities.length > 0 ||
     config.labelIds.length > 0 ||
     assignee !== "any";
-  const [page, dueToday] = await Promise.all([
+  const [page, dueToday, doneToday] = await Promise.all([
     listTasks(homeId, query, config.count),
     filtered ? Promise.resolve(null) : readDueToday(homeId, list?.id),
+    filtered || list ? Promise.resolve(null) : readDoneToday(homeId),
   ]);
   if (page.status !== "ok") return { status: "unavailable" };
   return {
@@ -144,7 +148,13 @@ export async function loadTaskWidget(
     missingMember,
     filtered,
     dueToday,
+    doneToday,
   };
+}
+
+async function readDoneToday(homeId: string | null): Promise<number | null> {
+  const read = await countTasksDoneToday(homeId);
+  return read.status === "ok" && read.value > 0 ? read.value : null;
 }
 
 const DAY_MS = 86_400_000;

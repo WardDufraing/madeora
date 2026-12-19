@@ -61,6 +61,18 @@ export async function personalToday(): Promise<string> {
   return isoDate(new Date(), zone.timeZone);
 }
 
+/** How many tasks of the context were completed today (a Home's own day; the person's for Personal). */
+export async function countTasksDoneToday(homeId: string | null): Promise<Read<number>> {
+  const supabase = await createSupabaseServerClient();
+  const zone = await getEffectiveTimeZone();
+  const { data, error } = await supabase.rpc("count_tasks_done_today", {
+    ...homeArg(homeId),
+    ...(homeId ? {} : { p_timezone: zone.timeZone }),
+  });
+  if (error) return failed("tasks.done_today_failed", error);
+  return { status: "ok", value: data };
+}
+
 /**
  * Creates the occurrences of the context's recurring series that are due by now (S19): every date
  * up to today plus the next upcoming one. Generation is lazy, so task pages call this before they

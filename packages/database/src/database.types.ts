@@ -1431,6 +1431,10 @@ export type Database = {
         Returns: Json;
       };
       count_pending_join_requests: { Args: { p_home_id: string }; Returns: number };
+      count_tasks_done_today: {
+        Args: { p_home_id?: string; p_timezone?: string };
+        Returns: number;
+      };
       create_account_recovery_codes: { Args: Record<PropertyKey, never>; Returns: string[] };
       create_calendar_event: {
         Args: { p_event: Json; p_home_id?: string; p_id: string };
