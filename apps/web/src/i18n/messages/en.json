@@ -3507,6 +3507,7 @@
     "approvalAward": "Approving awards {count, plural, one {# point} other {# points}}"
   },
   "ChoreWidgets": {
+    "doneByDay": "Chores completed by you per day, last 7 days, today last: {counts}",
     "failedTitle": "Chores could not be loaded",
     "failed": "Try again later.",
     "choreStateOutstanding": "Outstanding",
@@ -3888,6 +3889,7 @@
     "errorInvalidCharacters": "This contains characters that are not allowed."
   },
   "Points": {
+    "widgetPointsByDay": "Chore points you earned per day, last 7 days, today last: {counts}",
     "fieldsLegend": "Points",
     "fieldPoints": "Points for completing",
     "fieldPointsHelp": "0 to 1000. 0 means no points.",

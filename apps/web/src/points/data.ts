@@ -318,6 +318,27 @@ export async function getWeeklyPoints(
   return parsed("points.weekly_shape", weeklySchema, data);
 }
 
+const activitySchema = z.object({
+  completed: z.array(z.int()).length(7),
+  points: z.array(z.int()).length(7),
+});
+
+/**
+ * The caller's own chores completed and chore points earned on each of the last seven days in a
+ * Home, oldest first and today last. Only the caller's numbers, never another member's.
+ */
+export async function getMyChoreActivity(
+  homeId: string,
+): Promise<Read<z.infer<typeof activitySchema>>> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("get_my_chore_activity_by_day", {
+    p_home_id: homeId,
+    p_days: 7,
+  });
+  if (error) return failed("points.activity_failed", error);
+  return parsed("points.activity_shape", activitySchema, data);
+}
+
 export async function listRewards(
   homeId: string,
   includeArchived = false,

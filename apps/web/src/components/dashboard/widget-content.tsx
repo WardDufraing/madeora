@@ -61,6 +61,7 @@ import {
   type ChoreListConfig,
   type ChoreWidgetKind,
 } from "@/chores/widget-data";
+import { getMyChoreActivity } from "@/points/data";
 import { MiniBars } from "@/components/ui/mini-visual";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { WidgetDetail, WidgetEmpty } from "./widget-empty";
@@ -578,11 +579,13 @@ async function ChoresBody({
   readonly config: ChoreListConfig;
   readonly formats: DateTimeFormats;
 }) {
-  const [tChoreWidget, tChores, tDashboard, data] = await Promise.all([
+  const [tChoreWidget, tChores, tDashboard, data, activity] = await Promise.all([
     getTranslations("ChoreWidgets"),
     getTranslations("Chores"),
     getTranslations("Dashboard"),
     loadChoreWidget(homeId, kind, config),
+    // Only the viewer's own week, so only on their own chores widget.
+    kind === "my-chores" ? getMyChoreActivity(homeId) : Promise.resolve(null),
   ]);
   if (data.status === "unavailable") {
     return <ErrorState title={tChoreWidget("failedTitle")} description={tChoreWidget("failed")} />;
@@ -634,6 +637,14 @@ async function ChoresBody({
         <p className="text-helper text-fg-muted" data-testid="chore-widget-scope">
           {scope.join(" · ")} · {sort} {tDashboard("todayHomeZone", { zone: homeTimeZone })}
         </p>
+        {activity?.status === "ok" && activity.value.completed.some((count) => count > 0) ? (
+          <WidgetDetail minSize="m">
+            <MiniBars
+              values={activity.value.completed}
+              label={tChoreWidget("doneByDay", { counts: activity.value.completed.join(", ") })}
+            />
+          </WidgetDetail>
+        ) : null}
         {data.missingMember ? (
           <p className="text-helper text-warning">{tChoreWidget("memberMissing")}</p>
         ) : null}
