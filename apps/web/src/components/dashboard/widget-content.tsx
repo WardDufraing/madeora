@@ -8,6 +8,7 @@ import { requireIdentity } from "@/auth/identity";
 import { ChoreReview } from "@/components/chores/chore-review";
 import { ChoreScheduleWidget } from "@/components/chores/chore-schedule-widget";
 import {
+  HouseholdBalanceWidget,
   LeaderboardWidget,
   MyPointsWidget,
   WeeklyPointsWidget,
@@ -1010,6 +1011,7 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
     "weekly-points": t("widgetWeeklyPoints"),
     "points-leaderboard": t("widgetPointsLeaderboard"),
     "my-points": t("widgetMyPoints"),
+    "household-balance": t("widgetHouseholdBalance"),
     "personal-points": t("widgetPersonalPoints"),
     recipes: t("widgetRecipes"),
     shopping: t("widgetShopping"),
@@ -1585,6 +1587,7 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
     }
     case "weekly-points":
     case "points-leaderboard":
+    case "household-balance":
     case "my-points": {
       // Home-only, like chores: the Home's own dashboard, or one the viewer belongs to now.
       const home =
@@ -1608,6 +1611,15 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
             homeId={homeId}
             period={config.period === "default" ? null : config.period}
             count={config.count}
+          />
+        );
+      } else if (widget.type === "household-balance") {
+        const parsed = widgetRegistry["household-balance"].config.safeParse(widget.config);
+        body = (
+          <HouseholdBalanceWidget
+            homeId={homeId}
+            period={parsed.success ? parsed.data.period : "week"}
+            formats={scope.formats}
           />
         );
       } else {

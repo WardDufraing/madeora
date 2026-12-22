@@ -15,6 +15,7 @@ import type { Read } from "@/chores/data";
 import { logChores } from "@/chores/log";
 import { dateOnlySchema } from "@/tasks/schema";
 
+import { balancePeriods, type BalancePeriod, type HouseholdBalance } from "./balance";
 import type {
   ChorePoints,
   Leaderboard,
@@ -423,4 +424,29 @@ export async function listChorePoints(
       ]),
     ),
   };
+}
+
+const householdBalanceSchema = z.object({
+  visible: z.boolean(),
+  period: z.enum(balancePeriods),
+  startsOn: dateOnlySchema.nullish().transform((value) => value ?? null),
+  endsOn: dateOnlySchema.nullish().transform((value) => value ?? null),
+  members: z.array(z.object({ member: z.uuid(), me: z.boolean(), completed: z.int().min(0) })),
+});
+
+/**
+ * The household balance of the Home's current week or month (adults only: a child gets
+ * `visible: false` and no numbers).
+ */
+export async function getHouseholdBalance(
+  homeId: string,
+  period: BalancePeriod,
+): Promise<Read<HouseholdBalance>> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("get_household_balance", {
+    p_home_id: homeId,
+    p_period: period,
+  });
+  if (error) return failed("points.balance_failed", error);
+  return parsed("points.balance_shape", householdBalanceSchema, data);
 }
