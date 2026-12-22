@@ -16,6 +16,10 @@ overrides:
   # (critical, dev server remote code execution), patched in 8.3.7. Same major version. Remove once
   # vitest and the React plugin resolve vite 8.3.7 or later themselves.
   vite: ^8.3.7
+  # 2026-12-22: jsdom (test-only DOM for Vitest) pulls parse5 8.0.1, which has GHSA-wp8c-jm64-5g84
+  # (high, denial of service through incorrect low-surrogate pairing). Same major version; 8.1.1 is the
+  # latest 8.x release. Remove once jsdom requires a patched parse5 itself.
+  parse5: 8.1.1
   use-intl: 4.14.7
   icu-minify: 4.14.7
   # S13: @trigger.dev/core 4.6.4 → socket.io-client 4.7.5 → engine.io-client 6.5.4 pins ws ~8.17.1,
