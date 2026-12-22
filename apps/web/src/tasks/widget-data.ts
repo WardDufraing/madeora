@@ -5,7 +5,7 @@ import type { WidgetConfigs } from "@/dashboard/widgets";
 import type { TaskPage } from "./api";
 import {
   advanceSeries,
-  countTasksDoneToday,
+  countTasksDoneByDay,
   listTaskCalendar,
   listTaskLabels,
   listTaskLists,
@@ -58,6 +58,8 @@ export type TaskWidgetData =
       readonly dueToday: { readonly done: number; readonly total: number } | null;
       /** Tasks completed today (any due date); null when not shown, none or unread. */
       readonly doneToday: number | null;
+      /** Tasks completed on each of the last seven days, today last; null when not shown, none or unread. */
+      readonly doneByDay: readonly number[] | null;
     }
   /** The chosen list was deleted or archived. */
   | { readonly status: "list-unavailable"; readonly options: TaskWidgetOptions }
@@ -132,10 +134,10 @@ export async function loadTaskWidget(
     config.priorities.length > 0 ||
     config.labelIds.length > 0 ||
     assignee !== "any";
-  const [page, dueToday, doneToday] = await Promise.all([
+  const [page, dueToday, doneByDay] = await Promise.all([
     listTasks(homeId, query, config.count),
     filtered ? Promise.resolve(null) : readDueToday(homeId, list?.id),
-    filtered || list ? Promise.resolve(null) : readDoneToday(homeId),
+    filtered || list ? Promise.resolve(null) : readDoneByDay(homeId),
   ]);
   if (page.status !== "ok") return { status: "unavailable" };
   return {
@@ -148,13 +150,14 @@ export async function loadTaskWidget(
     missingMember,
     filtered,
     dueToday,
-    doneToday,
+    doneToday: doneByDay ? (doneByDay[doneByDay.length - 1] ?? 0) || null : null,
+    doneByDay,
   };
 }
 
-async function readDoneToday(homeId: string | null): Promise<number | null> {
-  const read = await countTasksDoneToday(homeId);
-  return read.status === "ok" && read.value > 0 ? read.value : null;
+async function readDoneByDay(homeId: string | null): Promise<readonly number[] | null> {
+  const read = await countTasksDoneByDay(homeId);
+  return read.status === "ok" && read.value.some((count) => count > 0) ? read.value : null;
 }
 
 const DAY_MS = 86_400_000;

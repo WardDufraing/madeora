@@ -256,6 +256,8 @@ export const rescheduleTaskSchema = z.strictObject({
 });
 export const moveTaskSchema = z.strictObject({ expectedRevision: z.int().min(1), listId: id });
 export const completionSchema = z.strictObject({ completed: z.boolean() });
+/** Pins a task as one of the person's three for today, or takes it off again (Top 3). */
+export const focusSchema = z.strictObject({ pinned: z.boolean() });
 
 export const seriesScopes = ["following", "series"] as const;
 export type SeriesScope = (typeof seriesScopes)[number];

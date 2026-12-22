@@ -208,6 +208,18 @@ const pointsLeaderboardConfig = z.strictObject({
   count: z.union([z.literal(5), z.literal(10)]).default(5),
 });
 const myPointsConfig = z.strictObject({});
+/** Top 3 (a person's three tasks for today) has nothing to configure. */
+const top3Config = z.strictObject({});
+/**
+ * The Household balance widget (Ward, 2026-12-22: "adults only chart of how household work is
+ * balanced"): how the chores completed this week or month were split between the Home's adult
+ * members. Adults only (a child sees a calm notice, and the database answers a child with no
+ * numbers); completed chores, never points; no ranking. Not a Household Display widget.
+ */
+export const balanceWidgetPeriods = ["week", "month"] as const;
+const householdBalanceConfig = z.strictObject({
+  period: z.enum(balanceWidgetPeriods).default("week"),
+});
 /**
  * The Personal points widget (S28b): the viewer's own personal balance and the cheapest of their own
  * rewards they can redeem. Personal dashboard only: never a Home dashboard, never a Home source, so
@@ -493,6 +505,15 @@ export const widgetRegistry = {
     ),
     config: tasksConfig,
   },
+  top3: {
+    surfaces: ["personal", "home", "home-source"],
+    sizes: sizes(
+      { w: 4, h: 4, minW: 3, maxW: 12, minH: 3, maxH: 8 },
+      { w: 6, h: 4, minW: 3, maxW: 6, minH: 3, maxH: 8 },
+      { h: 5, minH: 3, maxH: 8 },
+    ),
+    config: top3Config,
+  },
   "my-chores": {
     surfaces: ["home", "home-source"],
     sizes: choreSizes,
@@ -540,6 +561,11 @@ export const widgetRegistry = {
     surfaces: ["home", "home-source"],
     sizes: pointsSizes,
     config: myPointsConfig,
+  },
+  "household-balance": {
+    surfaces: ["home", "home-source"],
+    sizes: pointsSizes,
+    config: householdBalanceConfig,
   },
   "personal-points": {
     surfaces: ["personal"],
@@ -700,6 +726,7 @@ export interface WidgetConfigs {
   readonly notifications: WidgetConfig<"notifications">;
   readonly "home-members": WidgetConfig<"home-members">;
   readonly tasks: WidgetConfig<"tasks">;
+  readonly top3: WidgetConfig<"top3">;
   readonly "my-chores": WidgetConfig<"my-chores">;
   readonly "home-chores": WidgetConfig<"home-chores">;
   readonly "chore-approvals": WidgetConfig<"chore-approvals">;
@@ -708,6 +735,7 @@ export interface WidgetConfigs {
   readonly "weekly-points": WidgetConfig<"weekly-points">;
   readonly "points-leaderboard": WidgetConfig<"points-leaderboard">;
   readonly "my-points": WidgetConfig<"my-points">;
+  readonly "household-balance": WidgetConfig<"household-balance">;
   readonly "personal-points": WidgetConfig<"personal-points">;
   readonly recipes: WidgetConfig<"recipes">;
   readonly shopping: WidgetConfig<"shopping">;
@@ -791,6 +819,7 @@ const noSettingsTypes: ReadonlySet<WidgetType> = new Set<WidgetType>([
   "home-vacation",
   "my-points",
   "personal-points",
+  "top3",
 ]);
 
 export function hasSettings(type: WidgetType): boolean {
@@ -817,6 +846,7 @@ export const widgetCategory: { readonly [T in WidgetType]: WidgetCategory } = {
   notifications: "today",
   ora: "today",
   tasks: "planning",
+  top3: "today",
   "upcoming-events": "planning",
   "meal-planner": "planning",
   "home-members": "home",
@@ -828,6 +858,7 @@ export const widgetCategory: { readonly [T in WidgetType]: WidgetCategory } = {
   "weekly-points": "home",
   "points-leaderboard": "home",
   "my-points": "home",
+  "household-balance": "home",
   "personal-points": "personal",
   habits: "personal",
   "habit-insights": "personal",

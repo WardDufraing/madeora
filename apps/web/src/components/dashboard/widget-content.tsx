@@ -8,6 +8,7 @@ import { requireIdentity } from "@/auth/identity";
 import { ChoreReview } from "@/components/chores/chore-review";
 import { ChoreScheduleWidget } from "@/components/chores/chore-schedule-widget";
 import {
+  HouseholdBalanceWidget,
   LeaderboardWidget,
   MyPointsWidget,
   WeeklyPointsWidget,
@@ -37,6 +38,7 @@ import { messageKeyFor } from "@/components/notifications/notification-list";
 import { MemberAvatar } from "@/components/members/member-avatar";
 import { CompactTaskList } from "@/components/tasks/compact-task-list";
 import { LabelChip } from "@/components/tasks/label-chip";
+import { Top3Widget } from "@/components/tasks/top3-widget";
 import {
   advanceChores,
   getChoreContext,
@@ -61,6 +63,7 @@ import {
   type ChoreListConfig,
   type ChoreWidgetKind,
 } from "@/chores/widget-data";
+import { MiniBars } from "@/components/ui/mini-visual";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { WidgetDetail, WidgetEmpty } from "./widget-empty";
 import { ProgressRing } from "./progress-ring";
@@ -464,6 +467,14 @@ async function TasksBody({
           <p className="text-helper text-fg-muted" data-testid="task-widget-done-today">
             {tWidget("doneToday", { count: data.doneToday })}
           </p>
+        ) : null}
+        {filters.length === 0 && data.doneByDay ? (
+          <WidgetDetail minSize="m">
+            <MiniBars
+              values={data.doneByDay}
+              label={tWidget("doneByDay", { counts: data.doneByDay.join(", ") })}
+            />
+          </WidgetDetail>
         ) : null}
         {filters.length === 0 && data.dueToday ? (
           <div className="flex items-center gap-3" data-testid="task-widget-today">
@@ -980,6 +991,7 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
     notifications: t("widgetNotifications"),
     "home-members": t("widgetHomeMembers"),
     tasks: t("widgetTasks"),
+    top3: t("widgetTop3"),
     "my-chores": t("widgetMyChores"),
     "home-chores": t("widgetHomeChores"),
     "chore-approvals": t("widgetChoreApprovals"),
@@ -988,6 +1000,7 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
     "weekly-points": t("widgetWeeklyPoints"),
     "points-leaderboard": t("widgetPointsLeaderboard"),
     "my-points": t("widgetMyPoints"),
+    "household-balance": t("widgetHouseholdBalance"),
     "personal-points": t("widgetPersonalPoints"),
     recipes: t("widgetRecipes"),
     shopping: t("widgetShopping"),
@@ -1095,6 +1108,36 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
         title: t("widgetFromHome", { widget: t("widgetHomeTasks"), home: isolate(home.name) }),
         sourceName: home.name,
         body: <TasksBody homeId={home.id} config={tasksConfig(widget)} formats={scope.formats} />,
+        unavailable: false,
+      };
+    }
+    case "top3": {
+      // Tasks of the Personal space, or of one Home the viewer belongs to now (as the tasks widget).
+      if (scope.kind === "home") {
+        return {
+          id: widget.id,
+          title: titles.top3,
+          sourceName: null,
+          body: <Top3Widget homeId={scope.home.id} />,
+          unavailable: false,
+        };
+      }
+      if (!widget.source) {
+        return {
+          id: widget.id,
+          title: titles.top3,
+          sourceName: null,
+          body: <Top3Widget homeId={null} />,
+          unavailable: false,
+        };
+      }
+      const home = scope.homes.find((candidate) => candidate.id === widget.source?.homeId);
+      if (!home) return unavailable;
+      return {
+        id: widget.id,
+        title: t("widgetFromHome", { widget: titles.top3, home: isolate(home.name) }),
+        sourceName: home.name,
+        body: <Top3Widget homeId={home.id} />,
         unavailable: false,
       };
     }
@@ -1533,6 +1576,7 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
     }
     case "weekly-points":
     case "points-leaderboard":
+    case "household-balance":
     case "my-points": {
       // Home-only, like chores: the Home's own dashboard, or one the viewer belongs to now.
       const home =
@@ -1556,6 +1600,15 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
             homeId={homeId}
             period={config.period === "default" ? null : config.period}
             count={config.count}
+          />
+        );
+      } else if (widget.type === "household-balance") {
+        const parsed = widgetRegistry["household-balance"].config.safeParse(widget.config);
+        body = (
+          <HouseholdBalanceWidget
+            homeId={homeId}
+            period={parsed.success ? parsed.data.period : "week"}
+            formats={scope.formats}
           />
         );
       } else {
@@ -1636,6 +1689,7 @@ function moduleHref(widget: DashboardWidget, scope: WidgetScope): string | null 
     case "notifications":
       return "/notifications";
     case "tasks":
+    case "top3":
       return tasksPath(homeId);
     case "my-chores":
     case "home-chores":

@@ -7,6 +7,7 @@ import type { Occurrence } from "@/calendar/shapes";
 import {
   daySpan,
   gridHours,
+  zonedMinutes,
   placeSpans,
   type DaySpan,
   type PlacedSpan,
@@ -37,7 +38,46 @@ export interface TimeGridProps {
   /** The all-day row of a day: all-day events, vacation bands, tasks and chores. */
   readonly allDay: (date: string) => ReactNode[];
   /** One block, placed by `style` (position and size within the day column). */
-  readonly block: (occurrence: Occurrence, date: string, style: CSSProperties) => ReactNode;
+  readonly block: (
+    occurrence: Occurrence,
+    date: string,
+    style: CSSProperties,
+    drag?: DragSpec,
+  ) => ReactNode;
+  /** Timed events may be dragged to another time or day (the server still checks each change). */
+  readonly canMove?: boolean;
+}
+
+/** What a draggable block needs to know about its place in the grid. */
+export interface DragSpec {
+  readonly startMinute: number;
+  readonly duration: number;
+  readonly gridMinutes: number;
+  readonly origin: number;
+}
+
+/** A single-day timed event in the grid's own timezone can be moved; anything else keeps its place. */
+function dragSpecOf(
+  occurrence: Occurrence,
+  timeZone: string,
+  gridMinutes: number,
+  origin: number,
+): DragSpec | undefined {
+  if (
+    occurrence.allDay ||
+    !occurrence.startsAt ||
+    !occurrence.endsAt ||
+    occurrence.workPeriod ||
+    occurrence.source !== "madeora" ||
+    occurrence.kind === "shared" ||
+    occurrence.from !== occurrence.to ||
+    occurrence.timezone !== timeZone
+  ) {
+    return undefined;
+  }
+  const startMinute = zonedMinutes(occurrence.startsAt, timeZone);
+  const duration = zonedMinutes(occurrence.endsAt, timeZone) - startMinute;
+  return duration > 0 ? { startMinute, duration, gridMinutes, origin } : undefined;
 }
 
 interface Placed {
@@ -77,6 +117,7 @@ export async function TimeGrid(props: TimeGridProps) {
   );
   const hours = Array.from({ length: endHour - startHour }, (_, index) => startHour + index);
   const origin = startHour * 60;
+  const gridMinutes = (endHour - startHour) * 60;
   const height = `${String((endHour - startHour) * HOUR_REM)}rem`;
   const template = {
     gridTemplateColumns: `3.5rem repeat(${String(dates.length)}, minmax(0, 1fr))`,
@@ -214,17 +255,29 @@ export async function TimeGrid(props: TimeGridProps) {
                 })}
                 {events.map(({ occurrence, span }, index) => {
                   const slot = placed[index] ?? { column: 0, columns: 1 };
-                  return props.block(occurrence, date, {
-                    top: rem(span.start - origin),
-                    height: rem(span.end - span.start),
-                    insetInlineStart: `${String((slot.column / slot.columns) * 100)}%`,
-                    width: `${String(100 / slot.columns)}%`,
-                  });
+                  return props.block(
+                    occurrence,
+                    date,
+                    {
+                      top: rem(span.start - origin),
+                      height: rem(span.end - span.start),
+                      insetInlineStart: `${String((slot.column / slot.columns) * 100)}%`,
+                      width: `${String(100 / slot.columns)}%`,
+                    },
+                    props.canMove
+                      ? dragSpecOf(occurrence, timeZone, gridMinutes, origin)
+                      : undefined,
+                  );
                 })}
               </ul>
             </div>
           ))}
         </div>
+        {props.canMove ? (
+          <p className="mt-2 text-helper text-fg-muted" data-testid="calendar-drag-hint">
+            {t("dragHint")}
+          </p>
+        ) : null}
       </div>
     </div>
   );

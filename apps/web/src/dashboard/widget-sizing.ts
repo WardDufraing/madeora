@@ -23,6 +23,7 @@ const scrollableTypes: ReadonlySet<WidgetType> = new Set<WidgetType>([
   "pet-care",
   "weekly-points",
   "points-leaderboard",
+  "household-balance",
   "ora",
 ]);
 

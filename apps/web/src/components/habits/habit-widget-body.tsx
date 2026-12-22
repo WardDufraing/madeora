@@ -13,11 +13,15 @@ import {
   type HabitList,
 } from "@/habits/api";
 import { completionRate, habitKeys, habitsPath } from "@/habits/format";
+import { habitLook } from "@/habits/looks";
 import { memberNames, type MemberOption } from "@/tasks/format";
 
-import { ProgressMeter, QuickAddButtons } from "./habit-progress";
+import { HabitLookWidget } from "./habit-look-widget";
+import { HabitCheckControl, HabitStateGlyph } from "./habit-check";
+import { OnceStatus } from "./habit-row";
+import { isNumeric, NumericToday, ProgressMeter, QuickAddButtons } from "./habit-progress";
 import { WidgetLayout, WidgetPinned, WidgetScroll } from "@/components/dashboard/widget-layout";
-import { HabitToday, HabitWeekProgress } from "./habit-today";
+import { HabitWeekProgress } from "./habit-today";
 import { useNumericTexts } from "./use-numeric-texts";
 import { useHabitTexts } from "./use-habit-texts";
 
@@ -54,34 +58,74 @@ export function HabitsWidgetBody({
     (habit) => habit.status === "active" || habit.status === "paused",
   );
   const shown = habits.slice(0, count);
+  const due = shown.filter((habit) => habit.status === "active");
+  const doneCount = due.filter((habit) =>
+    isNumeric(habit) ? (habit.progress?.met ?? false) : habit.todayCheckin?.status === "active",
+  ).length;
   return (
     <WidgetLayout data-testid="habits-widget">
+      {due.length > 0 ? (
+        <WidgetPinned>
+          <p className="text-end text-helper text-fg-muted" data-testid="habits-widget-count">
+            {t("widgetDoneCount", { done: doneCount, total: due.length })}
+          </p>
+        </WidgetPinned>
+      ) : null}
       <WidgetScroll>
         {shown.length === 0 ? (
           <p className="text-body text-fg-muted">{t("widgetNoHabits")}</p>
         ) : (
-          <ul className="flex flex-col gap-3">
-            {shown.map((habit) => (
-              <li
-                key={habit.id}
-                className="flex flex-col gap-1 border-b border-line pb-3 last:border-0"
-              >
-                <Link
-                  href={habitsPath(homeId, habit.id)}
-                  className="text-body font-medium text-fg underline-offset-4 hover:underline"
+          <ul className="flex flex-col">
+            {shown.map((habit) => {
+              const numeric = isNumeric(habit);
+              const live = habit.status === "active" || habit.status === "paused";
+              const done = numeric
+                ? (habit.progress?.met ?? false)
+                : habit.todayCheckin?.status === "active";
+              return (
+                <li
+                  key={habit.id}
+                  className="flex items-start gap-3 border-b border-line py-2 last:border-0"
+                  data-done={done ? "true" : "false"}
                 >
-                  <bdi>{habit.name}</bdi>
-                </Link>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-helper text-fg-muted">
-                  <HabitWeekProgress habit={habit} dots />
-                  <span>
-                    {texts.streak(habit.streak)}
-                    {habit.status === "paused" ? ` · ${texts.status(habit)}` : ""}
-                  </span>
-                </div>
-                <HabitToday habit={habit} names={names} source="widget" compact />
-              </li>
-            ))}
+                  {live && !numeric ? (
+                    <HabitCheckControl habit={habit} />
+                  ) : (
+                    <HabitStateGlyph done={done} />
+                  )}
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <div className="flex items-center justify-between gap-3">
+                      <Link
+                        href={habitsPath(homeId, habit.id)}
+                        className="min-w-0 text-body font-medium text-fg [overflow-wrap:anywhere] underline-offset-4 hover:underline"
+                      >
+                        <bdi>{habit.name}</bdi>
+                      </Link>
+                      <span className="flex shrink-0 items-center gap-2 text-helper text-fg-muted">
+                        <HabitWeekProgress habit={habit} dots />
+                        <span title={texts.streak(habit.streak)}>
+                          <span className="sr-only">{texts.streak(habit.streak)}</span>
+                          <span aria-hidden="true">
+                            {t("widgetStreakShort", {
+                              count: habit.streak.current,
+                              unit: habit.streak.unit ?? "occurrences",
+                            })}
+                          </span>
+                        </span>
+                      </span>
+                    </div>
+                    {habit.status === "paused" ? (
+                      <p className="text-helper text-fg-muted">{texts.status(habit)}</p>
+                    ) : null}
+                    {live && numeric ? (
+                      <NumericToday habit={habit} source="widget" compact />
+                    ) : live ? (
+                      <OnceStatus habit={habit} names={names} />
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </WidgetScroll>
@@ -154,6 +198,11 @@ export function HabitProgressWidgetBody({ initialHabit }: { readonly initialHabi
   });
   const habit = query.data.habit;
   const may = habit.access !== "view" && habit.contributionBlock === null;
+  const look = habitLook(habit.tracking);
+  // Water and reading have their own picture; the rest keep the plain meter.
+  if (look !== "plain" && habit.status !== "ended" && habit.status !== "archived") {
+    return <HabitLookWidget habit={habit} look={look} />;
+  }
   return (
     <div className="flex flex-col gap-2" data-testid="habit-progress-widget">
       <p className="text-body font-medium text-fg">
