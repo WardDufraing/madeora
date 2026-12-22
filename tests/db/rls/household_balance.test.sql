@@ -89,10 +89,8 @@ select tests.assert_denied($$select public.get_household_balance(tests.i('home-a
 -- Not for children ------------------------------------------------------------------------------------
 
 select tests.act_as('carol');
-select tests.assert_true(
-  not (public.get_household_balance(tests.i('home-a')) ->> 'visible')::boolean
-  and jsonb_array_length(public.get_household_balance(tests.i('home-a')) -> 'members') = 0,
-  'A child gets no chart and no numbers');
+select tests.assert_denied($$select public.get_household_balance(tests.i('home-a'))$$,
+  'A child (no confirmed email) gets no chart and no numbers', '42501');
 
 -- Cross-Home ----------------------------------------------------------------------------------------------
 
@@ -103,8 +101,6 @@ select tests.assert_true(
   jsonb_array_length(public.get_household_balance(tests.i('home-b')) -> 'members') = 1
   and tests.count_of(public.get_household_balance(tests.i('home-b')), 'm-alice-a') = -1,
   'Another Home lists only its own adults');
-select tests.act_as_anon();
-select tests.assert_denied($$select public.get_household_balance(tests.i('home-a'))$$, 'Nobody signed out sees it');
 
 -- Opting out -----------------------------------------------------------------------------------------------
 
@@ -115,3 +111,7 @@ select tests.act_as('alice');
 select tests.assert_true(
   tests.count_of(public.get_household_balance(tests.i('home-a')), 'm-gus-a') = -1,
   'An adult who opted out of comparisons is not listed');
+
+-- Signed out ----------------------------------------------------------------------------------------------
+select tests.act_as_anon();
+select tests.assert_denied($$select public.get_household_balance(tests.i('home-a'))$$, 'Nobody signed out sees it');
