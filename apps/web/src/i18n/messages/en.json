@@ -6574,6 +6574,7 @@
     "more": "+{count} more",
     "allDay": "All day",
     "gridLabel": "Time grid, {range}",
+    "dragHint": "Drag an event to move it to another time or day. Press Enter on it to change it with the keyboard.",
     "allDayContinues": "Continues",
     "timeRange": "{start} – {end}",
     "timeFrom": "From {start}",
