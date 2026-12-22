@@ -110,3 +110,23 @@ export function gridHours(spans: readonly DaySpan[]): { startHour: number; endHo
   }
   return { startHour, endHour };
 }
+
+/** A dragged block snaps to this many minutes. */
+export const SNAP_MINUTES = 15;
+
+/**
+ * Where a dragged single-day block starts: the pointer's minute (since local midnight) minus where
+ * in the block it was grabbed, snapped to {@link SNAP_MINUTES} and kept inside the day.
+ */
+export function movedStart(pointerMinute: number, grabMinutes: number, duration: number): number {
+  const snapped = Math.round((pointerMinute - grabMinutes) / SNAP_MINUTES) * SNAP_MINUTES;
+  const latest = Math.floor((DAY_MINUTES - 1 - duration) / SNAP_MINUTES) * SNAP_MINUTES;
+  return Math.min(Math.max(snapped, 0), Math.max(0, latest));
+}
+
+/** "09:30" for 570 minutes since midnight. */
+export function timeOfDay(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return `${String(hours).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
+}

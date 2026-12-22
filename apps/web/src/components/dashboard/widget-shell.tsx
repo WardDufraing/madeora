@@ -134,6 +134,12 @@ export function WidgetShell({
       compact={entry.type === "mini-ring"}
       square={entry.type === "mini-ring"}
       bare={isTitleless(entry)}
+      // The one soft accent glow on the dashboard (owner-approved exception, 2026-12-22): the Multi ring.
+      className={
+        entry.type === "multi-ring"
+          ? "border-accent-edge shadow-[0_0_28px_-6px_color-mix(in_srgb,var(--color-accent)_45%,transparent)]"
+          : undefined
+      }
       icon={moduleIcon(entry.type)}
       titleHref={entry.unavailable ? null : entry.href}
       revealActions
