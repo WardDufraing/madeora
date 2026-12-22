@@ -61,15 +61,20 @@ export async function personalToday(): Promise<string> {
   return isoDate(new Date(), zone.timeZone);
 }
 
-/** How many tasks of the context were completed today (a Home's own day; the person's for Personal). */
-export async function countTasksDoneToday(homeId: string | null): Promise<Read<number>> {
+/**
+ * How many tasks of the context were completed on each of the last seven days, oldest first and
+ * today last (a Home's own days; the person's for Personal). Only counts, never tasks.
+ */
+export async function countTasksDoneByDay(homeId: string | null): Promise<Read<number[]>> {
   const supabase = await createSupabaseServerClient();
   const zone = await getEffectiveTimeZone();
-  const { data, error } = await supabase.rpc("count_tasks_done_today", {
+  const { data, error } = await supabase.rpc("count_tasks_done_by_day", {
     ...homeArg(homeId),
     ...(homeId ? {} : { p_timezone: zone.timeZone }),
+    p_days: 7,
   });
-  if (error) return failed("tasks.done_today_failed", error);
+  if (error) return failed("tasks.done_by_day_failed", error);
+  if (data.length !== 7) return { status: "unavailable" };
   return { status: "ok", value: data };
 }
 
