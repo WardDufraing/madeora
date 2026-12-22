@@ -20,3 +20,5 @@ Scope: visual only. Madeora's card already matched the reel (radius 20, 1px bord
 ## Update 2026-12-22: inline actions built (PR #242)
 
 Undo after tick/check and a task add line are in the tasks and shopping tiles; chores have no Undo (points, no undo endpoint). Visual baselines regenerated on CI.
+
+Baselines regenerated again after merging main (#235).
