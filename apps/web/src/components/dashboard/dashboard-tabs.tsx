@@ -16,6 +16,7 @@ export function DashboardTabs({
   readonly active: DashboardTab;
 }) {
   const t = useTranslations("DashboardTabs");
+  const labels: { readonly [T in DashboardTab]: string } = { today: t("today"), week: t("week") };
   return (
     <nav aria-label={t("label")} className="mb-6 flex justify-center" data-testid="dashboard-tabs">
       <ul className="m-0 flex list-none gap-1 rounded-full border border-border bg-surface-sunken p-1">
@@ -32,7 +33,7 @@ export function DashboardTabs({
                   : "text-fg hover:bg-accent-subtle forced-colors:border forced-colors:border-[CanvasText]",
               )}
             >
-              {t(tab)}
+              {labels[tab]}
             </Link>
           </li>
         ))}

@@ -208,7 +208,8 @@ function WeekItem({
   readonly onMove: (date: string) => void;
 }) {
   const t = useTranslations("DashboardWeek");
-  const kind = t(`kind.${item.kind}`);
+  const kinds = { event: t("kind.event"), task: t("kind.task"), chore: t("kind.chore") };
+  const kind = kinds[item.kind];
   const state = item.done ? t("done") : item.overdue ? t("overdue") : null;
   return (
     <li aria-busy={busy} data-testid={`week-item-${item.key}`}>
