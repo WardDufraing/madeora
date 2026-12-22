@@ -706,9 +706,9 @@ select tests.assert_true(
   pg_catalog.jsonb_array_length(public.get_my_chore_activity_by_day(tests.i('home-a'), 3) -> 'points') = 3,
   'The length follows p_days');
 select tests.assert_denied($$select public.get_my_chore_activity_by_day(tests.i('home-a'), 15)$$,
-  'More than 14 days is refused');
+  'More than 14 days is refused', '22023');
 select tests.assert_denied($$select public.get_my_chore_activity_by_day(tests.i('home-a'), 0)$$,
-  'Fewer than one day is refused');
+  'Fewer than one day is refused', '22023');
 select tests.assert_denied($$select public.get_my_chore_activity_by_day(tests.i('home-b'))$$,
   'A Home she is not in does not answer');
 select tests.act_as_anon();
