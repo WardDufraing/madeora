@@ -379,7 +379,7 @@ describe("DashboardBoard edit mode", () => {
     // Home (S27), Habits and Habit insights of a Home (S28), Habit progress of a Home (S29), and
     // Goals and Goal progress of a Home (S30), Progress, Mini ring and Multi ring of a Home (UX9), Pet care (S31), Upcoming events of a Home (S32), and
     // Photos of a Home (S36).
-    expect(within(catalogue).getAllByText(/Join or create a Home/)).toHaveLength(25);
+    expect(within(catalogue).getAllByText(/Join or create a Home/)).toHaveLength(26);
     // Never an action the person cannot perform (decision 7): the reason instead of Add.
     expect(within(catalogue).queryByRole("button", { name: "Add My Chores" })).toBeNull();
     expect(within(catalogue).queryByRole("button", { name: "Add Home members" })).toBeNull();
