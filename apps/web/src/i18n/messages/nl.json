@@ -5637,7 +5637,13 @@
     "discardTitle": "Deze gewoonte weggooien?",
     "discardMessage": "Je wijzigingen zijn niet opgeslagen.",
     "discard": "Weggooien",
-    "keepEditing": "Verder bewerken"
+    "keepEditing": "Verder bewerken",
+    "widgetDoneCount": "{done}/{total} vandaag",
+    "widgetStreakShort": "{count}{unit, select, weeks {w} other {d}}",
+    "suggestionsTitle": "Kant-en-klare gewoontes",
+    "suggestionsHint": "Uit totdat je ze toevoegt. Elke heeft een eigen widget voor het dashboard.",
+    "suggestionAddLabel": "Toevoegen",
+    "suggestionAdd": "Voeg de gewoonte {habit} toe"
   },
   "HabitsNumeric": {
     "unitGlassOne": "glas",
@@ -5790,7 +5796,8 @@
     "periodRange": "{from} – {to}",
     "soFar": "tot nu toe",
     "periodNoDays": "Geen dagen waarop het kon",
-    "segmentText": "Totaal {total} · gemiddeld {average} per dag waarop het kon · doel gehaald op {met} van {eligible} dagen"
+    "segmentText": "Totaal {total} · gemiddeld {average} per dag waarop het kon · doel gehaald op {met} van {eligible} dagen",
+    "lookTakeBack": "Haal de laatst toegevoegde hoeveelheid bij {habit} terug"
   },
   "Goals": {
     "personalTitle": "Doelen",
