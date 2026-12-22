@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 
 import type { HomePermissionProjection } from "@madeora/domain/permissions";
@@ -77,6 +77,14 @@ vi.mock("@/chores/widget-data", () => ({
     return Promise.resolve(state.chores ?? emptyChores());
   },
   loadChoreApprovalsWidget: () => Promise.resolve(state.approvals),
+}));
+type ActivityRead =
+  { status: "unavailable" } | { status: "ok"; value: { completed: number[]; points: number[] } };
+const activity = vi.hoisted((): { value: ActivityRead } => ({
+  value: { status: "unavailable" },
+}));
+vi.mock("@/points/data", () => ({
+  getMyChoreActivity: () => Promise.resolve(activity.value),
 }));
 vi.mock("@/calendar/data", () => ({
   readUpcoming: () =>
@@ -662,6 +670,24 @@ describe("chore widgets", () => {
     expect(within(region).getByText("Showing 1 of 3")).toBeInTheDocument();
     expect(state.choreCalls[0]).toMatchObject({ homeId: HOME_ID, kind: "my-chores" });
     expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("draws my last seven days of completed chores, only on my own chores widget", async () => {
+    activity.value = {
+      status: "ok",
+      value: { completed: [0, 1, 0, 2, 0, 0, 3], points: [0, 5, 0, 10, 0, 0, 15] },
+    };
+    state.chores = { ...emptyChores(), rows: [choreRow()], total: 1 };
+    await show(await renderWidgets(withChoreWidget("my-chores"), homeScope()));
+    expect(
+      screen.getByRole("img", {
+        name: "Chores completed by you per day, last 7 days, today last: 0, 1, 0, 2, 0, 0, 3",
+      }),
+    ).toBeInTheDocument();
+    cleanup();
+    await show(await renderWidgets(withChoreWidget("home-chores"), homeScope()));
+    expect(screen.queryByRole("img", { name: /Chores completed by you/ })).toBeNull();
+    activity.value = { status: "unavailable" };
   });
 
   it("offers no quick complete for another member's chore or one with required steps", async () => {
