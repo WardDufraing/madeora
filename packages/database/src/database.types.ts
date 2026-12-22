@@ -4737,7 +4737,9 @@ export type Database = {
       };
       set_task_focus: {
         Args: { p_pinned: boolean; p_task_id: string; p_timezone?: string };
-        Returns: { outcome: string }[];
+        Returns: {
+          outcome: string;
+        }[];
       };
       set_task_reminder: {
         Args: {
