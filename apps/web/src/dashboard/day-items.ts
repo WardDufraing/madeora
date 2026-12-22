@@ -12,6 +12,12 @@ import { addDays, daysBetween } from "@/tasks/calendar";
  */
 
 export type DayItemMove =
+  | {
+      readonly kind: "event";
+      readonly id: string;
+      /** A repeating event's occurrence date; null for a single event. */
+      readonly on: string | null;
+    }
   | { readonly kind: "task"; readonly id: string; readonly revision: number }
   | { readonly kind: "chore"; readonly id: string; readonly revision: number };
 
@@ -56,7 +62,13 @@ export function eventItems(
         done: false,
         overdue: false,
         href: hrefOf(occurrence),
-        move: null,
+        // One day, a Madeora event in sync: moving it keeps its times (the server decides who may).
+        move:
+          occurrence.source === "madeora" &&
+          occurrence.googleState === null &&
+          occurrence.from === occurrence.to
+            ? { kind: "event", id: occurrence.eventId, on: occurrence.on }
+            : null,
       });
     }
   }

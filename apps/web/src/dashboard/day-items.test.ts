@@ -107,6 +107,7 @@ describe("event items", () => {
   it("puts a multi-day event on each day inside the window only", () => {
     const items = eventItems([occurrence({})], "2026-12-22", "2026-12-28", "UTC", () => "/e");
     expect(items.map((item) => item.date)).toEqual(["2026-12-22", "2026-12-23"]);
+    // A multi-day event is not moved from here.
     expect(items.every((item) => item.move === null && item.startMinutes === null)).toBe(true);
   });
 
@@ -123,5 +124,21 @@ describe("event items", () => {
     expect(
       eventItems([{ ...timed, workPeriod: true }], "2026-12-22", "2026-12-28", "UTC", () => "/e"),
     ).toEqual([]);
+  });
+
+  it("lets a single-day Madeora event move, but not a Google one or one still syncing", () => {
+    const single = { from: "2026-12-22", to: "2026-12-22" };
+    const move = (over: Partial<Occurrence>) =>
+      eventItems(
+        [occurrence({ ...single, source: "madeora", googleState: null, ...over })],
+        "2026-12-22",
+        "2026-12-28",
+        "UTC",
+        () => "/e",
+      )[0]?.move;
+    expect(move({})).toEqual({ kind: "event", id: "e1", on: null });
+    expect(move({ on: "2026-12-22" })).toEqual({ kind: "event", id: "e1", on: "2026-12-22" });
+    expect(move({ source: "google" })).toBeNull();
+    expect(move({ googleState: "saving" })).toBeNull();
   });
 });

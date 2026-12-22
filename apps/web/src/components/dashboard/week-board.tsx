@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { CalendarRequestError } from "@/calendar/api";
+import { moveEventToDate } from "@/calendar/move-event";
 import { CHORE_BULK_ENDPOINT, ChoreRequestError, sendChoreRequest } from "@/chores/api";
 import type { BulkResponse } from "@/chores/api";
 import { cx } from "@/components/ui/cx";
@@ -34,8 +36,7 @@ type Notice = { readonly tone: "info" | "error"; readonly text: string } | null;
  * The week timeline: a column per day with events, tasks and chores. Tasks and chores the person
  * may move can be dragged to another day, or moved with the "Move to" menu, which is the keyboard
  * and touch alternative to dragging. A move shows at once and is undone, with a message, when the
- * server refuses it (the database decides who may and rejects a stale change). Events open on
- * their page; they are not moved here.
+ * server refuses it (the database decides who may and rejects a stale change). A single-day event moves the same way.
  */
 export function WeekBoard({ days, items: initial, times, homeId }: WeekBoardProps) {
   const t = useTranslations("DashboardWeek");
@@ -62,7 +63,13 @@ export function WeekBoard({ days, items: initial, times, homeId }: WeekBoardProp
     setNotice(null);
     setItems(items.map((entry) => (entry.key === item.key ? { ...entry, date } : entry)));
     try {
-      if (target.kind === "task") {
+      if (target.kind === "event") {
+        await moveEventToDate(
+          { eventId: target.id, title: item.title, on: target.on, date: item.date },
+          homeId,
+          date,
+        );
+      } else if (target.kind === "task") {
         await sendTaskRequest("PUT", `${TASKS_ENDPOINT}/${target.id}/due-date`, {
           expectedRevision: target.revision,
           dueDate: date,
@@ -92,8 +99,9 @@ export function WeekBoard({ days, items: initial, times, homeId }: WeekBoardProp
     } catch (failure) {
       setItems(before);
       const stale =
-        (failure instanceof TaskRequestError || failure instanceof ChoreRequestError) &&
-        failure.failure === "conflict";
+        ((failure instanceof TaskRequestError || failure instanceof ChoreRequestError) &&
+          failure.failure === "conflict") ||
+        (failure instanceof CalendarRequestError && failure.failure === "stale");
       setNotice({ tone: "error", text: stale ? t("moveConflict") : t("moveFailed") });
     } finally {
       setBusy(null);
