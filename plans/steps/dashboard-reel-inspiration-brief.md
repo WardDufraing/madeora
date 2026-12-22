@@ -1,7 +1,9 @@
-
 ---
+
 ## 1a build notes (feat/dashboard-card-styling)
+
 Scope: visual only. Madeora's card already matched the reel (radius 20, 1px border, padding 24/20), so no card change.
+
 - Widget header: module icon now sits in a small accent-tinted chip (`bg-accent-subtle text-accent-fg`).
 - `WidgetStat`: bigger numeral (text-4xl) plus optional muted `unit` and `/total`.
 - New `ui/mini-visual.tsx`: `MiniProgressBar`, `MiniDots`, `MiniBars` (role="img" + text label, accent/neutral tokens).
