@@ -43,6 +43,9 @@ create function tests.count_of(p_balance jsonb, p_member text) returns integer
   select coalesce((select (m ->> 'completed')::integer from jsonb_array_elements(p_balance -> 'members') m
     where m ->> 'member' = tests.i(p_member)::text), -1); $$;
 
+grant execute on function tests.i(text), tests.today_a(), tests.occ(text),
+  tests.count_of(jsonb, text) to authenticated, anon, service_role;
+
 select tests.act_as('alice');
 select tests.assert_true(
   (select outcome = 'created' from public.create_chore(tests.i('c1'), tests.i('home-a'), 'Dishes',
