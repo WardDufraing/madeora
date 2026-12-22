@@ -17,6 +17,7 @@ export const widgetPreviewShape = {
   "home-vacation": "calendar",
   "weekly-points": "progress",
   "points-leaderboard": "people",
+  top3: "list",
   "my-points": "progress",
   "household-balance": "progress",
   "personal-points": "progress",

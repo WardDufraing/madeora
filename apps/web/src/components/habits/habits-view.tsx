@@ -23,6 +23,7 @@ import { memberNames, type MemberOption } from "@/tasks/format";
 
 import { HabitFormDialog } from "./habit-form-dialog";
 import { HabitRow } from "./habit-row";
+import { HabitSuggestions } from "./habit-suggestions";
 import { HabitSummaryBand } from "./habit-summary";
 import { HabitTrends } from "./habit-trends";
 import { useHabitMutation } from "./use-habit-mutation";
@@ -224,6 +225,15 @@ export function HabitsView({
           ))}
         </ul>
       )}
+      {view === "active" && !query && list.access === "manage" ? (
+        <HabitSuggestions
+          habits={list.habits}
+          homeId={homeId}
+          today={today}
+          weekStart={weekStart}
+          timeZone={timeZone}
+        />
+      ) : null}
       <HabitSettings homeId={homeId} list={list} />
       {creating ? (
         <HabitFormDialog

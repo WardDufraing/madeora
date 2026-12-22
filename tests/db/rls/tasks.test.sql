@@ -735,3 +735,88 @@ select tests.assert_true(public.count_tasks_done_today(null, 'Not/AZone') = 0,
   'An unknown time zone counts UTC days and fails nothing');
 select tests.act_as_anon();
 select tests.assert_denied($$select public.count_tasks_done_today()$$, 'Nobody signed out counts');
+
+-- Top 3 for today -------------------------------------------------------------------------------
+
+select tests.act_as('carol');
+insert into ids select n, gen_random_uuid() from unnest(array['f1', 'f2', 'f3', 'f4']) as n;
+select tests.assert_true(
+  (select count(*) = 0 from public.list_task_focus()), 'Nothing is pinned at first');
+select tests.assert_true(
+  (select outcome = 'created' from public.create_task(tests.i('f1'), tests.i('l-carol'), 'Focus one',
+    null, null, null, null)), 'Carol creates four tasks to focus on');
+select tests.assert_true(
+  (select outcome = 'created' from public.create_task(tests.i('f2'), tests.i('l-carol'), 'Focus two',
+    null, null, null, null)), 'Two');
+select tests.assert_true(
+  (select outcome = 'created' from public.create_task(tests.i('f3'), tests.i('l-carol'), 'Focus three',
+    null, null, null, null)), 'Three');
+select tests.assert_true(
+  (select outcome = 'created' from public.create_task(tests.i('f4'), tests.i('l-carol'), 'Focus four',
+    null, null, null, null)), 'Four');
+select tests.assert_true(
+  (select outcome = 'saved' from public.set_task_focus(tests.i('f1'), true, 'Europe/Brussels')),
+  'She pins one');
+select tests.assert_true(
+  (select outcome = 'exists' from public.set_task_focus(tests.i('f1'), true, 'Europe/Brussels')),
+  'Pinning it again changes nothing');
+select tests.assert_true(
+  (select outcome = 'saved' from public.set_task_focus(tests.i('f2'), true, 'Europe/Brussels')),
+  'Two');
+select tests.assert_true(
+  (select outcome = 'saved' from public.set_task_focus(tests.i('f3'), true, 'Europe/Brussels')),
+  'Three');
+select tests.assert_true(
+  (select outcome = 'limit_reached' from public.set_task_focus(tests.i('f4'), true, 'Europe/Brussels')),
+  'A fourth is refused');
+select tests.assert_true(
+  (select count(*) = 3 from public.list_task_focus(null, 'Europe/Brussels')),
+  'She reads her three');
+select tests.assert_true(
+  (select outcome = 'completed' from public.set_task_completion(tests.i('f1'), true)),
+  'Finishing a focus task');
+select tests.assert_true(
+  (select count(*) = 1 from public.list_task_focus(null, 'Europe/Brussels') where completed),
+  'It stays on the list, ticked');
+select tests.assert_true(
+  (select outcome = 'limit_reached' from public.set_task_focus(tests.i('f4'), true, 'Europe/Brussels')),
+  'And still holds its place that day');
+select tests.assert_true(
+  (select outcome = 'saved' from public.set_task_focus(tests.i('f2'), false, 'Europe/Brussels')),
+  'Unpinning frees a place');
+select tests.assert_true(
+  (select outcome = 'saved' from public.set_task_focus(tests.i('f2'), false, 'Europe/Brussels')),
+  'Unpinning what is not pinned is fine');
+select tests.assert_true(
+  (select outcome = 'task_completed' from public.set_task_focus(tests.i('f1'), true, 'Europe/Brussels')),
+  'A finished task cannot be pinned');
+select tests.assert_true(
+  (select outcome = 'saved' from public.set_task_focus(tests.i('f4'), true, 'Europe/Brussels')),
+  'The freed place takes another');
+select tests.act_as('alice');
+select tests.assert_true(
+  (select count(*) = 0 from public.list_task_focus(null, 'Europe/Brussels')),
+  'Nobody else sees her pins');
+select tests.assert_true(
+  (select outcome = 'not_found' from public.set_task_focus(tests.i('f2'), true, 'Europe/Brussels')),
+  'Nor pins her task');
+select tests.assert_denied($$select * from public.list_task_focus(tests.i('home-b'))$$,
+  'Nor reads a Home she is not in');
+select tests.assert_denied('select * from private.task_focus', 'The table is closed to the API');
+select tests.act_as_anon();
+select tests.assert_denied($$select * from public.list_task_focus()$$, 'Nobody signed out reads pins');
+
+-- A pin of a task that was deleted holds no place and can always be removed.
+select tests.act_as('carol');
+select tests.assert_true(
+  (select count(*) = 3 from public.list_task_focus(null, 'Europe/Brussels')), 'Three pins again');
+select tests.assert_true(
+  (select outcome = 'deleted' from public.delete_task(tests.i('f3'))), 'She deletes a pinned task');
+select tests.assert_true(
+  (select count(*) = 2 from public.list_task_focus(null, 'Europe/Brussels')), 'It leaves her list');
+select tests.assert_true(
+  (select outcome = 'saved' from public.set_task_focus(tests.i('f2'), true, 'Europe/Brussels')),
+  'And no longer holds a place');
+select tests.assert_true(
+  (select outcome = 'saved' from public.set_task_focus(tests.i('f3'), false, 'Europe/Brussels')),
+  'Its stale pin can still be removed');

@@ -38,6 +38,7 @@ import { messageKeyFor } from "@/components/notifications/notification-list";
 import { MemberAvatar } from "@/components/members/member-avatar";
 import { CompactTaskList } from "@/components/tasks/compact-task-list";
 import { LabelChip } from "@/components/tasks/label-chip";
+import { Top3Widget } from "@/components/tasks/top3-widget";
 import {
   advanceChores,
   getChoreContext,
@@ -981,6 +982,7 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
     notifications: t("widgetNotifications"),
     "home-members": t("widgetHomeMembers"),
     tasks: t("widgetTasks"),
+    top3: t("widgetTop3"),
     "my-chores": t("widgetMyChores"),
     "home-chores": t("widgetHomeChores"),
     "chore-approvals": t("widgetChoreApprovals"),
@@ -1097,6 +1099,36 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
         title: t("widgetFromHome", { widget: t("widgetHomeTasks"), home: isolate(home.name) }),
         sourceName: home.name,
         body: <TasksBody homeId={home.id} config={tasksConfig(widget)} formats={scope.formats} />,
+        unavailable: false,
+      };
+    }
+    case "top3": {
+      // Tasks of the Personal space, or of one Home the viewer belongs to now (as the tasks widget).
+      if (scope.kind === "home") {
+        return {
+          id: widget.id,
+          title: titles.top3,
+          sourceName: null,
+          body: <Top3Widget homeId={scope.home.id} />,
+          unavailable: false,
+        };
+      }
+      if (!widget.source) {
+        return {
+          id: widget.id,
+          title: titles.top3,
+          sourceName: null,
+          body: <Top3Widget homeId={null} />,
+          unavailable: false,
+        };
+      }
+      const home = scope.homes.find((candidate) => candidate.id === widget.source?.homeId);
+      if (!home) return unavailable;
+      return {
+        id: widget.id,
+        title: t("widgetFromHome", { widget: titles.top3, home: isolate(home.name) }),
+        sourceName: home.name,
+        body: <Top3Widget homeId={home.id} />,
         unavailable: false,
       };
     }
@@ -1648,6 +1680,7 @@ function moduleHref(widget: DashboardWidget, scope: WidgetScope): string | null 
     case "notifications":
       return "/notifications";
     case "tasks":
+    case "top3":
       return tasksPath(homeId);
     case "my-chores":
     case "home-chores":

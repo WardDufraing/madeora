@@ -3462,6 +3462,17 @@ export type Database = {
           total_count: number;
         }[];
       };
+      list_task_focus: {
+        Args: { p_home_id?: string; p_timezone?: string };
+        Returns: {
+          can_complete: boolean;
+          completed: boolean;
+          due_date: string;
+          priority: string;
+          task_id: string;
+          title: string;
+        }[];
+      };
       list_task_labels: {
         Args: { p_home_id?: string };
         Returns: {
@@ -4722,6 +4733,12 @@ export type Database = {
           completed_at: string;
           completed_by_me: boolean;
           completed_by_member: string;
+          outcome: string;
+        }[];
+      };
+      set_task_focus: {
+        Args: { p_pinned: boolean; p_task_id: string; p_timezone?: string };
+        Returns: {
           outcome: string;
         }[];
       };
