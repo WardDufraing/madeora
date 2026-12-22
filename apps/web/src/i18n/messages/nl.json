@@ -9313,6 +9313,34 @@
     "retry": "Opnieuw proberen",
     "offline": "Je bent offline. Sommige dingen werken mogelijk pas weer als je verbinding terug is."
   },
+  "DashboardTabs": {
+    "label": "Dashboardweergaven",
+    "today": "Vandaag",
+    "week": "Week"
+  },
+  "DashboardWeek": {
+    "label": "Weekoverzicht",
+    "loadFailedTitle": "De week kon niet worden geladen",
+    "loadFailed": "Probeer het zo opnieuw.",
+    "previous": "Vorige week",
+    "thisWeek": "Deze week",
+    "next": "Volgende week",
+    "empty": "Niets gepland",
+    "hint": "Sleep een taak of klus naar een andere dag, of gebruik het menu Verplaats naar.",
+    "moveTo": "Verplaats naar",
+    "moveLabel": "Verplaats {title} naar een andere dag",
+    "chooseDay": "Kies een dag…",
+    "moved": "{title} verplaatst naar {day}.",
+    "moveFailed": "Dat kon niet worden verplaatst. Er is niets gewijzigd.",
+    "moveConflict": "Dit is elders gewijzigd. Laad de week opnieuw en probeer het nog eens.",
+    "done": "klaar",
+    "overdue": "te laat",
+    "kind": {
+      "event": "Afspraak",
+      "task": "Taak",
+      "chore": "Klus"
+    }
+  },
   "QuickActions": {
     "undo": "Ongedaan maken",
     "taskDone": "{task} klaar.",
