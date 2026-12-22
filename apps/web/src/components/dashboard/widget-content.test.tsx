@@ -145,6 +145,7 @@ function emptyTasks(): TaskWidgetData {
     filtered: false,
     dueToday: null,
     doneToday: null,
+    doneByDay: null,
   };
 }
 function taskRow(overrides: Partial<TaskRow> = {}): TaskRow {
@@ -522,6 +523,21 @@ describe("tasks widgets", () => {
     expect(screen.getByTestId("task-widget-done-today")).toHaveTextContent(
       "2 tasks completed today",
     );
+  });
+
+  it("shows the last seven days as a small chart with a text equivalent", async () => {
+    state.tasks = {
+      ...emptyTasks(),
+      page: { tasks: [taskRow()], total: 7 },
+      doneToday: 3,
+      doneByDay: [0, 1, 0, 2, 0, 0, 3],
+    } as TaskWidgetData;
+    await show(await renderWidgets(personalStarterLayout, personalScope()));
+    expect(
+      screen.getByRole("img", {
+        name: "Tasks completed per day, last 7 days, today last: 0, 1, 0, 2, 0, 0, 3",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("shows no ring when no task is due today", async () => {

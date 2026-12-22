@@ -1431,6 +1431,10 @@ export type Database = {
         Returns: Json;
       };
       count_pending_join_requests: { Args: { p_home_id: string }; Returns: number };
+      count_tasks_done_by_day: {
+        Args: { p_days?: number; p_home_id?: string; p_timezone?: string };
+        Returns: number[];
+      };
       count_tasks_done_today: {
         Args: { p_home_id?: string; p_timezone?: string };
         Returns: number;
@@ -2473,6 +2477,7 @@ export type Database = {
       };
       get_home_vacation: { Args: { p_vacation_id: string }; Returns: Json };
       get_home_vacation_widget: { Args: { p_home_id: string }; Returns: Json };
+      get_household_balance: { Args: { p_home_id: string; p_period?: string }; Returns: Json };
       get_invitation_email: {
         Args: { p_invitation_id: string; p_send: number };
         Returns: {
@@ -3459,6 +3464,17 @@ export type Database = {
           id: string;
           revision: number;
           total_count: number;
+        }[];
+      };
+      list_task_focus: {
+        Args: { p_home_id?: string; p_timezone?: string };
+        Returns: {
+          can_complete: boolean;
+          completed: boolean;
+          due_date: string;
+          priority: string;
+          task_id: string;
+          title: string;
         }[];
       };
       list_task_labels: {
@@ -4721,6 +4737,12 @@ export type Database = {
           completed_at: string;
           completed_by_me: boolean;
           completed_by_member: string;
+          outcome: string;
+        }[];
+      };
+      set_task_focus: {
+        Args: { p_pinned: boolean; p_task_id: string; p_timezone?: string };
+        Returns: {
           outcome: string;
         }[];
       };

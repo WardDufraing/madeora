@@ -16,7 +16,7 @@ vi.mock("./data", () => ({
   listTaskMembers: () => Promise.resolve({ status: "ok", value: [] }),
   listTasks: calls.tasks,
   listTaskCalendar: calls.calendar,
-  countTasksDoneToday: calls.done,
+  countTasksDoneByDay: calls.done,
 }));
 
 import { loadTaskWidget } from "./widget-data";
@@ -45,7 +45,7 @@ describe("loadTaskWidget: tasks due today", () => {
   beforeEach(() => {
     calls.tasks.mockReset().mockResolvedValue({ status: "ok", value: { tasks: [], total: 0 } });
     calls.calendar.mockReset();
-    calls.done.mockReset().mockResolvedValue({ status: "ok", value: 0 });
+    calls.done.mockReset().mockResolvedValue({ status: "ok", value: [0, 0, 0, 0, 0, 0, 0] });
   });
 
   it("counts only today's due tasks, and how many are done", async () => {
@@ -92,14 +92,23 @@ describe("loadTaskWidget: tasks due today", () => {
     expect(calls.calendar).not.toHaveBeenCalled();
   });
 
-  it("adds the number of tasks completed today only when some are and the widget is unfiltered", async () => {
+  it("adds the last seven days of completions only when some happened and the widget is unfiltered", async () => {
     calls.calendar.mockResolvedValue({ status: "unavailable" });
-    calls.done.mockResolvedValue({ status: "ok", value: 3 });
-    expect(await loadTaskWidget(null, config)).toMatchObject({ doneToday: 3 });
-    calls.done.mockResolvedValue({ status: "ok", value: 0 });
-    expect(await loadTaskWidget(null, config)).toMatchObject({ doneToday: null });
+    calls.done.mockResolvedValue({ status: "ok", value: [0, 1, 0, 2, 0, 0, 3] });
+    expect(await loadTaskWidget(null, config)).toMatchObject({
+      doneToday: 3,
+      doneByDay: [0, 1, 0, 2, 0, 0, 3],
+    });
+    // Done earlier in the week but nothing today: the chart shows, the "today" line does not.
+    calls.done.mockResolvedValue({ status: "ok", value: [2, 0, 0, 0, 0, 0, 0] });
+    expect(await loadTaskWidget(null, config)).toMatchObject({
+      doneToday: null,
+      doneByDay: [2, 0, 0, 0, 0, 0, 0],
+    });
+    calls.done.mockResolvedValue({ status: "ok", value: [0, 0, 0, 0, 0, 0, 0] });
+    expect(await loadTaskWidget(null, config)).toMatchObject({ doneToday: null, doneByDay: null });
     calls.done.mockResolvedValue({ status: "unavailable" });
-    expect(await loadTaskWidget(null, config)).toMatchObject({ doneToday: null });
+    expect(await loadTaskWidget(null, config)).toMatchObject({ doneToday: null, doneByDay: null });
     calls.done.mockClear();
     await loadTaskWidget(null, { ...config, when: "overdue" });
     expect(calls.done).not.toHaveBeenCalled();

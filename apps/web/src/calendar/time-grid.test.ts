@@ -6,6 +6,8 @@ import {
   MIN_BLOCK_MINUTES,
   daySpan,
   gridHours,
+  movedStart,
+  timeOfDay,
   placeSpans,
   zonedMinutes,
 } from "@/calendar/time-grid";
@@ -128,5 +130,23 @@ describe("gridHours", () => {
       startHour: 5,
       endHour: 24,
     });
+  });
+});
+
+describe("moving a block", () => {
+  it("snaps to quarter hours and subtracts where the block was grabbed", () => {
+    expect(movedStart(13 * 60 + 52, 7, 90)).toBe(13 * 60 + 45);
+    expect(movedStart(13 * 60 + 52, 30, 90)).toBe(13 * 60 + 15);
+  });
+
+  it("keeps the block inside its day", () => {
+    expect(movedStart(-40, 0, 60)).toBe(0);
+    expect(movedStart(23 * 60 + 50, 0, 60)).toBe(22 * 60 + 45);
+    expect(movedStart(23 * 60, 0, 1500)).toBe(0);
+  });
+
+  it("writes a time of day", () => {
+    expect(timeOfDay(0)).toBe("00:00");
+    expect(timeOfDay(13 * 60 + 45)).toBe("13:45");
   });
 });

@@ -6,7 +6,14 @@ import { WidgetStat } from "@/components/dashboard/widget-stat";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { serverPerson } from "@/components/vacations/vacations-page";
 import type { DateTimeFormats } from "@/invitations/format";
-import { getLeaderboard, getPointSummary, getWeeklyPoints, listRewards } from "@/points/data";
+import { balanceShares, type BalancePeriod } from "@/points/balance";
+import {
+  getHouseholdBalance,
+  getLeaderboard,
+  getPointSummary,
+  getWeeklyPoints,
+  listRewards,
+} from "@/points/data";
 import { pointsPath, rewardsPath } from "@/points/format";
 import { listTaskMembers } from "@/tasks/data";
 import { formatTaskDate, memberNames } from "@/tasks/format";
@@ -221,6 +228,101 @@ export async function MyPointsWidget({ homeId }: { readonly homeId: string }) {
       <Link href={rewardsPath(homeId)} className="text-helper widget-link">
         {t("widgetOpenRewards")}
       </Link>
+    </div>
+  );
+}
+
+/**
+ * The Household balance widget: how the chores completed in the Home's current week or month were
+ * split between its adult members, so adults can see whether the work is shared. Adults only (a
+ * child sees a calm notice and no numbers); only completed chores are counted, never points; the
+ * members are listed by name, not by count, and the bars show each one's share of the whole, not a
+ * score. Zero is shown as zero.
+ */
+export async function HouseholdBalanceWidget({
+  homeId,
+  period,
+  formats,
+}: {
+  readonly homeId: string;
+  readonly period: BalancePeriod;
+  readonly formats: DateTimeFormats;
+}) {
+  const [t, balance, members] = await Promise.all([
+    getTranslations("Points"),
+    getHouseholdBalance(homeId, period),
+    listTaskMembers(homeId),
+  ]);
+  if (balance.status !== "ok" || members.status !== "ok") {
+    return <ErrorState title={t("widgetFailedTitle")} description={t("widgetFailed")} />;
+  }
+  if (!balance.value.visible) {
+    return (
+      <div data-testid="household-balance-widget">
+        <EmptyState title={t("balanceAdultsOnlyTitle")} description={t("balanceAdultsOnly")} />
+      </div>
+    );
+  }
+  const who = await serverPerson(memberNames(members.value));
+  const named = balance.value.members
+    .map((row) => ({ ...row, name: who({ me: row.me, member: row.member }) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const shares = balanceShares(named);
+  const total = named.reduce((sum, row) => sum + row.completed, 0);
+  const { startsOn, endsOn } = balance.value;
+  return (
+    <div className="flex flex-col gap-2 text-body text-fg" data-testid="household-balance-widget">
+      <p className="text-helper text-fg-muted">
+        {startsOn && endsOn
+          ? t("widgetWeekRange", {
+              from: formatTaskDate(startsOn, formats),
+              to: formatTaskDate(endsOn, formats),
+            })
+          : t(`balancePeriod_${period}`)}
+      </p>
+      {named.length === 0 ? (
+        <p className="text-fg-muted">{t("balanceNoAdults")}</p>
+      ) : (
+        <>
+          {total === 0 ? <p className="text-fg-muted">{t("balanceNothingYet")}</p> : null}
+          <ul
+            aria-label={t("balanceListLabel")}
+            className="flex flex-col gap-2"
+            data-testid="household-balance-members"
+          >
+            {shares.map((share, index) => {
+              const row = named[index];
+              if (!row) return null;
+              return (
+                <li key={share.member} className="flex flex-col gap-1">
+                  <span className="flex justify-between gap-2">
+                    <span className="font-semibold">
+                      <bdi>{row.name}</bdi>
+                    </span>
+                    <span className="text-helper text-fg-muted">
+                      {t("balanceRow", { count: share.completed, percent: share.percent })}
+                    </span>
+                  </span>
+                  <div
+                    role="progressbar"
+                    aria-label={t("balanceShareLabel", { person: row.name })}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={share.percent}
+                    className="h-2 w-full overflow-hidden rounded-full border border-line-control bg-track"
+                  >
+                    <div
+                      className="bar-fill h-full rounded-full bg-accent ring-1 ring-inset ring-accent-edge"
+                      style={{ width: `${String(share.percent)}%` }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="text-helper text-fg-muted">{t("balanceNote")}</p>
+        </>
+      )}
     </div>
   );
 }
