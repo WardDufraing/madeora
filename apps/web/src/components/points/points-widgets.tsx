@@ -2,7 +2,9 @@ import { targetProgress, type LeaderboardPeriod } from "@madeora/domain/points";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
+import { WidgetDetail } from "@/components/dashboard/widget-empty";
 import { WidgetStat } from "@/components/dashboard/widget-stat";
+import { MiniBars } from "@/components/ui/mini-visual";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { serverPerson } from "@/components/vacations/vacations-page";
 import type { DateTimeFormats } from "@/invitations/format";
@@ -10,6 +12,7 @@ import { balanceShares, type BalancePeriod } from "@/points/balance";
 import {
   getHouseholdBalance,
   getLeaderboard,
+  getMyChoreActivity,
   getPointSummary,
   getWeeklyPoints,
   listRewards,
@@ -63,10 +66,11 @@ export async function WeeklyPointsWidget({
   readonly view: "mine" | "shared";
   readonly formats: DateTimeFormats;
 }) {
-  const [t, data, members] = await Promise.all([
+  const [t, data, members, activity] = await Promise.all([
     getTranslations("Points"),
     getWeeklyPoints(homeId, view === "shared"),
     view === "shared" ? listTaskMembers(homeId) : null,
+    view === "shared" ? Promise.resolve(null) : getMyChoreActivity(homeId),
   ]);
   if (
     data.status !== "ok" ||
@@ -90,6 +94,14 @@ export async function WeeklyPointsWidget({
           href={pointsPath(homeId)}
           data-testid="weekly-points-earned"
         />
+        {activity?.status === "ok" && activity.value.points.some((count) => count > 0) ? (
+          <WidgetDetail minSize="m">
+            <MiniBars
+              values={activity.value.points}
+              label={t("widgetPointsByDay", { counts: activity.value.points.join(", ") })}
+            />
+          </WidgetDetail>
+        ) : null}
         <p>
           {t("widgetPendingPossible", { pending: week.me.pending, possible: week.me.possible })}
         </p>

@@ -3538,6 +3538,7 @@
     "approvalAward": "Goedkeuren levert {count, plural, one {# punt} other {# punten}} op"
   },
   "ChoreWidgets": {
+    "doneByDay": "Door jou afgeronde klusjes per dag, laatste 7 dagen, vandaag als laatste: {counts}",
     "failedTitle": "Klusjes konden niet worden geladen",
     "failed": "Probeer het later opnieuw.",
     "choreStateOutstanding": "Open",
@@ -3919,6 +3920,7 @@
     "errorInvalidCharacters": "Dit bevat tekens die niet zijn toegestaan."
   },
   "Points": {
+    "widgetPointsByDay": "Door jou verdiende klusjespunten per dag, laatste 7 dagen, vandaag als laatste: {counts}",
     "fieldsLegend": "Punten",
     "fieldPoints": "Punten bij afronden",
     "fieldPointsHelp": "0 tot 1000. 0 betekent geen punten.",

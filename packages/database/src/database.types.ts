@@ -2495,6 +2495,7 @@ export type Database = {
         Args: { p_from?: string; p_home_id?: string; p_to?: string; p_today?: string };
         Returns: Json;
       };
+      get_my_chore_activity_by_day: { Args: { p_days?: number; p_home_id: string }; Returns: Json };
       get_my_upload: {
         Args: { p_file_id: string };
         Returns: {

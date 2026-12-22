@@ -696,6 +696,26 @@ select public.update_point_preferences(tests.i('home-a'), p_set_target => true, 
 select tests.assert_true(public.get_weekly_points(tests.i('home-a')) -> 'me' -> 'target' = 'null'::jsonb,
   'A zero target means none');
 
+-- The caller's own 7-day chore activity --------------------------------------------------------------------
+
+select tests.assert_true(
+  pg_catalog.array_length(array(select jsonb_array_elements_text(public.get_my_chore_activity_by_day(tests.i('home-a')) -> 'points')), 1) = 7
+  and pg_catalog.array_length(array(select jsonb_array_elements_text(public.get_my_chore_activity_by_day(tests.i('home-a')) -> 'completed')), 1) = 7,
+  'Carol gets seven days of completions and points');
+select tests.assert_true(
+  pg_catalog.jsonb_array_length(public.get_my_chore_activity_by_day(tests.i('home-a'), 3) -> 'points') = 3,
+  'The length follows p_days');
+select tests.assert_denied($$select public.get_my_chore_activity_by_day(tests.i('home-a'), 15)$$,
+  'More than 14 days is refused', '22023');
+select tests.assert_denied($$select public.get_my_chore_activity_by_day(tests.i('home-a'), 0)$$,
+  'Fewer than one day is refused', '22023');
+select tests.assert_denied($$select public.get_my_chore_activity_by_day(tests.i('home-b'))$$,
+  'A Home she is not in does not answer');
+select tests.act_as_anon();
+select tests.assert_denied($$select public.get_my_chore_activity_by_day(tests.i('home-a'))$$,
+  'Nobody signed out gets it');
+select tests.act_as('carol');
+
 -- Points notifications are opt-in -------------------------------------------------------------------------
 
 select public.set_notification_preference('points', 'in_app', true, tests.i('home-a'));
