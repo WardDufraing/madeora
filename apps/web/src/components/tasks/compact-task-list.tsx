@@ -21,6 +21,7 @@ import {
 import { formatTaskDate, memberNames, tasksPath, type MemberOption } from "@/tasks/format";
 
 import { LabelChip } from "./label-chip";
+import { useTaskUndo } from "./task-widget-undo";
 import type { LabelOption } from "./label-picker";
 import { useTaskMutation } from "./use-task-mutation";
 import { useTaskTexts } from "./use-task-texts";
@@ -76,6 +77,7 @@ export function CompactTaskList({
     }));
   };
   const { announce, region } = useAnnouncer();
+  const offerUndo = useTaskUndo();
 
   const completion = useTaskMutation(
     `compact-completion:${scope}`,
@@ -90,6 +92,9 @@ export function CompactTaskList({
           t("announceAlreadyCompleted", { task: title, person: texts.person(result.completedBy) }),
         );
       } else {
+        if (result.outcome === "completed") {
+          offerUndo?.(task);
+        }
         announce(
           result.outcome === "completed" || result.outcome === "already_completed"
             ? t("announceCompleted", { task: title })

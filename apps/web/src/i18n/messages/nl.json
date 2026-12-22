@@ -4924,6 +4924,7 @@
     "reorder": "Volgorde aanpassen"
   },
   "ShoppingWidget": {
+    "announceReopened": "{name} staat weer op de lijst.",
     "statToBuy": "{count, plural, one {artikel te kopen} other {artikelen te kopen}}",
     "chooseLists": "Kies lijsten in de widgetinstellingen.",
     "openLists": "Boodschappenlijsten openen",
@@ -9311,5 +9312,14 @@
     "errorDescription": "Deze pagina kon niet worden geladen. Probeer het opnieuw of kom zo terug.",
     "retry": "Opnieuw proberen",
     "offline": "Je bent offline. Sommige dingen werken mogelijk pas weer als je verbinding terug is."
+  },
+  "QuickActions": {
+    "undo": "Ongedaan maken",
+    "taskDone": "{task} klaar.",
+    "itemChecked": "{name} afgevinkt.",
+    "addTaskLabel": "Taak toevoegen",
+    "addTaskPlaceholder": "Taak toevoegen…",
+    "addTaskButton": "Toevoegen",
+    "taskAdded": "Taak toegevoegd."
   }
 }
