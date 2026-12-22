@@ -78,6 +78,42 @@ export async function countTasksDoneByDay(homeId: string | null): Promise<Read<n
   return { status: "ok", value: data };
 }
 
+/** One of the person's pinned tasks for today (Top 3). */
+export interface FocusTask {
+  readonly id: string;
+  readonly title: string;
+  readonly completed: boolean;
+  /** Whether the viewer may complete or reopen it (the database decides again on every change). */
+  readonly canComplete: boolean;
+  readonly dueDate: string | null;
+  readonly priority: TaskRow["priority"];
+}
+
+/**
+ * The viewer's own Top 3 for today in the context: the tasks they pinned, oldest pin first. Only
+ * the viewer's session can read them; nobody else sees what someone pinned.
+ */
+export async function listTaskFocus(homeId: string | null): Promise<Read<readonly FocusTask[]>> {
+  const supabase = await createSupabaseServerClient();
+  const zone = await getEffectiveTimeZone();
+  const { data, error } = await supabase.rpc("list_task_focus", {
+    ...homeArg(homeId),
+    ...(homeId ? {} : { p_timezone: zone.timeZone }),
+  });
+  if (error) return failed("tasks.focus_list_failed", error);
+  return {
+    status: "ok",
+    value: data.map((row) => ({
+      id: row.task_id,
+      title: row.title,
+      completed: row.completed,
+      canComplete: row.can_complete,
+      dueDate: nullable(row.due_date),
+      priority: priorityOf(nullable(row.priority)),
+    })),
+  };
+}
+
 /**
  * Creates the occurrences of the context's recurring series that are due by now (S19): every date
  * up to today plus the next upcoming one. Generation is lazy, so task pages call this before they
