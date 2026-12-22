@@ -805,3 +805,18 @@ select tests.assert_denied($$select * from public.list_task_focus(tests.i('home-
 select tests.assert_denied('select * from private.task_focus', 'The table is closed to the API');
 select tests.act_as_anon();
 select tests.assert_denied($$select * from public.list_task_focus()$$, 'Nobody signed out reads pins');
+
+-- A pin of a task that was deleted holds no place and can always be removed.
+select tests.act_as('carol');
+select tests.assert_true(
+  (select count(*) = 3 from public.list_task_focus(null, 'Europe/Brussels')), 'Three pins again');
+select tests.assert_true(
+  (select outcome = 'deleted' from public.delete_task(tests.i('f3'))), 'She deletes a pinned task');
+select tests.assert_true(
+  (select count(*) = 2 from public.list_task_focus(null, 'Europe/Brussels')), 'It leaves her list');
+select tests.assert_true(
+  (select outcome = 'saved' from public.set_task_focus(tests.i('f2'), true, 'Europe/Brussels')),
+  'And no longer holds a place');
+select tests.assert_true(
+  (select outcome = 'saved' from public.set_task_focus(tests.i('f3'), false, 'Europe/Brussels')),
+  'Its stale pin can still be removed');

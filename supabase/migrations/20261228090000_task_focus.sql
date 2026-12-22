@@ -66,7 +66,10 @@ returns table (
   end
   $$;
 
--- Pins or unpins one task for today. Outcomes: 'saved' (pinned, or no longer pinned; unpinning what
+-- Pins or unpins one task for today. The limit counts exactly the pins list_task_focus shows.
+-- The day follows the viewer's effective time zone for the Personal space, so changing it can move
+-- today's pins.
+-- Outcomes: 'saved' (pinned, or no longer pinned; unpinning what
 -- is not pinned is fine), 'exists' (already pinned), 'not_found' (no such task, or not in the
 -- caller's view), 'task_completed' (only open tasks can be pinned), 'list_unavailable' (archived
 -- list), 'limit_reached' (three already today in this context).
@@ -81,27 +84,23 @@ returns table (outcome text)
     if p_task_id is null or p_pinned is null then
       raise exception 'invalid request' using errcode = '22023';
     end if;
-    -- Two pins of different tasks by one person must not both pass the limit.
-    select * into v_task from private.tasks t where t.id = p_task_id;
+    if not p_pinned then
+      -- Always possible, even for a task that was deleted or left the caller's view since: it only
+      -- removes the caller's own row, so a stale pin can never hold a place.
+      delete from private.task_focus f where f.user_id = v_user_id and f.task_id = p_task_id;
+      return query select 'saved';
+      return;
+    end if;
+    -- Shared lock: pinning does not block others editing or completing the task.
+    select * into v_task from private.tasks t where t.id = p_task_id for share;
     if not found or v_task.deleted_at is not null
        or not private.in_task_context(v_task.owner_user_id, v_task.owner_home_id, v_user_id) then
       return query select 'not_found';
       return;
     end if;
-    perform private.lock_task_context('focus', v_task.owner_home_id, v_user_id);
+    -- Two pins of different tasks by one person must not both pass the limit.
+    perform private.lock_task_context('focus:' || v_user_id::text, v_task.owner_home_id, v_user_id);
     v_today := private.focus_today(v_task.owner_home_id, p_timezone);
-    if not p_pinned then
-      delete from private.task_focus f
-        where f.user_id = v_user_id and f.task_id = p_task_id and f.focus_date = v_today;
-      return query select 'saved';
-      return;
-    end if;
-    -- Re-read under the lock: the task may have changed meanwhile.
-    v_task := private.lock_task(p_task_id, v_user_id);
-    if v_task.id is null then
-      return query select 'not_found';
-      return;
-    end if;
     if v_task.completed_at is not null then
       return query select 'task_completed';
       return;
@@ -121,9 +120,11 @@ returns table (outcome text)
       select pg_catalog.count(*)
       from private.task_focus f
       join private.tasks t on t.id = f.task_id
+      join private.task_lists l on l.id = t.list_id
       where f.user_id = v_user_id and f.focus_date = v_today
         and t.owner_user_id is not distinct from v_task.owner_user_id
         and t.owner_home_id is not distinct from v_task.owner_home_id
+        and t.deleted_at is null and l.deleted_at is null and l.archived_at is null
     ) >= 3 then
       return query select 'limit_reached';
       return;

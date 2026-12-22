@@ -104,11 +104,14 @@ export function Top3List({ homeId, items, candidates }: Top3ListProps) {
     <div className="flex flex-col gap-3" data-testid="top3-widget">
       {region}
       <p className="flex items-baseline gap-2" data-testid="top3-counter">
-        <span className="text-display font-semibold tabular-nums text-fg">
+        <span className="sr-only">{t("top3Progress", { done, total: items.length })}</span>
+        <span aria-hidden="true" className="text-3xl leading-none font-bold text-fg tabular-nums">
           {done}
           <span className="text-fg-muted">/{TOP3_SLOTS}</span>
         </span>
-        <span className="text-helper text-fg-muted">{t("top3Done", { done })}</span>
+        <span aria-hidden="true" className="text-helper text-fg-muted">
+          {t("top3Done")}
+        </span>
       </p>
       {message ? (
         <FormAlert tone="error" announce>

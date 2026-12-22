@@ -2523,7 +2523,8 @@
     "top3ErrorGone": "Deze taak is niet meer beschikbaar.",
     "top3ErrorSignedOut": "Je bent uitgelogd. Log opnieuw in en probeer het nog eens.",
     "top3ErrorNetwork": "Geen verbinding. Controleer je netwerk en probeer het opnieuw.",
-    "top3ErrorFailed": "Dat is niet gelukt. Probeer het zo nog eens."
+    "top3ErrorFailed": "Dat is niet gelukt. Probeer het zo nog eens.",
+    "top3Progress": "{done} van {total} gekozen taken vandaag klaar"
   },
   "TaskCalendar": {
     "viewSwitch": "Weergave van taken",

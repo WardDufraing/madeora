@@ -2523,7 +2523,8 @@
     "top3ErrorGone": "This task is no longer available.",
     "top3ErrorSignedOut": "You are signed out. Sign in again and retry.",
     "top3ErrorNetwork": "No connection. Check your network and try again.",
-    "top3ErrorFailed": "That did not work. Try again in a moment."
+    "top3ErrorFailed": "That did not work. Try again in a moment.",
+    "top3Progress": "{done} of {total} chosen tasks done today"
   },
   "TaskCalendar": {
     "viewSwitch": "Task view",
