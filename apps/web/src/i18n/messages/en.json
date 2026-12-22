@@ -4880,6 +4880,7 @@
     "reorder": "Change order"
   },
   "ShoppingWidget": {
+    "announceReopened": "{name} is back on the list.",
     "statToBuy": "{count, plural, one {item to buy} other {items to buy}}",
     "chooseLists": "Choose lists in the widget settings.",
     "openLists": "Open shopping lists",
@@ -9259,5 +9260,15 @@
     "errorDescription": "This page could not be loaded. Try again, or come back in a moment.",
     "retry": "Try again",
     "offline": "You're offline. Some things may not work until your connection is back."
+  },
+  "QuickActions": {
+    "undo": "Undo",
+    "taskDone": "{task} done.",
+    "itemChecked": "{name} checked off.",
+    "addTaskLabel": "Add a task",
+    "addTaskPlaceholder": "Add a task…",
+    "addTaskButton": "Add",
+    "taskAdded": "Task added.",
+    "taskAddDue": "Due today"
   }
 }

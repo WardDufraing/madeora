@@ -36,6 +36,7 @@ import { QuickComplete } from "@/components/chores/quick-complete";
 import { messageKeyFor } from "@/components/notifications/notification-list";
 import { MemberAvatar } from "@/components/members/member-avatar";
 import { CompactTaskList } from "@/components/tasks/compact-task-list";
+import { QuickAddTask } from "@/components/tasks/quick-add-task";
 import { LabelChip } from "@/components/tasks/label-chip";
 import {
   advanceChores,
@@ -387,10 +388,13 @@ async function TasksBody({
   homeId,
   config,
   formats,
+  canCreate,
 }: {
   readonly homeId: string | null;
   readonly config: WidgetConfigs["tasks"];
   readonly formats: DateTimeFormats;
+  /** The viewer may create tasks here (always in Personal space; a Home's permission otherwise). */
+  readonly canCreate: boolean;
 }) {
   const [tWidget, tTasks, data] = await Promise.all([
     getTranslations("TaskWidgets"),
@@ -448,6 +452,12 @@ async function TasksBody({
     );
   }
   const { page } = data;
+  // The quick-add line only where the new task would show up in this widget and the viewer may
+  // create it: the widget's list (or the first active one) of an unfiltered open view.
+  const quickAddListId =
+    canCreate && filters.length === 0
+      ? (data.list?.id ?? data.options.lists.find((list) => !list.archived)?.id ?? null)
+      : null;
   const allHref = `${base}?${taskQueryString(data.query)}`;
   return (
     <WidgetLayout data-testid="task-widget">
@@ -526,6 +536,11 @@ async function TasksBody({
           />
         )}
       </WidgetScroll>
+      {quickAddListId ? (
+        <WidgetPinned>
+          <QuickAddTask homeId={homeId} listId={quickAddListId} />
+        </WidgetPinned>
+      ) : null}
       <p className="flex shrink-0 flex-wrap items-baseline justify-between gap-2">
         <Link href={allHref} className={linkClass}>
           {tWidget("openAll")}
@@ -1073,6 +1088,7 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
               homeId={scope.home.id}
               config={tasksConfig(widget)}
               formats={scope.formats}
+              canCreate={scope.permissions["home.tasks.create"]}
             />
           ),
           unavailable: false,
@@ -1083,7 +1099,14 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
           id: widget.id,
           title: t("widgetPersonalTasks"),
           sourceName: null,
-          body: <TasksBody homeId={null} config={tasksConfig(widget)} formats={scope.formats} />,
+          body: (
+            <TasksBody
+              homeId={null}
+              config={tasksConfig(widget)}
+              formats={scope.formats}
+              canCreate
+            />
+          ),
           unavailable: false,
         };
       }
@@ -1094,7 +1117,14 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
         id: widget.id,
         title: t("widgetFromHome", { widget: t("widgetHomeTasks"), home: isolate(home.name) }),
         sourceName: home.name,
-        body: <TasksBody homeId={home.id} config={tasksConfig(widget)} formats={scope.formats} />,
+        body: (
+          <TasksBody
+            homeId={home.id}
+            config={tasksConfig(widget)}
+            formats={scope.formats}
+            canCreate={false}
+          />
+        ),
         unavailable: false,
       };
     }
