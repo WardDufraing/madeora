@@ -9,3 +9,6 @@ Scope: visual only. Madeora's card already matched the reel (radius 20, 1px bord
 - `ListRow`: optional `divided` hairline. Not yet adopted by any list (habits thread may use it).
 - Not adopted per widget yet; widgets adopt these in 1b with the inline actions. No glow, no blur.
 - Tests: ui + dashboard unit tests pass (307), tsc and eslint clean locally. Full suite and visual baselines run on CI.
+- Review (reviews/steps/dashboard-card-styling-review.md): CHANGES_REQUIRED, 2 HIGH fixed (stat screen-reader text via `valueLabel`, round button 44px target).
+- Glow (Ward "Build all", 2026-12-22): soft accent glow + accent edge on the Multi ring tile only (shadow token via color-mix).
+- "My day" dropped by Ward; not in this PR.

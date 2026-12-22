@@ -31,7 +31,7 @@ export function RoundButton({
       type={type}
       aria-label={label}
       className={cx(
-        "press-feedback relative inline-flex size-8 shrink-0 items-center justify-center rounded-pill after:absolute after:-inset-1 after:content-['']",
+        "press-feedback relative inline-flex size-8 shrink-0 items-center justify-center rounded-pill after:absolute after:-inset-1.5 after:content-['']",
         tone === "solid"
           ? "bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-pressed"
           : "border border-line-control text-fg hover:bg-accent-subtle active:bg-accent-subtle",

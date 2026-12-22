@@ -12,6 +12,7 @@ export function WidgetStat({
   label,
   unit,
   total,
+  valueLabel,
   href,
   className,
   ...rest
@@ -23,6 +24,8 @@ export function WidgetStat({
   readonly unit?: string;
   /** A quiet "/total" after the number, such as 8 for "4/8". */
   readonly total?: number | string;
+  /** What a screen reader hears for the number, such as "4 of 8" or "7.5 hours" (translated by the caller). Defaults to the value. */
+  readonly valueLabel?: string;
   /** Makes the number and label one quiet link to the module page (no button look). */
   readonly href?: string | null;
   readonly className?: string;
@@ -30,7 +33,11 @@ export function WidgetStat({
 }) {
   const content = (
     <>
-      <span className="text-4xl leading-none font-bold text-fg tabular-nums">
+      {unit || total !== undefined ? <span className="sr-only">{valueLabel ?? value}</span> : null}
+      <span
+        aria-hidden={unit || total !== undefined ? true : undefined}
+        className="text-4xl leading-none font-bold text-fg tabular-nums"
+      >
         {value}
         {unit ? <span className="ms-0.5 text-body font-medium text-fg-muted">{unit}</span> : null}
         {total === undefined ? null : (
