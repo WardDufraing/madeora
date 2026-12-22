@@ -11,6 +11,7 @@ import {
   choreScheduleLimits,
   goalWidgetCounts,
   habitWidgetCounts,
+  balanceWidgetPeriods,
   leaderboardWidgetCounts,
   leaderboardWidgetPeriods,
   mealWidgetModes,
@@ -150,6 +151,20 @@ function TypeSettings({
     case "top3":
     case "personal-points":
       return <p className="text-helper text-fg-muted">{t("settingsNone")}</p>;
+    case "household-balance":
+      return (
+        <SelectField
+          label={t("settingBalancePeriod")}
+          value={String(config.period)}
+          options={balanceWidgetPeriods.map((period) => ({
+            value: period,
+            label: t(`settingBalancePeriod_${period}`),
+          }))}
+          onChange={(event) => {
+            set("period", event.currentTarget.value);
+          }}
+        />
+      );
     case "weekly-points":
       return (
         <SelectField

@@ -354,6 +354,7 @@ describe("message dictionaries", () => {
         ...withPrefix("settingEmptyState_", ["full", "compact", "hide"]),
         ...withPrefix("settingPointsView_", ["mine", "shared"]),
         ...withPrefix("settingLeaderboardPeriod_", ["default", "week", "month", "all"]),
+        ...withPrefix("settingBalancePeriod_", ["week", "month"]),
         // The Recipes widget's modes (S24).
         ...withPrefix("settingRecipeMode_", ["favorites", "recent", "top_rated", "random"]),
       ],
@@ -369,6 +370,7 @@ describe("message dictionaries", () => {
           "refund",
         ]),
         ...withPrefix("period_", ["week", "month", "all"]),
+        ...withPrefix("balancePeriod_", ["week", "month"]),
       ],
       Rewards: [
         ...withPrefix("memberPeriod_", ["week", "month", "year", "ever"]),
