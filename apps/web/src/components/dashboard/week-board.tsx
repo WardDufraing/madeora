@@ -3,12 +3,12 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 
 import { CHORE_BULK_ENDPOINT, ChoreRequestError, sendChoreRequest } from "@/chores/api";
 import type { BulkResponse } from "@/chores/api";
 import { cx } from "@/components/ui/cx";
-import type { DayItem } from "@/dashboard/day-items";
+import { itemsOn, type DayItem } from "@/dashboard/day-items";
 import { TASKS_ENDPOINT, TaskRequestError, sendTaskRequest } from "@/tasks/api";
 
 export interface WeekDay {
@@ -44,6 +44,8 @@ export function WeekBoard({ days, items: initial, times, homeId }: WeekBoardProp
   const [notice, setNotice] = useState<Notice>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
+  // Another move waits until the fresh read (with new revisions) is in, so none sends a stale one.
+  const [refreshing, startRefresh] = useTransition();
 
   // A fresh read from the server replaces what is shown.
   const [seen, setSeen] = useState(initial);
@@ -54,7 +56,7 @@ export function WeekBoard({ days, items: initial, times, homeId }: WeekBoardProp
 
   async function move(item: DayItem, date: string) {
     const target = item.move;
-    if (!target || item.date === date || busy) return;
+    if (!target || item.date === date || busy || refreshing) return;
     const before = items;
     setBusy(item.key);
     setNotice(null);
@@ -80,7 +82,13 @@ export function WeekBoard({ days, items: initial, times, homeId }: WeekBoardProp
         tone: "info",
         text: t("moved", { title: item.title, day: day?.longLabel ?? date }),
       });
-      router.refresh();
+      startRefresh(() => {
+        router.refresh();
+      });
+      // The item is in a new column now: keep the keyboard where it was.
+      requestAnimationFrame(() => {
+        document.getElementById(`week-item-title-${item.key}`)?.focus();
+      });
     } catch (failure) {
       setItems(before);
       const stale =
@@ -111,7 +119,7 @@ export function WeekBoard({ days, items: initial, times, homeId }: WeekBoardProp
       </div>
       <ol className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-7">
         {days.map((day) => {
-          const column = items.filter((item) => item.date === day.date);
+          const column = itemsOn(items, day.date);
           return (
             <li
               key={day.date}
@@ -161,6 +169,7 @@ export function WeekBoard({ days, items: initial, times, homeId }: WeekBoardProp
                         time={times[item.key]}
                         days={days}
                         busy={busy === item.key}
+                        refreshing={refreshing}
                         onMove={(date) => void move(item, date)}
                       />
                     ))}
@@ -180,12 +189,14 @@ function WeekItem({
   time,
   days,
   busy,
+  refreshing,
   onMove,
 }: {
   readonly item: DayItem;
   readonly time: string | undefined;
   readonly days: readonly WeekDay[];
   readonly busy: boolean;
+  readonly refreshing: boolean;
   readonly onMove: (date: string) => void;
 }) {
   const t = useTranslations("DashboardWeek");
@@ -219,7 +230,13 @@ function WeekItem({
             {item.title}
           </Link>
         ) : (
-          <span className={cx("text-body", item.done && "line-through")}>{item.title}</span>
+          <span
+            id={`week-item-title-${item.key}`}
+            tabIndex={-1}
+            className={cx("text-body", item.done && "line-through")}
+          >
+            {item.title}
+          </span>
         )}
         {item.move ? (
           <label className="flex items-center gap-2 text-helper text-fg-muted">
@@ -228,7 +245,7 @@ function WeekItem({
             <select
               className="min-h-8 rounded-control border border-border bg-surface px-1 text-helper text-fg"
               value=""
-              disabled={busy}
+              disabled={busy || refreshing}
               onChange={(event) => {
                 if (event.target.value) onMove(event.target.value);
               }}

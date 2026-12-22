@@ -110,10 +110,11 @@ export async function WeekPanel({
     today: day === today,
   }));
   const range = `${long.format(noon(first))} – ${long.format(noon(last))}`;
+  const joiner = basePath.includes("?") ? "&" : "?";
   const href = (week: string | null) =>
     week === null || week === startOfWeek(today, regional.effective.weekStart)
-      ? `${basePath}?view=week`
-      : `${basePath}?view=week&date=${week}`;
+      ? `${basePath}${joiner}view=week`
+      : `${basePath}${joiner}view=week&date=${week}`;
 
   return (
     <section aria-label={t("label")} className="flex flex-col gap-4">

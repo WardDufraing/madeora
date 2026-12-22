@@ -15,5 +15,7 @@ describe("dashboard view tabs", () => {
     expect(dashboardTabHref("/", "today")).toBe("/");
     expect(dashboardTabHref("/", "week")).toBe("/?view=week");
     expect(dashboardTabHref("/homes/abc", "week")).toBe("/homes/abc?view=week");
+    // Personal keeps its context marker, so the remembered-Home redirect does not drop the view.
+    expect(dashboardTabHref("/?context=personal", "week")).toBe("/?context=personal&view=week");
   });
 });

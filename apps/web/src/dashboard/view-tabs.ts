@@ -17,5 +17,6 @@ export function parseDashboardTab(value: string | string[] | undefined): Dashboa
 
 /** A tab's address on a dashboard page; the default tab is the bare page. */
 export function dashboardTabHref(basePath: string, tab: DashboardTab): string {
-  return tab === DEFAULT_DASHBOARD_TAB ? basePath : `${basePath}?view=${tab}`;
+  if (tab === DEFAULT_DASHBOARD_TAB) return basePath;
+  return `${basePath}${basePath.includes("?") ? "&" : "?"}view=${tab}`;
 }

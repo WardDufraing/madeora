@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import type { ChoreAgendaItem } from "@/chores/api";
 import type { CalendarEntry } from "@/tasks/api";
 
-import { choreItems, itemsOn, taskItems, weekDates, type DayItem } from "./day-items";
+import type { Occurrence } from "@/calendar/shapes";
+import { choreItems, eventItems, itemsOn, taskItems, weekDates, type DayItem } from "./day-items";
 
 const task = (over: Partial<Extract<CalendarEntry, { kind: "task" }>> = {}) =>
   ({
@@ -85,5 +86,42 @@ describe("day items", () => {
       "2027-01-02",
       "2027-01-03",
     ]);
+  });
+});
+
+describe("event items", () => {
+  const occurrence = (over: Partial<Occurrence>): Occurrence =>
+    ({
+      eventId: "e1",
+      on: null,
+      title: "Trip",
+      allDay: true,
+      from: "2026-12-21",
+      to: "2026-12-23",
+      startsAt: null,
+      endsAt: null,
+      workPeriod: false,
+      ...over,
+    }) as unknown as Occurrence;
+
+  it("puts a multi-day event on each day inside the window only", () => {
+    const items = eventItems([occurrence({})], "2026-12-22", "2026-12-28", "UTC", () => "/e");
+    expect(items.map((item) => item.date)).toEqual(["2026-12-22", "2026-12-23"]);
+    expect(items.every((item) => item.move === null && item.startMinutes === null)).toBe(true);
+  });
+
+  it("reads a timed event's start in the zone and skips work periods", () => {
+    const timed = occurrence({
+      allDay: false,
+      from: "2026-12-22",
+      to: "2026-12-22",
+      startsAt: "2026-12-22T08:30:00Z",
+      endsAt: "2026-12-22T09:30:00Z",
+    });
+    const [item] = eventItems([timed], "2026-12-22", "2026-12-28", "Europe/Brussels", () => "/e");
+    expect(item?.startMinutes).toBe(9 * 60 + 30);
+    expect(
+      eventItems([{ ...timed, workPeriod: true }], "2026-12-22", "2026-12-28", "UTC", () => "/e"),
+    ).toEqual([]);
   });
 });

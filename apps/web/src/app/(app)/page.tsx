@@ -127,9 +127,9 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           hasAccent={Boolean(stored.accentColor)}
           hasHome={hasHomes}
         />
-        <DashboardTabs basePath="/" active={tab} />
+        <DashboardTabs basePath="/?context=personal" active={tab} />
         {tab === "week" ? (
-          <WeekPanel home={null} basePath="/" date={week} />
+          <WeekPanel home={null} basePath="/?context=personal" date={week} />
         ) : (
           <DashboardSection
             scope={{
