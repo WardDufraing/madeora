@@ -4922,6 +4922,7 @@
     "reorder": "Change order"
   },
   "ShoppingWidget": {
+    "announceReopened": "{name} is back on the list.",
     "statToBuy": "{count, plural, one {item to buy} other {items to buy}}",
     "chooseLists": "Choose lists in the widget settings.",
     "openLists": "Open shopping lists",
@@ -9337,5 +9338,14 @@
       "task": "Task",
       "chore": "Chore"
     }
+  },
+  "QuickActions": {
+    "undo": "Undo",
+    "taskDone": "{task} done.",
+    "itemChecked": "{name} checked off.",
+    "addTaskLabel": "Add a task",
+    "addTaskPlaceholder": "Add a task…",
+    "addTaskButton": "Add",
+    "taskAdded": "Task added."
   }
 }

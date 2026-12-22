@@ -209,7 +209,8 @@ function homeScope(permissions: Partial<HomePermissionProjection> = {}): HomeSco
 async function resolve(node: ReactNode): Promise<ReactNode> {
   if (!isValidElement(node)) return node;
   const element = node as ReactElement<Record<string, unknown>>;
-  if (typeof element.type === "function") {
+  // Only async server components are run here; a client component is left for React to render.
+  if (typeof element.type === "function" && element.type.constructor.name === "AsyncFunction") {
     const render = element.type as (props: Record<string, unknown>) => unknown;
     const output = render(element.props);
     if (output instanceof Promise) return resolve((await output) as ReactNode);

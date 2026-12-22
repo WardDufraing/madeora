@@ -12,11 +12,13 @@ import { WidgetLayout, WidgetPinned, WidgetScroll } from "@/components/dashboard
 import { WidgetStat } from "@/components/dashboard/widget-stat";
 import { HydrationGate } from "@/components/tasks/hydration-gate";
 import { useAnnouncer } from "@/components/ui/use-announcer";
+import { useUndo } from "@/components/ui/use-undo";
 import type { WidgetConfigs } from "@/dashboard/widgets";
 import {
   sendShoppingRequest,
   shoppingItemEndpoint,
   SHOPPING_WIDGET_ENDPOINT,
+  type ShoppingCompletionAnswer,
   type ShoppingRequestError,
   type ShoppingWidgetData,
   type ShoppingWidgetItem,
@@ -63,6 +65,22 @@ export function ShoppingWidgetBody({
   const t = useTranslations("ShoppingWidget");
   const texts = useShoppingTexts(useMemo(() => ({ byId: new Map(), selfId: null }), []));
   const { announce, region } = useAnnouncer();
+  const tQuick = useTranslations("QuickActions");
+  const undo = useUndo();
+  const failure = useShoppingFailure();
+  // Undo of a check-off: reopens the item with the completion seen, so a newer one answers conflict.
+  const reopen = useShoppingMutation(
+    "shopping-widget-undo",
+    ({ item, completedAt }: { item: ShoppingWidgetItem; completedAt: string }) =>
+      sendShoppingRequest<ShoppingCompletionAnswer>(
+        "PUT",
+        shoppingItemEndpoint(item.id, "completion"),
+        { completed: false, seenCompletedAt: completedAt },
+      ),
+    (_answer, { item }) => {
+      announce(t("announceReopened", { name: item.name }));
+    },
+  );
   const query = useQuery<ShoppingWidgetData, ShoppingRequestError>({
     queryKey: shoppingKeys.widget(userId, homeId, config.listIds, config.count),
     queryFn: () => sendShoppingRequest("GET", widgetUrl(homeId, config)),
@@ -84,6 +102,14 @@ export function ShoppingWidgetBody({
       {region}
       <ShoppingLive contextId={contextId} version={version} refreshPage={false} />
       <WidgetLayout data-testid="shopping-widget">
+        <WidgetPinned className="flex flex-col gap-1">
+          {undo.region}
+          {reopen.error ? (
+            <p className="text-helper text-danger" role="alert">
+              {failure(reopen.error.failure)}
+            </p>
+          ) : null}
+        </WidgetPinned>
         {data.total > 0 ? (
           <WidgetPinned>
             <WidgetStat
@@ -130,6 +156,11 @@ export function ShoppingWidgetBody({
                         : null
                     }
                     announce={announce}
+                    onChecked={(completedAt) => {
+                      undo.offer(tQuick("itemChecked", { name: item.name }), () => {
+                        reopen.mutate({ item, completedAt });
+                      });
+                    }}
                   />
                 );
               })}
@@ -189,24 +220,29 @@ function WidgetRow({
   amount,
   source,
   announce,
+  onChecked,
 }: {
   readonly item: ShoppingWidgetItem;
   readonly canCheck: boolean;
   readonly amount: string | null;
   readonly source: string | null;
   readonly announce: (message: string) => void;
+  /** Called with the completion time the database recorded, so the parent can offer an Undo. */
+  readonly onChecked: (completedAt: string) => void;
 }) {
   const shopping = useTranslations("Shopping");
   const failure = useShoppingFailure();
   const check = useShoppingMutation(
     `shopping-item:${item.id}`,
     () =>
-      sendShoppingRequest<object>("PUT", shoppingItemEndpoint(item.id, "completion"), {
-        completed: true,
-        seenCompletedAt: null,
-      }),
-    () => {
+      sendShoppingRequest<ShoppingCompletionAnswer>(
+        "PUT",
+        shoppingItemEndpoint(item.id, "completion"),
+        { completed: true, seenCompletedAt: null },
+      ),
+    (answer) => {
       announce(shopping("announceChecked", { name: item.name }));
+      if (answer.outcome === "completed" && answer.completedAt) onChecked(answer.completedAt);
     },
   );
   return (

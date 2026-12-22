@@ -14,3 +14,11 @@ Scope: visual only. Madeora's card already matched the reel (radius 20, 1px bord
 - Review (reviews/steps/dashboard-card-styling-review.md): CHANGES_REQUIRED, 2 HIGH fixed (stat screen-reader text via `valueLabel`, round button 44px target).
 - Glow (Ward "Build all", 2026-12-22): soft accent glow + accent edge on the Multi ring tile only (shadow token via color-mix).
 - "My day" dropped by Ward; not in this PR.
+
+---
+
+## Update 2026-12-22: inline actions built (PR #242)
+
+Undo after tick/check and a task add line are in the tasks and shopping tiles; chores have no Undo (points, no undo endpoint). Visual baselines regenerated on CI.
+
+Baselines regenerated again after merging main (#235).
