@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 
 import { renderWithQuery } from "@/test/intl";
 
@@ -178,6 +178,37 @@ describe("DraggableBlock", () => {
     expect(block).toHaveAttribute("data-dragging", "true");
     fireEvent.keyDown(document, { key: "Escape" });
     expect(block).not.toHaveAttribute("data-dragging");
+  });
+
+  it("on touch, drags only after a long press and scrolls when the finger moves first", () => {
+    vi.useFakeTimers();
+    const block = setup();
+    // Moving before the hold is a scroll: no drag.
+    fireEvent.pointerDown(block, {
+      button: 0,
+      clientX: 10,
+      clientY: 100,
+      pointerId: 3,
+      pointerType: "touch",
+    });
+    fireEvent.pointerMove(block, { clientX: 10, clientY: 120, pointerId: 3, pointerType: "touch" });
+    vi.advanceTimersByTime(400);
+    expect(block).not.toHaveAttribute("data-dragging");
+    // Resting for the hold starts the drag, and moving then follows the finger.
+    fireEvent.pointerDown(block, {
+      button: 0,
+      clientX: 10,
+      clientY: 100,
+      pointerId: 4,
+      pointerType: "touch",
+    });
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(block).toHaveAttribute("data-dragging", "true");
+    fireEvent.pointerMove(block, { clientX: 10, clientY: 394, pointerId: 4, pointerType: "touch" });
+    expect(screen.getByTestId("calendar-drag-ghost")).toHaveTextContent("14:00 – 15:00");
+    vi.useRealTimers();
   });
 
   it("does not save a block dropped where it was, and leaves a click alone", () => {

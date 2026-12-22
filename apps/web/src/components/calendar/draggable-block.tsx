@@ -19,6 +19,8 @@ import { useCalendarMutation } from "./use-calendar-mutation";
 
 /** Pointer travel before a press becomes a drag (so a click still opens the event). */
 const DRAG_THRESHOLD_PX = 5;
+/** A finger must rest this long before a drag starts, so scrolling the grid still works. */
+export const LONG_PRESS_MS = 350;
 
 export interface DragInfo {
   readonly eventId: string;
@@ -78,6 +80,8 @@ export function DraggableBlock({
     active: boolean;
     id: number;
     w: number;
+    touch: boolean;
+    timer: number | null;
   } | null>(null);
   const suppressClick = useRef(false);
   /** The drop target as of the last pointer move; null when the pointer is off the grid. */
@@ -181,6 +185,7 @@ export function DraggableBlock({
   };
 
   const stop = () => {
+    if (press.current?.timer) window.clearTimeout(press.current.timer);
     press.current = null;
     setDrag(null);
   };
@@ -209,14 +214,26 @@ export function DraggableBlock({
         active: false,
         id: event.pointerId,
         w: rect.width,
+        touch: event.pointerType === "touch",
+        timer: null,
       };
+      if (press.current.touch) {
+        const { clientX, clientY } = event;
+        press.current.timer = window.setTimeout(() => {
+          begin(clientX, clientY);
+        }, LONG_PRESS_MS);
+      }
     },
     move: (event) => {
       const current = press.current;
       if (!current) return;
       if (!current.active) {
         const travelled = Math.hypot(event.clientX - current.x, event.clientY - current.y);
-        if (travelled >= DRAG_THRESHOLD_PX) begin(event.clientX, event.clientY);
+        if (travelled >= DRAG_THRESHOLD_PX) {
+          // A finger that moves before the long press is scrolling, not dragging.
+          if (current.touch) stop();
+          else begin(event.clientX, event.clientY);
+        }
         return;
       }
       const move = moveFor(event.clientX, event.clientY, current.grab);
@@ -263,7 +280,7 @@ export function DraggableBlock({
         event.stopPropagation();
       }
     };
-    const noNativeDrag = (event: DragEvent) => {
+    const noNativeDrag = (event: Event) => {
       event.preventDefault();
     };
     const escape = (event: KeyboardEvent) => {
@@ -275,6 +292,12 @@ export function DraggableBlock({
     block.addEventListener("pointercancel", cancel);
     block.addEventListener("click", swallowClick, true);
     block.addEventListener("dragstart", noNativeDrag);
+    // Once a finger drag has started the page must not scroll with it (needs a non-passive listener).
+    const holdScroll = (event: TouchEvent) => {
+      if (press.current?.active) event.preventDefault();
+    };
+    block.addEventListener("touchmove", holdScroll, { passive: false });
+    block.addEventListener("contextmenu", noNativeDrag);
     if (dragging) document.addEventListener("keydown", escape);
     return () => {
       block.removeEventListener("pointerdown", down);
@@ -283,6 +306,8 @@ export function DraggableBlock({
       block.removeEventListener("pointercancel", cancel);
       block.removeEventListener("click", swallowClick, true);
       block.removeEventListener("dragstart", noNativeDrag);
+      block.removeEventListener("touchmove", holdScroll);
+      block.removeEventListener("contextmenu", noNativeDrag);
       document.removeEventListener("keydown", escape);
     };
   }, [dragging]);
@@ -298,7 +323,7 @@ export function DraggableBlock({
   return (
     <li
       ref={li}
-      className="absolute z-10 min-w-0 cursor-grab touch-none select-none p-px text-helper data-[dragging=true]:opacity-40 data-[dragging=true]:cursor-grabbing"
+      className="absolute z-10 min-w-0 cursor-grab select-none [-webkit-touch-callout:none] p-px text-helper data-[dragging=true]:opacity-40 data-[dragging=true]:cursor-grabbing"
       style={style}
       data-testid="calendar-timed-event"
       data-draggable="true"
