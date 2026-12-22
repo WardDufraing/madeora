@@ -176,7 +176,12 @@ export function WidgetFrame({
       ) : (
         <div className="flex items-center gap-2 px-4 pt-4 @min-[16rem]/widget:px-6 @min-[16rem]/widget:pt-5">
           {icon ? (
-            <span aria-hidden="true" className="shrink-0 text-fg-muted">
+            <span
+              aria-hidden="true"
+              // On a narrow card (a half-width tile on a phone) the chip drops back to the bare icon, so the
+              // title keeps its room.
+              className="flex size-7 shrink-0 items-center justify-center rounded-control bg-accent-subtle text-accent-fg @max-[16rem]/widget:size-4 @max-[16rem]/widget:bg-transparent @max-[16rem]/widget:text-fg-muted"
+            >
               {icon}
             </span>
           ) : null}
