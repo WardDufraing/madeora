@@ -738,8 +738,8 @@ select tests.assert_denied($$select public.count_tasks_done_today()$$, 'Nobody s
 
 -- Top 3 for today -------------------------------------------------------------------------------
 
-insert into ids select n, gen_random_uuid() from unnest(array['f1', 'f2', 'f3', 'f4']) as n;
 select tests.act_as('carol');
+insert into ids select n, gen_random_uuid() from unnest(array['f1', 'f2', 'f3', 'f4']) as n;
 select tests.assert_true(
   (select count(*) = 0 from public.list_task_focus()), 'Nothing is pinned at first');
 select tests.assert_true(
