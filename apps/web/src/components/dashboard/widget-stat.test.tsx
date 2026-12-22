@@ -13,4 +13,16 @@ describe("WidgetStat", () => {
     render(<WidgetStat value={3} label="tasks to do" href="/tasks" />);
     expect(screen.getByRole("link", { name: "3 tasks to do" })).toHaveAttribute("href", "/tasks");
   });
+
+  it("reads the unit and the total as part of the number", () => {
+    render(
+      <WidgetStat value={4} total={8} valueLabel="4 of 8" label="done today" data-testid="stat" />,
+    );
+    // The screen-reader text replaces the visual "4/8" (hidden from assistive technology).
+    expect(screen.getByText("4 of 8")).toHaveClass("sr-only");
+    expect(screen.getByText("4", { exact: false, ignore: ".sr-only" })).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+  });
 });
