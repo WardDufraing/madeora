@@ -9268,7 +9268,6 @@
     "addTaskLabel": "Add a task",
     "addTaskPlaceholder": "Add a task…",
     "addTaskButton": "Add",
-    "taskAdded": "Task added.",
-    "taskAddDue": "Due today"
+    "taskAdded": "Task added."
   }
 }

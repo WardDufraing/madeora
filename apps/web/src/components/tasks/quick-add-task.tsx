@@ -4,7 +4,8 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
 import { FormAlert } from "@/components/auth/form-alert";
-import { Button } from "@/components/ui/button";
+import { PlusIcon } from "@madeora/icons";
+import { RoundButton } from "@/components/ui/round-button";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import { sendTaskRequest, TASKS_ENDPOINT, type RevisionResponse } from "@/tasks/api";
 import { noMembers } from "@/tasks/format";
@@ -95,9 +96,9 @@ export function QuickAddTask({
             if (fieldError) setFieldError(false);
           }}
         />
-        <Button size="sm" type="submit" variant="secondary" loading={mutation.busy}>
-          {t("addTaskButton")}
-        </Button>
+        <RoundButton type="submit" tone="solid" label={t("addTaskButton")} disabled={mutation.busy}>
+          <PlusIcon size="sm" />
+        </RoundButton>
       </form>
       {mutation.error ? (
         <FormAlert tone="error" announce>

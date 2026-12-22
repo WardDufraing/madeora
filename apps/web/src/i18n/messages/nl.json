@@ -9268,7 +9268,6 @@
     "addTaskLabel": "Taak toevoegen",
     "addTaskPlaceholder": "Taak toevoegen…",
     "addTaskButton": "Toevoegen",
-    "taskAdded": "Taak toegevoegd.",
-    "taskAddDue": "Vandaag"
+    "taskAdded": "Taak toegevoegd."
   }
 }
