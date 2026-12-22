@@ -7,6 +7,9 @@ import { isolatedName, loadHomeForPage } from "@/components/homes/home-page";
 import { RememberContext } from "@/components/homes/remember-context";
 import { RoleLabel } from "@/components/homes/role-label";
 import { HomeMenu } from "@/components/homes/home-menu";
+import { DashboardTabs } from "@/components/dashboard/dashboard-tabs";
+import { WeekPanel } from "@/components/dashboard/week-panel";
+import { parseDashboardTab } from "@/dashboard/view-tabs";
 import { DashboardSection } from "@/components/dashboard/dashboard-section";
 import { OwnershipTransferNotice } from "@/components/members/manage/ownership-transfer-notice";
 import { RecoveryNotice } from "@/components/recovery/recovery-notice";
@@ -26,6 +29,8 @@ interface HomePageProps {
   readonly searchParams: Promise<{
     readonly transfer?: string | string[];
     readonly recovery?: string | string[];
+    readonly view?: string | string[];
+    readonly date?: string | string[];
   }>;
 }
 
@@ -52,7 +57,8 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
 export default async function HomeDashboardPage({ params, searchParams }: HomePageProps) {
   const { userId } = await requireIdentity();
   const { homeId } = await params;
-  const { transfer, recovery } = await searchParams;
+  const { transfer, recovery, view, date } = await searchParams;
+  const tab = parseDashboardTab(view);
   const [context, t] = await Promise.all([loadHomeForPage(homeId), getTranslations("Homes")]);
   if (!context) {
     return <ErrorState title={t("loadFailedTitle")} description={t("loadFailed")} />;
@@ -116,20 +122,29 @@ export default async function HomeDashboardPage({ params, searchParams }: HomePa
           ) : null}
         </HomeMenu>
       </div>
-      <DashboardSection
-        scope={{
-          kind: "home",
-          home: { id: home.id, name: home.name, timeZone: home.timeZone },
-          permissions,
-          formats,
-        }}
-        emptyState={
-          <EmptyState
-            title={tDashboard("emptyTitle")}
-            description={tDashboard("homeEmptyDescription")}
-          />
-        }
-      />
+      <DashboardTabs basePath={`/homes/${home.id}`} active={tab} />
+      {tab === "week" ? (
+        <WeekPanel
+          home={{ id: home.id, timeZone: home.timeZone }}
+          basePath={`/homes/${home.id}`}
+          date={Array.isArray(date) ? date[0] : date}
+        />
+      ) : (
+        <DashboardSection
+          scope={{
+            kind: "home",
+            home: { id: home.id, name: home.name, timeZone: home.timeZone },
+            permissions,
+            formats,
+          }}
+          emptyState={
+            <EmptyState
+              title={tDashboard("emptyTitle")}
+              description={tDashboard("homeEmptyDescription")}
+            />
+          }
+        />
+      )}
     </>
   );
 }

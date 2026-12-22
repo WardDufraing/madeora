@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { requireIdentity } from "@/auth/identity";
 import { FormAlert } from "@/components/auth/form-alert";
 import { greetingPeriod } from "@/components/dashboard/greeting";
+import { DashboardTabs } from "@/components/dashboard/dashboard-tabs";
+import { WeekPanel } from "@/components/dashboard/week-panel";
+import { parseDashboardTab } from "@/dashboard/view-tabs";
 import { DashboardSection } from "@/components/dashboard/dashboard-section";
 import { GettingStartedCard } from "@/components/dashboard/getting-started-card";
 import { OraCharacter } from "@/components/ora/ora-character";
@@ -28,6 +31,8 @@ interface DashboardPageProps {
   readonly searchParams: Promise<{
     readonly context?: string | string[];
     readonly notice?: string | string[];
+    readonly view?: string | string[];
+    readonly date?: string | string[];
   }>;
 }
 
@@ -45,6 +50,8 @@ interface DashboardPageProps {
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
   const { userId } = await requireIdentity();
   const params = await searchParams;
+  const tab = parseDashboardTab(params.view);
+  const week = Array.isArray(params.date) ? params.date[0] : params.date;
   const notice =
     params.notice === "home-unavailable" || params.notice === "home-left" ? params.notice : null;
   if (params.context !== "personal" && notice === null) {
@@ -120,22 +127,27 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           hasAccent={Boolean(stored.accentColor)}
           hasHome={hasHomes}
         />
-        <DashboardSection
-          scope={{
-            kind: "personal",
-            displayName: stored.displayName,
-            formats,
-            timeZoneIsFallback: source === "fallback",
-            homes,
-          }}
-          emptyState={
-            <EmptyState
-              illustration={<OraCharacter motion="none" />}
-              title={t("emptyTitle")}
-              description={t("emptyDescription")}
-            />
-          }
-        />
+        <DashboardTabs basePath="/" active={tab} />
+        {tab === "week" ? (
+          <WeekPanel home={null} basePath="/" date={week} />
+        ) : (
+          <DashboardSection
+            scope={{
+              kind: "personal",
+              displayName: stored.displayName,
+              formats,
+              timeZoneIsFallback: source === "fallback",
+              homes,
+            }}
+            emptyState={
+              <EmptyState
+                illustration={<OraCharacter motion="none" />}
+                title={t("emptyTitle")}
+                description={t("emptyDescription")}
+              />
+            }
+          />
+        )}
       </div>
     </>
   );

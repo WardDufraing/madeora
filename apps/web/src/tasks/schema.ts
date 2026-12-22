@@ -249,6 +249,11 @@ export const setAssigneesSchema = z.strictObject({
   expectedRevision: z.int().min(1),
   memberIds: z.array(id).max(TASK_LIMITS.assigneesPerTask),
 });
+/** A plain task's new due date (the week timeline's drag). */
+export const rescheduleTaskSchema = z.strictObject({
+  expectedRevision: z.int().min(1),
+  dueDate: dateOnlySchema,
+});
 export const moveTaskSchema = z.strictObject({ expectedRevision: z.int().min(1), listId: id });
 export const completionSchema = z.strictObject({ completed: z.boolean() });
 
