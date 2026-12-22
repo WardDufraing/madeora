@@ -59,7 +59,7 @@ describe("WeekBoard", () => {
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(url).toBe("/api/v1/tasks/t1/due-date");
     expect(init?.method).toBe("PUT");
-    expect(JSON.parse(String(init?.body))).toEqual({
+    expect(JSON.parse(typeof init?.body === "string" ? init.body : "{}")).toEqual({
       expectedRevision: 3,
       dueDate: "2026-12-23",
     });
