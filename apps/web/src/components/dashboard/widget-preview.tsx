@@ -18,6 +18,7 @@ export const widgetPreviewShape = {
   "weekly-points": "progress",
   "points-leaderboard": "people",
   "my-points": "progress",
+  "household-balance": "progress",
   "personal-points": "progress",
   recipes: "tiles",
   shopping: "list",

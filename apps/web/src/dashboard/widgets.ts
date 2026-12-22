@@ -209,6 +209,16 @@ const pointsLeaderboardConfig = z.strictObject({
 });
 const myPointsConfig = z.strictObject({});
 /**
+ * The Household balance widget (Ward, 2026-12-22: "adults only chart of how household work is
+ * balanced"): how the chores completed this week or month were split between the Home's adult
+ * members. Adults only (a child sees a calm notice, and the database answers a child with no
+ * numbers); completed chores, never points; no ranking. Not a Household Display widget.
+ */
+export const balanceWidgetPeriods = ["week", "month"] as const;
+const householdBalanceConfig = z.strictObject({
+  period: z.enum(balanceWidgetPeriods).default("week"),
+});
+/**
  * The Personal points widget (S28b): the viewer's own personal balance and the cheapest of their own
  * rewards they can redeem. Personal dashboard only: never a Home dashboard, never a Home source, so
  * a Household Display never shows it (PS L100). No settings.
@@ -541,6 +551,11 @@ export const widgetRegistry = {
     sizes: pointsSizes,
     config: myPointsConfig,
   },
+  "household-balance": {
+    surfaces: ["home", "home-source"],
+    sizes: pointsSizes,
+    config: householdBalanceConfig,
+  },
   "personal-points": {
     surfaces: ["personal"],
     sizes: pointsSizes,
@@ -708,6 +723,7 @@ export interface WidgetConfigs {
   readonly "weekly-points": WidgetConfig<"weekly-points">;
   readonly "points-leaderboard": WidgetConfig<"points-leaderboard">;
   readonly "my-points": WidgetConfig<"my-points">;
+  readonly "household-balance": WidgetConfig<"household-balance">;
   readonly "personal-points": WidgetConfig<"personal-points">;
   readonly recipes: WidgetConfig<"recipes">;
   readonly shopping: WidgetConfig<"shopping">;
@@ -828,6 +844,7 @@ export const widgetCategory: { readonly [T in WidgetType]: WidgetCategory } = {
   "weekly-points": "home",
   "points-leaderboard": "home",
   "my-points": "home",
+  "household-balance": "home",
   "personal-points": "personal",
   habits: "personal",
   "habit-insights": "personal",

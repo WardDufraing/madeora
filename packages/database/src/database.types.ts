@@ -2473,6 +2473,7 @@ export type Database = {
       };
       get_home_vacation: { Args: { p_vacation_id: string }; Returns: Json };
       get_home_vacation_widget: { Args: { p_home_id: string }; Returns: Json };
+      get_household_balance: { Args: { p_home_id: string; p_period?: string }; Returns: Json };
       get_invitation_email: {
         Args: { p_invitation_id: string; p_send: number };
         Returns: {
