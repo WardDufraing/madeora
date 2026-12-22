@@ -37,7 +37,8 @@ import { CalendarMiniMonth, calendarDayAnchor } from "./calendar-mini-month";
 import { CalendarToggles } from "./calendar-toggles";
 import { calendarCreateData } from "./event-pages";
 import { EventPreview } from "./event-preview";
-import { TimeGrid } from "./time-grid";
+import { DraggableBlock } from "./draggable-block";
+import { TimeGrid, type DragSpec } from "./time-grid";
 
 export interface CalendarViewProps {
   /** `null`: the Personal space. */
@@ -235,10 +236,16 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
       <OverlayItem key={entry.key} entry={entry} label={overlayLabel[entry.kind]} compact />
     )),
   ];
-  const gridBlock = (occurrence: Occurrence, date: string, style: CSSProperties) => (
+  const gridBlock = (
+    occurrence: Occurrence,
+    date: string,
+    style: CSSProperties,
+    drag?: DragSpec,
+  ) => (
     <OccurrenceItem
       compact={false}
       block={style}
+      {...(drag ? { drag } : {})}
       key={`${occurrence.eventId}:${occurrence.on ?? ""}`}
       occurrence={occurrence}
       date={date}
@@ -462,6 +469,7 @@ export async function CalendarView({ home, searchParams }: CalendarViewProps) {
             occurrences={timedOn}
             allDay={allDayOn}
             block={gridBlock}
+            canMove={value.canCreate}
           />
         ) : null}
 
@@ -542,9 +550,12 @@ async function OccurrenceItem({
   names,
   compact,
   block,
+  drag,
   testId = "calendar-event",
 }: {
   readonly compact: boolean;
+  /** A draggable time-grid block: where it sits, so it can be moved. */
+  readonly drag?: DragSpec;
   /** A time-grid block: placed in its day column by this style. */
   readonly block?: CSSProperties;
   readonly testId?: string;
@@ -624,6 +635,38 @@ async function OccurrenceItem({
     // Time-grid block: a stripe in the accent edge (never a full fill), the title, then the time
     // when it is tall enough. The link fills the block so the whole block is the target.
     const label = occurrence.title || t("untitledGoogle");
+    const body = (
+      <EventPreview
+        {...preview}
+        title={label}
+        className="flex h-full flex-col overflow-hidden rounded-control border-s-[3px] border-accent-edge bg-accent-subtle px-1.5 py-0.5 text-fg ring-1 ring-surface hover:underline"
+      >
+        <bdi className="truncate font-medium">{label}</bdi>
+        <span className="truncate text-fg-muted">{when}</span>
+      </EventPreview>
+    );
+    if (drag) {
+      return (
+        <DraggableBlock
+          style={block}
+          data-kind={occurrence.kind}
+          data-source={occurrence.source}
+          info={{
+            eventId: occurrence.eventId,
+            title: label,
+            on: occurrence.on,
+            date,
+            startMinute: drag.startMinute,
+            duration: drag.duration,
+            gridMinutes: drag.gridMinutes,
+            origin: drag.origin,
+            formats,
+          }}
+        >
+          {body}
+        </DraggableBlock>
+      );
+    }
     return (
       <li
         className="absolute z-10 min-w-0 p-px text-helper"
@@ -632,14 +675,7 @@ async function OccurrenceItem({
         data-kind={occurrence.kind}
         data-source={occurrence.source}
       >
-        <EventPreview
-          {...preview}
-          title={label}
-          className="flex h-full flex-col overflow-hidden rounded-control border-s-[3px] border-accent-edge bg-accent-subtle px-1.5 py-0.5 text-fg ring-1 ring-surface hover:underline"
-        >
-          <bdi className="truncate font-medium">{label}</bdi>
-          <span className="truncate text-fg-muted">{when}</span>
-        </EventPreview>
+        {body}
       </li>
     );
   }

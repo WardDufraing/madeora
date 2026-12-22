@@ -6589,6 +6589,7 @@
     "more": "+{count} meer",
     "allDay": "Hele dag",
     "gridLabel": "Tijdraster, {range}",
+    "dragHint": "Sleep een afspraak om die naar een ander tijdstip of een andere dag te verplaatsen. Druk op Enter om hem met het toetsenbord te wijzigen.",
     "allDayContinues": "Loopt door",
     "timeRange": "{start} – {end}",
     "timeFrom": "Vanaf {start}",
