@@ -62,6 +62,7 @@ import {
   type ChoreListConfig,
   type ChoreWidgetKind,
 } from "@/chores/widget-data";
+import { MiniBars } from "@/components/ui/mini-visual";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { WidgetDetail, WidgetEmpty } from "./widget-empty";
 import { ProgressRing } from "./progress-ring";
@@ -465,6 +466,14 @@ async function TasksBody({
           <p className="text-helper text-fg-muted" data-testid="task-widget-done-today">
             {tWidget("doneToday", { count: data.doneToday })}
           </p>
+        ) : null}
+        {filters.length === 0 && data.doneByDay ? (
+          <WidgetDetail minSize="m">
+            <MiniBars
+              values={data.doneByDay}
+              label={tWidget("doneByDay", { counts: data.doneByDay.join(", ") })}
+            />
+          </WidgetDetail>
         ) : null}
         {filters.length === 0 && data.dueToday ? (
           <div className="flex items-center gap-3" data-testid="task-widget-today">

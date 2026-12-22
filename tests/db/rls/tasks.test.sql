@@ -733,6 +733,21 @@ select tests.assert_denied($$select public.count_tasks_done_today(tests.i('home-
   'Nor another Home''s');
 select tests.assert_true(public.count_tasks_done_today(null, 'Not/AZone') = 0,
   'An unknown time zone counts UTC days and fails nothing');
+select tests.assert_true(public.count_tasks_done_by_day(null, 'Not/AZone') = array[0,0,0,0,0,0,0],
+  'By day: an unknown time zone counts UTC days (no completions there today)');
+select tests.assert_denied($$select public.count_tasks_done_by_day(tests.i('home-b'))$$,
+  'By day: another Home''s does not answer');
+select tests.assert_denied($$select public.count_tasks_done_by_day(null, null, 15)$$,
+  'By day: more than 14 days is refused', '22023');
+select tests.assert_denied($$select public.count_tasks_done_by_day(null, null, 0)$$,
+  'By day: fewer than one day is refused', '22023');
+select tests.act_as('carol');
+select tests.assert_true((public.count_tasks_done_by_day())[7] = 1 and array_length(public.count_tasks_done_by_day(), 1) = 7,
+  'By day: Carol''s completion lands on today, the last of seven days');
+select tests.assert_true(array_length(public.count_tasks_done_by_day(null, null, 3), 1) = 3,
+  'By day: the length follows p_days');
+select tests.act_as_anon();
+select tests.assert_denied($$select public.count_tasks_done_by_day()$$, 'By day: nobody signed out counts');
 select tests.act_as_anon();
 select tests.assert_denied($$select public.count_tasks_done_today()$$, 'Nobody signed out counts');
 
