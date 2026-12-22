@@ -21,6 +21,8 @@ export interface ListRowProps {
    * delete). Anything shown here must also be reachable through the overflow menu.
    */
   readonly hoverActions?: ReactNode;
+  /** A hairline under the row (not under the last one), for roomy lists without row fills. */
+  readonly divided?: boolean;
   readonly className?: string;
 }
 
@@ -35,10 +37,17 @@ export function ListRow({
   trailing,
   menu,
   hoverActions,
+  divided = false,
   className,
 }: ListRowProps) {
   return (
-    <li className={cx("group flex items-center gap-3 py-3", className)}>
+    <li
+      className={cx(
+        "group flex items-center gap-3 py-3",
+        divided && "border-b border-line last:border-b-0",
+        className,
+      )}
+    >
       {leading ? <div className="shrink-0">{leading}</div> : null}
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="text-item font-medium text-fg [overflow-wrap:anywhere]">{title}</div>

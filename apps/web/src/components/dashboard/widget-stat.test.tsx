@@ -13,4 +13,9 @@ describe("WidgetStat", () => {
     render(<WidgetStat value={3} label="tasks to do" href="/tasks" />);
     expect(screen.getByRole("link", { name: "3 tasks to do" })).toHaveAttribute("href", "/tasks");
   });
+
+  it("reads the unit and the total as part of the number", () => {
+    render(<WidgetStat value={4} total={8} label="done today" data-testid="stat" />);
+    expect(screen.getByTestId("stat")).toHaveTextContent("4/8 done today");
+  });
 });

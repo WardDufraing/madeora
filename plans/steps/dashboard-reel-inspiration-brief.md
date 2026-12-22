@@ -1,0 +1,11 @@
+
+---
+## 1a build notes (feat/dashboard-card-styling)
+Scope: visual only. Madeora's card already matched the reel (radius 20, 1px border, padding 24/20), so no card change.
+- Widget header: module icon now sits in a small accent-tinted chip (`bg-accent-subtle text-accent-fg`).
+- `WidgetStat`: bigger numeral (text-4xl) plus optional muted `unit` and `/total`.
+- New `ui/mini-visual.tsx`: `MiniProgressBar`, `MiniDots`, `MiniBars` (role="img" + text label, accent/neutral tokens).
+- New `ui/round-button.tsx`: quiet round 32px icon button, 44px touch target, `ghost`/`solid` tone.
+- `ListRow`: optional `divided` hairline. Not yet adopted by any list (habits thread may use it).
+- Not adopted per widget yet; widgets adopt these in 1b with the inline actions. No glow, no blur.
+- Tests: ui + dashboard unit tests pass (307), tsc and eslint clean locally. Full suite and visual baselines run on CI.

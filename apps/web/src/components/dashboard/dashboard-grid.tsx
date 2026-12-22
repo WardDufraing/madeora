@@ -176,7 +176,10 @@ export function WidgetFrame({
       ) : (
         <div className="flex items-center gap-2 px-4 pt-4 @min-[16rem]/widget:px-6 @min-[16rem]/widget:pt-5">
           {icon ? (
-            <span aria-hidden="true" className="shrink-0 text-fg-muted">
+            <span
+              aria-hidden="true"
+              className="flex size-7 shrink-0 items-center justify-center rounded-control bg-accent-subtle text-accent-fg"
+            >
               {icon}
             </span>
           ) : null}
