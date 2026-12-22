@@ -80,6 +80,8 @@ export function DraggableBlock({
     w: number;
   } | null>(null);
   const suppressClick = useRef(false);
+  /** The drop target as of the last pointer move; null when the pointer is off the grid. */
+  const target = useRef<Move | null>(null);
   const li = useRef<HTMLLIElement>(null);
 
   const save = useCalendarMutation(`calendar-event:${info.eventId}`, async (move: Move) => {
@@ -100,6 +102,25 @@ export function DraggableBlock({
     const recurring = event.repeat !== null;
     const shown = recurring && info.on ? (event.occurrence ?? event.series) : event.series;
     if (!event.canEdit || shown.allDay) throw new CalendarRequestError("notPermitted");
+    // The page was rendered earlier: if the event is no longer what was dragged (moved, renamed or
+    // cancelled by someone else), refuse instead of overwriting their change.
+    const startedAt = shown.startTime
+      ? Number(shown.startTime.slice(0, 2)) * 60 + Number(shown.startTime.slice(3, 5))
+      : -1;
+    const endedAt = shown.endTime
+      ? Number(shown.endTime.slice(0, 2)) * 60 + Number(shown.endTime.slice(3, 5))
+      : -1;
+    if (
+      shown.startsOn !== info.date ||
+      shown.endsOn !== info.date ||
+      startedAt !== info.startMinute ||
+      endedAt - startedAt !== info.duration ||
+      shown.title !== info.title
+    ) {
+      throw new CalendarRequestError("stale");
+    }
+    // A repeating event moves one occurrence at a time; never rewrite the series from here.
+    if (recurring && info.on === null) throw new CalendarRequestError("invalid");
     const end = move.start + info.duration;
     const only = recurring && info.on !== null;
     const parsed = updateEventSchema.safeParse({
@@ -129,7 +150,17 @@ export function DraggableBlock({
     if (!parsed.success) throw new CalendarRequestError("invalid");
     return sendCalendarRequest("PATCH", eventEndpoint(info.eventId), parsed.data);
   });
-  const error = save.error ? failureText(save.error.failure) : null;
+  const [notice, setNotice] = useState(false);
+  const error = notice && save.error ? failureText(save.error.failure) : null;
+  useEffect(() => {
+    if (!error) return;
+    const timer = window.setTimeout(() => {
+      setNotice(false);
+    }, 8000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [error]);
 
   const columnAt = (x: number, y: number) =>
     document
@@ -160,6 +191,7 @@ export function DraggableBlock({
     current.active = true;
     li.current?.setPointerCapture(current.id);
     const move = moveFor(x, y, current.grab) ?? { date: info.date, start: info.startMinute };
+    target.current = move;
     setDrag({ move, x, y, w: current.w });
   };
 
@@ -188,6 +220,8 @@ export function DraggableBlock({
         return;
       }
       const move = moveFor(event.clientX, event.clientY, current.grab);
+      // Off the grid there is no drop target: releasing there cancels.
+      target.current = move;
       setDrag((previous) =>
         previous
           ? { ...previous, x: event.clientX, y: event.clientY, move: move ?? previous.move }
@@ -196,16 +230,18 @@ export function DraggableBlock({
     },
     up: () => {
       const wasActive = press.current?.active ?? false;
-      const target = drag?.move;
+      const drop = target.current;
+      target.current = null;
       stop();
-      if (!wasActive || !target) return;
+      if (!wasActive) return;
       suppressClick.current = true;
       window.setTimeout(() => {
         suppressClick.current = false;
       }, 0);
-      if (target.date === info.date && target.start === info.startMinute) return;
+      if (!drop || (drop.date === info.date && drop.start === info.startMinute)) return;
+      setNotice(true);
       void queryClient.cancelQueries({ queryKey: calendarKeys.all });
-      save.mutate(target);
+      save.mutate(drop);
     },
     cancel: stop,
   };
@@ -270,11 +306,27 @@ export function DraggableBlock({
       {...data}
     >
       {children}
-      {error ? (
-        <span role="alert" className="sr-only">
-          {error}
-        </span>
-      ) : null}
+      {error
+        ? createPortal(
+            <div
+              role="alert"
+              data-testid="calendar-drag-error"
+              className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3 text-body text-fg shadow-lg"
+            >
+              <span>{error}</span>
+              <button
+                type="button"
+                className="min-h-8 rounded-control px-2 font-medium hover:bg-accent-subtle"
+                onClick={() => {
+                  setNotice(false);
+                }}
+              >
+                {t("closeDialog")}
+              </button>
+            </div>,
+            document.body,
+          )
+        : null}
       {drag
         ? createPortal(
             <div

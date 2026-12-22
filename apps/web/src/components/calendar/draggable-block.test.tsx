@@ -150,8 +150,34 @@ describe("DraggableBlock", () => {
     vi.stubGlobal("fetch", fetchMock);
     const block = setup();
     drag(block, 394)();
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toBeVisible();
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses, and says so, when the event changed since the page was drawn", async () => {
+    const changed = detail(true);
+    changed.event.series.startTime = "10:00";
+    changed.event.series.endTime = "11:00";
+    const fetchMock = vi.fn(() => Promise.resolve(Response.json(changed)));
+    vi.stubGlobal("fetch", fetchMock);
+    const block = setup();
+    drag(block, 394)();
+    expect(await screen.findByTestId("calendar-drag-error")).toHaveTextContent(/event/i);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("cancels when released off the grid or with Escape", () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const block = setup();
+    document.elementsFromPoint = () => [];
+    drag(block, 394)();
+    expect(fetchMock).not.toHaveBeenCalled();
+    fireEvent.pointerDown(block, { button: 0, clientX: 10, clientY: 100, pointerId: 2 });
+    fireEvent.pointerMove(block, { clientX: 10, clientY: 120, pointerId: 2 });
+    expect(block).toHaveAttribute("data-dragging", "true");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(block).not.toHaveAttribute("data-dragging");
   });
 
   it("does not save a block dropped where it was, and leaves a click alone", () => {
