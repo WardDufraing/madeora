@@ -39,7 +39,7 @@ create function tests.occ(p_chore text) returns uuid
   select id from private.chore_occurrences where chore_id = tests.i(p_chore) order by scheduled_date limit 1; $$;
 -- A member's completed count in the response, -1 when the member is not listed.
 create function tests.count_of(p_balance jsonb, p_member text) returns integer
-  language sql stable as $$
+  language sql stable security definer as $$
   select coalesce((select (m ->> 'completed')::integer from jsonb_array_elements(p_balance -> 'members') m
     where m ->> 'member' = tests.i(p_member)::text), -1); $$;
 
