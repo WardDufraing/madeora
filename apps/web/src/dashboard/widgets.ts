@@ -208,6 +208,8 @@ const pointsLeaderboardConfig = z.strictObject({
   count: z.union([z.literal(5), z.literal(10)]).default(5),
 });
 const myPointsConfig = z.strictObject({});
+/** Top 3 (a person's three tasks for today) has nothing to configure. */
+const top3Config = z.strictObject({});
 /**
  * The Personal points widget (S28b): the viewer's own personal balance and the cheapest of their own
  * rewards they can redeem. Personal dashboard only: never a Home dashboard, never a Home source, so
@@ -493,6 +495,15 @@ export const widgetRegistry = {
     ),
     config: tasksConfig,
   },
+  top3: {
+    surfaces: ["personal", "home", "home-source"],
+    sizes: sizes(
+      { w: 4, h: 4, minW: 3, maxW: 12, minH: 3, maxH: 8 },
+      { w: 6, h: 4, minW: 3, maxW: 6, minH: 3, maxH: 8 },
+      { h: 5, minH: 3, maxH: 8 },
+    ),
+    config: top3Config,
+  },
   "my-chores": {
     surfaces: ["home", "home-source"],
     sizes: choreSizes,
@@ -700,6 +711,7 @@ export interface WidgetConfigs {
   readonly notifications: WidgetConfig<"notifications">;
   readonly "home-members": WidgetConfig<"home-members">;
   readonly tasks: WidgetConfig<"tasks">;
+  readonly top3: WidgetConfig<"top3">;
   readonly "my-chores": WidgetConfig<"my-chores">;
   readonly "home-chores": WidgetConfig<"home-chores">;
   readonly "chore-approvals": WidgetConfig<"chore-approvals">;
@@ -791,6 +803,7 @@ const noSettingsTypes: ReadonlySet<WidgetType> = new Set<WidgetType>([
   "home-vacation",
   "my-points",
   "personal-points",
+  "top3",
 ]);
 
 export function hasSettings(type: WidgetType): boolean {
@@ -817,6 +830,7 @@ export const widgetCategory: { readonly [T in WidgetType]: WidgetCategory } = {
   notifications: "today",
   ora: "today",
   tasks: "planning",
+  top3: "today",
   "upcoming-events": "planning",
   "meal-planner": "planning",
   "home-members": "home",

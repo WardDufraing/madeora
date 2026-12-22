@@ -507,7 +507,9 @@
       "showers": "Heavy showers",
       "thunderstorm": "Thunderstorm",
       "unknown": "Unknown"
-    }
+    },
+    "widgetTop3": "Top 3 for today",
+    "widgetTop3Description": "Pick up to three tasks to focus on today and tick them off."
   },
   "Welcome": {
     "title": "Welcome to Madeora",
@@ -2498,7 +2500,31 @@
     "settingLabelsMissing": "Some chosen labels no longer exist; they are removed when you change the labels.",
     "settingMemberMissing": "A former member",
     "settingCount": "Tasks to show",
-    "settingCountOption": "{count} tasks"
+    "settingCountOption": "{count} tasks",
+    "top3FailedTitle": "Your Top 3 could not be loaded",
+    "top3Done": "done today",
+    "top3Complete": "Complete {task}",
+    "top3StatusDone": "Done",
+    "top3StatusOpen": "Open",
+    "top3Remove": "Remove {task} from your Top 3",
+    "top3RemoveShort": "Remove",
+    "top3Empty": "Nothing picked for today yet. Choose up to three tasks to focus on.",
+    "top3Add": "{count, plural, one {Add a task (1 place left)} other {Add a task (# places left)}}",
+    "top3Choose": "Choose a task",
+    "top3AddButton": "Add",
+    "top3NoCandidates": "You have no other open tasks to pick from.",
+    "top3AnnouncePinned": "{task} added to your Top 3",
+    "top3AnnounceUnpinned": "{task} removed from your Top 3",
+    "top3AnnounceDone": "{task} completed",
+    "top3AnnounceReopened": "{task} reopened",
+    "top3ErrorLimit": "You already have three tasks for today. Remove one first.",
+    "top3ErrorCompleted": "This task is already completed, so it cannot be added.",
+    "top3ErrorListUnavailable": "This task's list is archived or deleted.",
+    "top3ErrorGone": "This task is no longer available.",
+    "top3ErrorSignedOut": "You are signed out. Sign in again and retry.",
+    "top3ErrorNetwork": "No connection. Check your network and try again.",
+    "top3ErrorFailed": "That did not work. Try again in a moment.",
+    "top3Progress": "{done} of {total} chosen tasks done today"
   },
   "TaskCalendar": {
     "viewSwitch": "Task view",
