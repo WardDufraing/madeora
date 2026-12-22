@@ -122,7 +122,7 @@ export function HabitRow({ habit, homeId, names, showWeek, editor }: HabitRowPro
 }
 
 /** Who completed today, or why it cannot be completed: text, so the circle is not the only cue. */
-function OnceStatus({
+export function OnceStatus({
   habit,
   names,
 }: {

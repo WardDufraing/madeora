@@ -507,7 +507,9 @@
       "showers": "Zware buien",
       "thunderstorm": "Onweer",
       "unknown": "Onbekend"
-    }
+    },
+    "widgetTop3": "Top 3 van vandaag",
+    "widgetTop3Description": "Kies maximaal drie taken om je vandaag op te richten en vink ze af."
   },
   "Welcome": {
     "title": "Welkom bij Madeora",
@@ -2499,7 +2501,31 @@
     "settingLabelsMissing": "Sommige gekozen labels bestaan niet meer; ze worden verwijderd als je de labels wijzigt.",
     "settingMemberMissing": "Een voormalig lid",
     "settingCount": "Aantal taken",
-    "settingCountOption": "{count} taken"
+    "settingCountOption": "{count} taken",
+    "top3FailedTitle": "Je Top 3 kon niet worden geladen",
+    "top3Done": "vandaag klaar",
+    "top3Complete": "{task} afronden",
+    "top3StatusDone": "Klaar",
+    "top3StatusOpen": "Open",
+    "top3Remove": "{task} uit je Top 3 halen",
+    "top3RemoveShort": "Weghalen",
+    "top3Empty": "Nog niets gekozen voor vandaag. Kies maximaal drie taken om je op te richten.",
+    "top3Add": "{count, plural, one {Taak toevoegen (nog 1 plek)} other {Taak toevoegen (nog # plekken)}}",
+    "top3Choose": "Kies een taak",
+    "top3AddButton": "Toevoegen",
+    "top3NoCandidates": "Je hebt geen andere open taken om uit te kiezen.",
+    "top3AnnouncePinned": "{task} toegevoegd aan je Top 3",
+    "top3AnnounceUnpinned": "{task} uit je Top 3 gehaald",
+    "top3AnnounceDone": "{task} afgerond",
+    "top3AnnounceReopened": "{task} heropend",
+    "top3ErrorLimit": "Je hebt al drie taken voor vandaag. Haal er eerst een weg.",
+    "top3ErrorCompleted": "Deze taak is al afgerond en kan niet worden toegevoegd.",
+    "top3ErrorListUnavailable": "De lijst van deze taak is gearchiveerd of verwijderd.",
+    "top3ErrorGone": "Deze taak is niet meer beschikbaar.",
+    "top3ErrorSignedOut": "Je bent uitgelogd. Log opnieuw in en probeer het nog eens.",
+    "top3ErrorNetwork": "Geen verbinding. Controleer je netwerk en probeer het opnieuw.",
+    "top3ErrorFailed": "Dat is niet gelukt. Probeer het zo nog eens.",
+    "top3Progress": "{done} van {total} gekozen taken vandaag klaar"
   },
   "TaskCalendar": {
     "viewSwitch": "Weergave van taken",
@@ -5640,7 +5666,13 @@
     "discardTitle": "Deze gewoonte weggooien?",
     "discardMessage": "Je wijzigingen zijn niet opgeslagen.",
     "discard": "Weggooien",
-    "keepEditing": "Verder bewerken"
+    "keepEditing": "Verder bewerken",
+    "widgetDoneCount": "{done}/{total} vandaag",
+    "widgetStreakShort": "{count}{unit, select, weeks {w} other {d}}",
+    "suggestionsTitle": "Kant-en-klare gewoontes",
+    "suggestionsHint": "Uit totdat je ze toevoegt. Elke heeft een eigen widget voor het dashboard.",
+    "suggestionAddLabel": "Toevoegen",
+    "suggestionAdd": "Voeg de gewoonte {habit} toe"
   },
   "HabitsNumeric": {
     "unitGlassOne": "glas",
@@ -5793,7 +5825,8 @@
     "periodRange": "{from} – {to}",
     "soFar": "tot nu toe",
     "periodNoDays": "Geen dagen waarop het kon",
-    "segmentText": "Totaal {total} · gemiddeld {average} per dag waarop het kon · doel gehaald op {met} van {eligible} dagen"
+    "segmentText": "Totaal {total} · gemiddeld {average} per dag waarop het kon · doel gehaald op {met} van {eligible} dagen",
+    "lookTakeBack": "Haal de laatst toegevoegde hoeveelheid bij {habit} terug"
   },
   "Goals": {
     "personalTitle": "Doelen",
@@ -6577,6 +6610,7 @@
     "more": "+{count} meer",
     "allDay": "Hele dag",
     "gridLabel": "Tijdraster, {range}",
+    "dragHint": "Sleep een afspraak om die naar een ander tijdstip of een andere dag te verplaatsen. Druk op Enter om hem met het toetsenbord te wijzigen.",
     "allDayContinues": "Loopt door",
     "timeRange": "{start} – {end}",
     "timeFrom": "Vanaf {start}",

@@ -147,6 +147,7 @@ function TypeSettings({
     case "spotify":
     case "home-vacation":
     case "my-points":
+    case "top3":
     case "personal-points":
       return <p className="text-helper text-fg-muted">{t("settingsNone")}</p>;
     case "weekly-points":
