@@ -36,6 +36,7 @@ import { QuickComplete } from "@/components/chores/quick-complete";
 import { messageKeyFor } from "@/components/notifications/notification-list";
 import { MemberAvatar } from "@/components/members/member-avatar";
 import { CompactTaskList } from "@/components/tasks/compact-task-list";
+import { TaskWidgetUndo } from "@/components/tasks/task-widget-undo";
 import { QuickAddTask } from "@/components/tasks/quick-add-task";
 import { LabelChip } from "@/components/tasks/label-chip";
 import {
@@ -460,98 +461,100 @@ async function TasksBody({
       : null;
   const allHref = `${base}?${taskQueryString(data.query)}`;
   return (
-    <WidgetLayout data-testid="task-widget">
-      <WidgetPinned className="flex flex-col gap-3 empty:hidden">
-        {filters.length === 0 && page.total > 0 ? (
-          <WidgetStat
-            value={page.total}
-            label={tWidget("statOpen", { count: page.total })}
-            href={base}
-            data-testid="task-widget-stat"
-          />
-        ) : null}
-        {filters.length === 0 && data.doneToday !== null ? (
-          <p className="text-helper text-fg-muted" data-testid="task-widget-done-today">
-            {tWidget("doneToday", { count: data.doneToday })}
-          </p>
-        ) : null}
-        {filters.length === 0 && data.dueToday ? (
-          <div className="flex items-center gap-3" data-testid="task-widget-today">
-            <ProgressRing
-              size={44}
-              fraction={data.dueToday.done / data.dueToday.total}
-              tone={data.dueToday.done === data.dueToday.total ? "success" : "accent"}
-            >
-              <span className="text-helper tabular-nums" aria-hidden="true">
-                {data.dueToday.done}
+    <TaskWidgetUndo>
+      <WidgetLayout data-testid="task-widget">
+        <WidgetPinned className="flex flex-col gap-3 empty:hidden">
+          {filters.length === 0 && page.total > 0 ? (
+            <WidgetStat
+              value={page.total}
+              label={tWidget("statOpen", { count: page.total })}
+              href={base}
+              data-testid="task-widget-stat"
+            />
+          ) : null}
+          {filters.length === 0 && data.doneToday !== null ? (
+            <p className="text-helper text-fg-muted" data-testid="task-widget-done-today">
+              {tWidget("doneToday", { count: data.doneToday })}
+            </p>
+          ) : null}
+          {filters.length === 0 && data.dueToday ? (
+            <div className="flex items-center gap-3" data-testid="task-widget-today">
+              <ProgressRing
+                size={44}
+                fraction={data.dueToday.done / data.dueToday.total}
+                tone={data.dueToday.done === data.dueToday.total ? "success" : "accent"}
+              >
+                <span className="text-helper tabular-nums" aria-hidden="true">
+                  {data.dueToday.done}
+                </span>
+              </ProgressRing>
+              <span className="text-helper text-fg-muted">
+                {tWidget("dueTodayDone", { done: data.dueToday.done, total: data.dueToday.total })}
               </span>
-            </ProgressRing>
-            <span className="text-helper text-fg-muted">
-              {tWidget("dueTodayDone", { done: data.dueToday.done, total: data.dueToday.total })}
-            </span>
-          </div>
-        ) : null}
-        <WidgetDetail minSize="m">
-          <p className="text-helper text-fg-muted" data-testid="task-widget-scope">
-            {data.list
-              ? tWidget("scopeList", { list: isolate(data.list.name) })
-              : tWidget("scopeAll")}
-            {filters.length > 0 ? ` · ${filters.join(" · ")}` : ` · ${tWidget("noFilters")}`}
-          </p>
-        </WidgetDetail>
-        {data.missingLabels > 0 ? (
-          <p className="text-helper text-warning">
-            {tWidget("labelsMissing", { count: data.missingLabels })}
-          </p>
-        ) : null}
-        {data.missingMember ? (
-          <p className="text-helper text-warning">{tWidget("memberMissing")}</p>
-        ) : null}
-      </WidgetPinned>
-      <WidgetScroll>
-        {page.tasks.length === 0 ? (
-          <WidgetEmpty
-            // Filtered out is not empty: it keeps its full message so the filters stay explained.
-            mode={
-              data.filtered
-                ? "full"
-                : // A warning about the saved filters must stay visible, so it never hides.
-                  (data.missingLabels > 0 || data.missingMember) && config.emptyState === "hide"
-                  ? "compact"
-                  : config.emptyState
-            }
-            title={data.filtered ? tWidget("emptyFilteredTitle") : tWidget("emptyTitle")}
-            description={data.filtered ? tWidget("emptyFiltered") : tWidget("empty")}
-          />
-        ) : (
-          <CompactTaskList
-            homeId={homeId}
-            rows={page.tasks}
-            labels={data.options.labels}
-            members={data.options.members}
-            dateFormat={formats.dateFormat}
-            showListName={data.list === null}
-            scope={`widget:${homeId ?? "personal"}`}
-            loadedAt={new Date().toISOString()}
-          />
-        )}
-      </WidgetScroll>
-      {quickAddListId ? (
-        <WidgetPinned>
-          <QuickAddTask homeId={homeId} listId={quickAddListId} />
+            </div>
+          ) : null}
+          <WidgetDetail minSize="m">
+            <p className="text-helper text-fg-muted" data-testid="task-widget-scope">
+              {data.list
+                ? tWidget("scopeList", { list: isolate(data.list.name) })
+                : tWidget("scopeAll")}
+              {filters.length > 0 ? ` · ${filters.join(" · ")}` : ` · ${tWidget("noFilters")}`}
+            </p>
+          </WidgetDetail>
+          {data.missingLabels > 0 ? (
+            <p className="text-helper text-warning">
+              {tWidget("labelsMissing", { count: data.missingLabels })}
+            </p>
+          ) : null}
+          {data.missingMember ? (
+            <p className="text-helper text-warning">{tWidget("memberMissing")}</p>
+          ) : null}
         </WidgetPinned>
-      ) : null}
-      <p className="flex shrink-0 flex-wrap items-baseline justify-between gap-2">
-        <Link href={allHref} className={linkClass}>
-          {tWidget("openAll")}
-        </Link>
-        {page.total > page.tasks.length ? (
-          <span className="text-helper text-fg-muted">
-            {tWidget("showing", { shown: page.tasks.length, total: page.total })}
-          </span>
+        <WidgetScroll>
+          {page.tasks.length === 0 ? (
+            <WidgetEmpty
+              // Filtered out is not empty: it keeps its full message so the filters stay explained.
+              mode={
+                data.filtered
+                  ? "full"
+                  : // A warning about the saved filters must stay visible, so it never hides.
+                    (data.missingLabels > 0 || data.missingMember) && config.emptyState === "hide"
+                    ? "compact"
+                    : config.emptyState
+              }
+              title={data.filtered ? tWidget("emptyFilteredTitle") : tWidget("emptyTitle")}
+              description={data.filtered ? tWidget("emptyFiltered") : tWidget("empty")}
+            />
+          ) : (
+            <CompactTaskList
+              homeId={homeId}
+              rows={page.tasks}
+              labels={data.options.labels}
+              members={data.options.members}
+              dateFormat={formats.dateFormat}
+              showListName={data.list === null}
+              scope={`widget:${homeId ?? "personal"}`}
+              loadedAt={new Date().toISOString()}
+            />
+          )}
+        </WidgetScroll>
+        {quickAddListId ? (
+          <WidgetPinned>
+            <QuickAddTask homeId={homeId} listId={quickAddListId} />
+          </WidgetPinned>
         ) : null}
-      </p>
-    </WidgetLayout>
+        <p className="flex shrink-0 flex-wrap items-baseline justify-between gap-2">
+          <Link href={allHref} className={linkClass}>
+            {tWidget("openAll")}
+          </Link>
+          {page.total > page.tasks.length ? (
+            <span className="text-helper text-fg-muted">
+              {tWidget("showing", { shown: page.tasks.length, total: page.total })}
+            </span>
+          ) : null}
+        </p>
+      </WidgetLayout>
+    </TaskWidgetUndo>
   );
 }
 
@@ -1122,6 +1125,7 @@ async function entryFor(widget: DashboardWidget, scope: WidgetScope): Promise<Re
             homeId={home.id}
             config={tasksConfig(widget)}
             formats={scope.formats}
+            // The permissions of another Home are not loaded on the personal dashboard.
             canCreate={false}
           />
         ),

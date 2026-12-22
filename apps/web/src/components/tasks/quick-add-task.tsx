@@ -62,6 +62,7 @@ export function QuickAddTask({
   );
 
   function submit() {
+    if (mutation.busy) return;
     const parsed = taskTitleSchema.safeParse(title);
     if (!parsed.success) {
       setFieldError(true);

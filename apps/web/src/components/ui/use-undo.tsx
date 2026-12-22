@@ -59,6 +59,7 @@ export function useUndo(): {
   const region = current ? (
     <div
       className="flex items-center justify-between gap-2 rounded-control bg-accent-subtle px-3 py-1 text-helper text-fg"
+      role="status"
       data-testid="undo-notice"
     >
       <span className="min-w-0 flex-1">

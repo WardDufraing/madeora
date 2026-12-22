@@ -100,14 +100,16 @@ export function ShoppingWidgetBody({
   return (
     <HydrationGate>
       {region}
-      {undo.region}
-      {reopen.error ? (
-        <p className="text-helper text-danger" role="alert">
-          {failure(reopen.error.failure)}
-        </p>
-      ) : null}
       <ShoppingLive contextId={contextId} version={version} refreshPage={false} />
       <WidgetLayout data-testid="shopping-widget">
+        <WidgetPinned className="flex flex-col gap-1">
+          {undo.region}
+          {reopen.error ? (
+            <p className="text-helper text-danger" role="alert">
+              {failure(reopen.error.failure)}
+            </p>
+          ) : null}
+        </WidgetPinned>
         {data.total > 0 ? (
           <WidgetPinned>
             <WidgetStat

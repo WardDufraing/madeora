@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog } from "@/components/ui/dialog";
 import { useAnnouncer } from "@/components/ui/use-announcer";
-import { useUndo } from "@/components/ui/use-undo";
 import { isolate } from "@/invitations/format";
 import type { DateFormat } from "@/preferences/schema";
 import {
@@ -22,6 +21,7 @@ import {
 import { formatTaskDate, memberNames, tasksPath, type MemberOption } from "@/tasks/format";
 
 import { LabelChip } from "./label-chip";
+import { useTaskUndo } from "./task-widget-undo";
 import type { LabelOption } from "./label-picker";
 import { useTaskMutation } from "./use-task-mutation";
 import { useTaskTexts } from "./use-task-texts";
@@ -77,8 +77,7 @@ export function CompactTaskList({
     }));
   };
   const { announce, region } = useAnnouncer();
-  const tQuick = useTranslations("QuickActions");
-  const undo = useUndo();
+  const offerUndo = useTaskUndo();
 
   const completion = useTaskMutation(
     `compact-completion:${scope}`,
@@ -94,9 +93,7 @@ export function CompactTaskList({
         );
       } else {
         if (result.outcome === "completed") {
-          undo.offer(tQuick("taskDone", { task: title }), () => {
-            complete(task, false);
-          });
+          offerUndo?.(task);
         }
         announce(
           result.outcome === "completed" || result.outcome === "already_completed"
@@ -122,7 +119,6 @@ export function CompactTaskList({
   return (
     <div className="flex flex-col gap-2">
       {region}
-      {undo.region}
       {completion.error ? (
         <FormAlert tone="error" announce>
           {texts.failure(completion.error.failure)}
