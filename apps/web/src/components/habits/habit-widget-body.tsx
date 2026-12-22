@@ -58,15 +58,16 @@ export function HabitsWidgetBody({
     (habit) => habit.status === "active" || habit.status === "paused",
   );
   const shown = habits.slice(0, count);
-  const doneCount = shown.filter((habit) =>
+  const due = shown.filter((habit) => habit.status === "active");
+  const doneCount = due.filter((habit) =>
     isNumeric(habit) ? (habit.progress?.met ?? false) : habit.todayCheckin?.status === "active",
   ).length;
   return (
     <WidgetLayout data-testid="habits-widget">
-      {shown.length > 0 ? (
+      {due.length > 0 ? (
         <WidgetPinned>
           <p className="text-end text-helper text-fg-muted" data-testid="habits-widget-count">
-            {t("widgetDoneCount", { done: doneCount, total: shown.length })}
+            {t("widgetDoneCount", { done: doneCount, total: due.length })}
           </p>
         </WidgetPinned>
       ) : null}
@@ -102,10 +103,8 @@ export function HabitsWidgetBody({
                       </Link>
                       <span className="flex shrink-0 items-center gap-2 text-helper text-fg-muted">
                         <HabitWeekProgress habit={habit} dots />
-                        <span
-                          aria-label={texts.streak(habit.streak)}
-                          title={texts.streak(habit.streak)}
-                        >
+                        <span title={texts.streak(habit.streak)}>
+                          <span className="sr-only">{texts.streak(habit.streak)}</span>
                           <span aria-hidden="true">
                             {t("widgetStreakShort", {
                               count: habit.streak.current,

@@ -18,11 +18,11 @@ export function habitLook(tracking: Pick<HabitTracking, "mode" | "unit" | "unitK
 
 /**
  * The ready-made habits people can switch on (opt-in): none exists until the person adds it. Each
- * is a daily habit with a numeric target; `nameKey` is a `Habits` message.
+ * is a daily habit with a numeric target;
  */
 export const readyMadeHabits = [
-  { id: "water", nameKey: "templateWater", unit: "glasses", target: 8, quickAdds: [1] },
-  { id: "reading", nameKey: "templateRead", unit: "pages", target: 20, quickAdds: [5, 10] },
+  { id: "water", unit: "glasses", target: 8, quickAdds: [1] },
+  { id: "reading", unit: "pages", target: 20, quickAdds: [5, 10] },
 ] as const;
 export type ReadyMadeHabit = (typeof readyMadeHabits)[number];
 

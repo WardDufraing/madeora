@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { progressFraction, thousandthsToDecimal, toThousandths } from "@madeora/domain/habits";
 
@@ -21,13 +21,14 @@ const MAX_DOTS = 10;
 
 /** A glass that fills from the bottom with the day's progress. Decorative: the figures are text. */
 function GlassArt({ fraction }: { readonly fraction: number }) {
+  const clipId = useId();
   const top = 8;
   const height = 56;
   const filled = Math.round(height * fraction);
   return (
     <svg viewBox="0 0 48 72" className="h-20 w-14 shrink-0" aria-hidden="true" focusable="false">
       <defs>
-        <clipPath id="habit-glass-clip">
+        <clipPath id={clipId}>
           <path d="M6 8h36l-4 56a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" />
         </clipPath>
       </defs>
@@ -37,7 +38,7 @@ function GlassArt({ fraction }: { readonly fraction: number }) {
         width="48"
         height={filled}
         className="fill-accent transition-all motion-reduce:transition-none"
-        clipPath="url(#habit-glass-clip)"
+        clipPath={`url(#${clipId})`}
       />
       <path
         d="M6 8h36l-4 56a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z"
@@ -91,7 +92,7 @@ export function HabitLookWidget({
   const texts = useNumericTexts();
   const hydrated = useHydrated();
   const contributions = useHabitContributions(`habit:${habit.id}`);
-  const [last, setLast] = useState<readonly { id: string; amount: number }[]>([]);
+  const [last, setLast] = useState<readonly { id: string }[]>([]);
   const { unit, unitKind } = habit.tracking;
   const progress = habit.progress;
   if (unit === null || unitKind === null) return null;
@@ -124,7 +125,7 @@ export function HabitLookWidget({
         onSuccess: (result) => {
           if (result.contributionId) {
             const contributionId = result.contributionId;
-            setLast((rows) => [...rows, { id: contributionId, amount }]);
+            setLast((rows) => [...rows, { id: contributionId }]);
           }
         },
       },
@@ -138,6 +139,10 @@ export function HabitLookWidget({
       { contributionId: row.id, name: habit.name, action: "undo" },
       {
         onSuccess: () => {
+          setLast((rows) => rows.filter((entry) => entry.id !== row.id));
+        },
+        // Already undone elsewhere (the confirmation's Undo): nothing is left to take back.
+        onError: () => {
           setLast((rows) => rows.filter((entry) => entry.id !== row.id));
         },
       },
@@ -228,7 +233,7 @@ export function HabitLookWidget({
               }}
               data-testid="habit-look-more"
             >
-              {`+${String(amount)}`}
+              {`+${numbers.format(amount)}`}
             </button>
           ))}
         </div>

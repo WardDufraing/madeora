@@ -163,3 +163,30 @@ describe("ready-made habits", () => {
     expect(screen.queryByTestId("habit-suggestions")).not.toBeInTheDocument();
   });
 });
+
+describe("accessibility of the new parts", () => {
+  it("has no axe violations in the suggestions and the book widget", async () => {
+    const { container } = withToasts(
+      <>
+        <HabitSuggestions
+          habits={[]}
+          homeId={null}
+          today="2026-12-22"
+          weekStart="monday"
+          timeZone="Europe/Brussels"
+        />
+        <HabitProgressWidgetBody
+          initialHabit={numericHabitDetail({
+            tracking: {
+              ...numericHabitSummary().tracking,
+              unit: "pages",
+              target: 20,
+              quickAdds: [5, 10],
+            },
+          })}
+        />
+      </>,
+    );
+    expect(await axeViolations(container)).toEqual([]);
+  });
+});
