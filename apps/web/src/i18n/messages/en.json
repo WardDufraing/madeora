@@ -5637,7 +5637,13 @@
     "discardTitle": "Discard this habit?",
     "discardMessage": "Your changes have not been saved.",
     "discard": "Discard",
-    "keepEditing": "Keep editing"
+    "keepEditing": "Keep editing",
+    "widgetDoneCount": "{done}/{total} today",
+    "widgetStreakShort": "{count}{unit, select, weeks {w} other {d}}",
+    "suggestionsTitle": "Ready-made habits",
+    "suggestionsHint": "Off until you add them. Each gets its own widget for the dashboard.",
+    "suggestionAddLabel": "Add",
+    "suggestionAdd": "Add the habit {habit}"
   },
   "HabitsNumeric": {
     "unitGlassOne": "glass",
@@ -5790,7 +5796,8 @@
     "periodRange": "{from} – {to}",
     "soFar": "so far",
     "periodNoDays": "No eligible days",
-    "segmentText": "Total {total} · average {average} per eligible day · target met on {met} of {eligible} days"
+    "segmentText": "Total {total} · average {average} per eligible day · target met on {met} of {eligible} days",
+    "lookTakeBack": "Take back the last amount added to {habit}"
   },
   "Goals": {
     "personalTitle": "Goals",
