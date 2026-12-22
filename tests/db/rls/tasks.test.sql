@@ -738,9 +738,9 @@ select tests.assert_true(public.count_tasks_done_by_day(null, 'Not/AZone') = arr
 select tests.assert_denied($$select public.count_tasks_done_by_day(tests.i('home-b'))$$,
   'By day: another Home''s does not answer');
 select tests.assert_denied($$select public.count_tasks_done_by_day(null, null, 15)$$,
-  'By day: more than 14 days is refused');
+  'By day: more than 14 days is refused', '22023');
 select tests.assert_denied($$select public.count_tasks_done_by_day(null, null, 0)$$,
-  'By day: fewer than one day is refused');
+  'By day: fewer than one day is refused', '22023');
 select tests.act_as('carol');
 select tests.assert_true((public.count_tasks_done_by_day())[7] = 1 and array_length(public.count_tasks_done_by_day(), 1) = 7,
   'By day: Carol''s completion lands on today, the last of seven days');
