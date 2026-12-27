@@ -20,6 +20,11 @@ overrides:
   # (high, denial of service through incorrect low-surrogate pairing). Same major version; 8.1.1 is the
   # latest 8.x release. Remove once jsdom requires a patched parse5 itself.
   parse5: 8.1.1
+  # 2026-12-27: htmlparser2 8.0.2 (via html-to-text in the email package) pulls domutils 3.2.2, which has
+  # GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr (both high, CPU exhaustion on deeply nested or wide
+  # documents). The 3.x line has no patched release; 4.1.2 is the first patched version. Remove once
+  # htmlparser2 or html-to-text resolves a patched domutils itself.
+  domutils: 4.1.2
   use-intl: 4.14.7
   icu-minify: 4.14.7
   # S13: @trigger.dev/core 4.6.4 → socket.io-client 4.7.5 → engine.io-client 6.5.4 pins ws ~8.17.1,
