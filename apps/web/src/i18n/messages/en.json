@@ -9313,6 +9313,34 @@
     "retry": "Try again",
     "offline": "You're offline. Some things may not work until your connection is back."
   },
+  "DashboardTabs": {
+    "label": "Dashboard views",
+    "today": "Today",
+    "week": "Week"
+  },
+  "DashboardWeek": {
+    "label": "Week timeline",
+    "loadFailedTitle": "The week could not be loaded",
+    "loadFailed": "Try again in a moment.",
+    "previous": "Previous week",
+    "thisWeek": "This week",
+    "next": "Next week",
+    "empty": "Nothing planned",
+    "hint": "Drag a task or chore to another day, or use its Move to menu.",
+    "moveTo": "Move to",
+    "moveLabel": "Move {title} to another day",
+    "chooseDay": "Choose a day…",
+    "moved": "Moved {title} to {day}.",
+    "moveFailed": "That could not be moved. Nothing changed.",
+    "moveConflict": "That changed elsewhere. Reload the week and try again.",
+    "done": "done",
+    "overdue": "overdue",
+    "kind": {
+      "event": "Event",
+      "task": "Task",
+      "chore": "Chore"
+    }
+  },
   "QuickActions": {
     "undo": "Undo",
     "taskDone": "{task} done.",
