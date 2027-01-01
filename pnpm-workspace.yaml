@@ -20,6 +20,10 @@ overrides:
   # (high, denial of service through incorrect low-surrogate pairing). Same major version; 8.1.1 is the
   # latest 8.x release. Remove once jsdom requires a patched parse5 itself.
   parse5: 8.1.1
+  # 2027-01-01: eslint (dev tooling, via @eslint/eslintrc) pulls js-yaml 4.3.2, which has GHSA-2xrw-5p2q-h55j
+  # (high, uncontrolled resource consumption). Same major version; patched in 4.3.3. Remove once eslint
+  # resolves js-yaml 4.3.3 or later itself.
+  js-yaml: 4.3.3
   # 2026-12-27: htmlparser2 8.0.2 (via html-to-text in the email package) pulls domutils 3.2.2, which has
   # GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr (both high, CPU exhaustion on deeply nested or wide
   # documents). The 3.x line has no patched release; 4.1.2 is the first patched version. Remove once
@@ -30,7 +34,9 @@ overrides:
   # S13: @trigger.dev/core 4.6.4 → socket.io-client 4.7.5 → engine.io-client 6.5.4 pins ws ~8.17.1,
   # which has GHSA-96hv-2xvq-fx4p (high) and GHSA-58qx-3vcg-4xpx. Same major version; current
   # engine.io-client releases use ~8.21.0 themselves. 2026-12-01: bumped 8.21.3 to 8.23.1 for GHSA-37g9-w4hg-h9qr (high, patched in 8.23.0). Remove once the SDK no longer pulls it in.
-  engine.io-client>ws: 8.23.1
+  engine.io-client>ws: 8.23.4
+  # 2026-12-27 (ws): bumped 8.23.1 to 8.23.4 for GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr (patched in 8.23.2),
+  # GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525 (patched in 8.23.4), all high.
   # 2026-10-27: jsdom (test-only DOM for Vitest) pulls undici 8.11.2, which has GHSA-xjj6-f33q-929c
   # (high) and two moderate advisories. Same major version; patched in 8.12.2. Remove once jsdom
   # requires 8.12.2 or later itself.
